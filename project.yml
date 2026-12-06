@@ -1,0 +1,99 @@
+name: BetterWisper
+options:
+  bundleIdPrefix: com.peterliu
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "2026120601"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: UA3G8NR78C
+packages:
+  WisperCore:
+    path: Packages/WisperCore
+  ArgmaxOSS:
+    url: https://github.com/argmaxinc/argmax-oss-swift
+    from: "1.1.1"
+targets:
+  BetterWisper:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: WisperCore
+      - package: ArgmaxOSS
+        product: WhisperKit
+      - target: BetterWisperKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: BetterWisper
+        UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: BetterWisper turns your speech into text on this iPhone.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.peterliu.wisper
+            CFBundleURLSchemes: [betterwisper]
+    entitlements:
+      path: App/BetterWisper.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.peterliu.wisper]
+  BetterWisperKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [Keyboard]
+    dependencies:
+      - package: WisperCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.keyboard
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: BetterWisper
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: zh-Hans
+            RequestsOpenAccess: true
+    entitlements:
+      path: Keyboard/BetterWisperKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.peterliu.wisper]
+  BetterWisperTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [AppTests]
+    dependencies:
+      - target: BetterWisper
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  BetterWisper:
+    build:
+      targets:
+        BetterWisper: all
+    run:
+      config: Debug
+    test:
+      targets: [BetterWisperTests]

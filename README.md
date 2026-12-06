@@ -1,0 +1,36 @@
+# BetterWisper
+
+An on-device dictation keyboard for iPhone, built for speech that mixes Chinese and English in one sentence.
+
+## What it does
+
+- **Keyboard:** one row with a switch-keyboard button, a live preview and a record button.
+- **Transcription:** Whisper large-v3 turbo through [WhisperKit](https://github.com/argmaxinc/argmax-oss-swift), fully on the phone. English words stay English and Chinese comes out in Simplified characters.
+- **Cleanup:** hesitation sounds such as 嗯, 呃, um and uh are removed. Your wording is not changed.
+
+## How it works
+
+iOS does not let a keyboard extension use the microphone. The app owns the recording session and keeps it on for 10 minutes after the last dictation. The first tap on record opens the app; after you swipe back, the keyboard starts and stops recording from any app.
+
+| Folder | Contents |
+|---|---|
+| `App/` | Onboarding, home screen, audio capture, transcription, dictation engine |
+| `Keyboard/` | The keyboard extension |
+| `Packages/WisperCore/` | The protocol between app and keyboard, shared storage, filler-word cleanup |
+| `AppTests/` | A test that runs the real model on a recorded mixed-language sentence |
+
+## Build
+
+Requires Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```sh
+xcodegen generate
+swift test --package-path Packages/WisperCore
+xcodebuild test -scheme BetterWisper -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+```
+
+`BetterWisper.xcodeproj`, the `Info.plist` files and the entitlements files are generated from `project.yml`. Edit `project.yml`, then regenerate.
+
+## Status
+
+Verified in the simulator: build, core tests, the transcription test, onboarding, and the keyboard strip opening the app. Not yet verified: a full record, transcribe and insert round trip, which needs a real iPhone.
