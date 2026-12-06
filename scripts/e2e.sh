@@ -1,0 +1,62 @@
+#!/bin/bash
+# Runs the end-to-end tests from a fresh install on a simulator.
+#   scripts/e2e.sh                      all tests, audio from the bundled recording
+#   BW_E2E_AUDIO=mic scripts/e2e.sh     the Mac speaks into the simulator's microphone (needs a quiet room and the volume up)
+#   scripts/e2e.sh -only-testing:BetterWisperE2E/DictationE2ETests/testWaveformReactsToSound
+# BW_E2E_KEEP=1 keeps the installed app instead of starting fresh.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+DEVICE="${BW_E2E_DEVICE:-iPhone Duo}"
+BUNDLE=com.peterliu.wisper
+OUT="${BW_E2E_OUT:-$PWD/build/e2e}"
+rm -rf "$OUT"; mkdir -p "$OUT"
+
+UDID=$(xcrun simctl list devices available | grep -F "$DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+[ -n "$UDID" ] || { echo "No simulator named $DEVICE"; exit 2; }
+xcrun simctl bootstatus "$UDID" -b >/dev/null
+
+if [ -z "${BW_E2E_KEEP:-}" ]; then
+  xcrun simctl terminate "$UDID" com.apple.Preferences >/dev/null 2>&1
+  xcrun simctl uninstall "$UDID" "$BUNDLE" >/dev/null 2>&1
+  xcrun simctl privacy "$UDID" reset all "$BUNDLE" >/dev/null 2>&1
+  xcrun simctl privacy "$UDID" reset all "$BUNDLE.keyboard" >/dev/null 2>&1
+  # Unlike a real iPhone, the simulator keeps a deleted app's keyboard in the keyboard list.
+  xcrun simctl spawn "$UDID" defaults write -g AppleKeyboards -array "en_US@sw=QWERTY;hw=Automatic" "zh_Hans-Pinyin@sw=Pinyin-Simplified;hw=Automatic" "emoji@sw=Emoji"
+  xcrun simctl spawn "$UDID" defaults delete com.apple.keyboard.preferences KeyboardLastUsed >/dev/null 2>&1
+  xcrun simctl spawn "$UDID" defaults delete "$BUNDLE" >/dev/null 2>&1
+fi
+
+# The tests ask for two things only the Mac can do: speak out loud, and signal the app's process.
+( while true; do
+    if [ -f "$OUT/speak-request" ]; then
+      say -v Tingting "我今天有一个 meeting，要 review 一下这个 feature。"
+      rm -f "$OUT/speak-request"
+    fi
+    if [ -f "$OUT/signal-request" ]; then
+      SIG=$(cat "$OUT/signal-request")
+      PID=$(xcrun simctl spawn "$UDID" launchctl list | awk -v b="UIKitApplication:$BUNDLE[" 'index($3,b)==1 {print $1}')
+      [ -n "$PID" ] && [ "$PID" != "-" ] && kill "-$SIG" "$PID"
+      echo "$(date +%T) signal $SIG -> pid ${PID:-none}" >> "$OUT/signals.log"
+      rm -f "$OUT/signal-request"
+    fi
+    sleep 0.1
+  done ) &
+HELPER=$!
+trap 'kill $HELPER 2>/dev/null' EXIT
+
+xcodegen generate >/dev/null
+TEST_RUNNER_BW_E2E_DIR="$OUT" \
+TEST_RUNNER_BW_E2E_AUDIO="${BW_E2E_AUDIO:-file}" \
+TEST_RUNNER_BW_E2E_AUDIO_FILE="$PWD/AppTests/mixed.wav" \
+xcodebuild test -project BetterWisper.xcodeproj -scheme BetterWisperE2E \
+  -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd "$@" \
+  > "$OUT/xcodebuild.log" 2>&1
+STATUS=$?
+
+# Evidence: the event log the app and the keyboard both write.
+GROUP=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" groups 2>/dev/null | awk '{print $2}' | head -1)
+[ -n "$GROUP" ] && cp "$GROUP/Dictation/events.log" "$OUT/events.log" 2>/dev/null
+
+grep -E "Test Case .*(passed|failed)|error:|XCTAssert|\*\* TEST" "$OUT/xcodebuild.log"
+echo "Evidence in $OUT"
+exit $STATUS

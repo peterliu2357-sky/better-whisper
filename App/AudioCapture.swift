@@ -76,8 +76,43 @@ final class AudioCapture: @unchecked Sendable {
         lock.withLock {
             samples.removeAll(keepingCapacity: true)
             isCollecting = true
+            #if DEBUG
+            testCursor = 0
+            #endif
         }
     }
+
+    #if DEBUG
+    /// End-to-end tests replace what the microphone hears with a recording, so the same sentence
+    /// arrives every time. The engine, the tap and everything after it run as usual.
+    /// Set with the `BW_TEST_AUDIO_FILE` launch environment; remembered so a relaunch from the keyboard keeps it.
+    private static let testSamples: [Float]? = {
+        let key = "BW_TEST_AUDIO_FILE"
+        if let fromEnvironment = ProcessInfo.processInfo.environment[key] {
+            UserDefaults.standard.set(fromEnvironment, forKey: key)
+        }
+        guard
+            let path = UserDefaults.standard.string(forKey: key), !path.isEmpty,
+            let file = try? AVAudioFile(forReading: URL(fileURLWithPath: path)),
+            file.processingFormat.sampleRate == sampleRate,
+            let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
+            (try? file.read(into: buffer)) != nil,
+            let channel = buffer.floatChannelData?[0]
+        else { return nil }
+        return Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
+    }()
+    private var testCursor = 0
+
+    /// The next `count` samples of the recording, then silence once it has played through.
+    private func nextTestSamples(_ count: Int) -> [Float]? {
+        guard let recording = Self.testSamples else { return nil }
+        return lock.withLock {
+            let chunk = (testCursor..<testCursor + count).map { $0 < recording.count ? recording[$0] : 0 }
+            testCursor += count
+            return chunk
+        }
+    }
+    #endif
 
     func snapshot() -> [Float] {
         lock.withLock { samples }
@@ -109,7 +144,10 @@ final class AudioCapture: @unchecked Sendable {
             return buffer
         }
         guard error == nil, let channel = converted.floatChannelData?[0] else { return }
-        let chunk = UnsafeBufferPointer(start: channel, count: Int(converted.frameLength))
+        var chunk = Array(UnsafeBufferPointer(start: channel, count: Int(converted.frameLength)))
+        #if DEBUG
+        if let recorded = nextTestSamples(chunk.count) { chunk = recorded }
+        #endif
         lock.withLock { samples.append(contentsOf: chunk) }
         guard !chunk.isEmpty else { return }
         let meanSquare = chunk.reduce(Float(0)) { $0 + $1 * $1 } / Float(chunk.count)

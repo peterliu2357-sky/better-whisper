@@ -24,7 +24,10 @@ actor Transcriber {
         let folder = try await WhisperKit.download(variant: Self.modelName) { progress in
             onDownloadProgress(progress.fractionCompleted)
         }
-        let loaded = try await WhisperKit(WhisperKitConfig(modelFolder: folder.path, verbose: false, prewarm: true, load: true, download: false))
+        // Dictation runs while the app is in the background, where iOS refuses GPU work.
+        // WhisperKit computes the spectrogram on the GPU by default, so keep every stage off it.
+        let compute = ModelComputeOptions(melCompute: .cpuOnly, audioEncoderCompute: .cpuAndNeuralEngine, textDecoderCompute: .cpuAndNeuralEngine)
+        let loaded = try await WhisperKit(WhisperKitConfig(modelFolder: folder.path, computeOptions: compute, verbose: false, prewarm: true, load: true, download: false))
         if let tokenizer = loaded.tokenizer {
             mixedPromptTokens = tokenizer.encode(text: " " + Self.mixedPrompt)
                 .filter { $0 < tokenizer.specialTokens.specialTokenBegin }

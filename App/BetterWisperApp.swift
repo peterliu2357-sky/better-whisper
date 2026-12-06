@@ -16,7 +16,9 @@ struct BetterWisperApp: App {
                 }
             }
             .environmentObject(engine)
-            .task { if onboardingDone { await engine.loadModel() } }
+            // iOS restarts the app when Full Access is switched on, in the middle of onboarding.
+            // The model step must not go back to "Download" after that.
+            .task { if onboardingDone || DictationEngine.modelWasDownloaded { await engine.loadModel() } }
             .onOpenURL { url in
                 guard url == SharedConfig.recordURL else { return }
                 Task {

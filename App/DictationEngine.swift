@@ -30,6 +30,10 @@ final class DictationEngine: ObservableObject {
     /// Facts about the last dictation, for reporting a problem.
     @Published private(set) var lastDiagnostics = ""
 
+    private static let modelDownloadedKey = "modelDownloaded"
+    /// True once the model has been downloaded on this iPhone, so later launches load it without asking.
+    static var modelWasDownloaded: Bool { UserDefaults.standard.bool(forKey: modelDownloadedKey) }
+
     /// How long the microphone stays on after the last dictation.
     static let warmDuration: TimeInterval = 10 * 60
     private static let minimumSamples = Int(AudioCapture.sampleRate * 0.3)
@@ -92,6 +96,7 @@ final class DictationEngine: ObservableObject {
                 }
             }
             modelState = .ready
+            UserDefaults.standard.set(true, forKey: Self.modelDownloadedKey)
             store.log(.app, "model ready")
         } catch {
             modelState = .failed(error.localizedDescription)
