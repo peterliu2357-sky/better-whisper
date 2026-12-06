@@ -127,6 +127,24 @@ final class DictationE2ETests: E2ECase {
         XCTAssertFalse(dictate(in: reminders, field: field).appOpened, "After recovery the next dictation opened the app again")
     }
 
+    /// The user finishes the sentence, thinks for half a minute, then taps stop. Silence must not turn into words.
+    func testLongSilenceAfterSpeechAddsNothing() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        let before = fieldText(field)
+
+        startRecording(in: reminders)
+        speak()
+        Thread.sleep(forTimeInterval: 35)
+        let result = stopAndCollect(from: field, before: before)
+        E2E.note("after 35 s of silence: \"\(result.text)\" stopToText=\(String(format: "%.1f", result.seconds))s")
+        assertIsTheSentence(result.text)
+        let afterSentence = result.text.components(separatedBy: "feature").last ?? ""
+        let extra = afterSentence.trimmingCharacters(in: CharacterSet.punctuationCharacters.union(.whitespacesAndNewlines))
+        XCTAssertTrue(extra.isEmpty, "Silence after the sentence became text: \(result.text)")
+    }
+
     /// Behavior 3: one button, three states. idle → recording → processing → idle.
     func testRecordButtonCyclesThroughThreeStates() {
         let (reminders, field) = focusRemindersField()

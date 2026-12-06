@@ -39,6 +39,7 @@ actor Transcriber {
     /// actor alone does not prevent overlap because it is reentrant at every `await`.
     func transcribe(_ samples: [Float], mode: LanguageMode) async throws -> String {
         guard let kit else { throw TranscriberError.modelNotLoaded }
+        let samples = SilenceTrimmer.trim(samples, sampleRate: 16_000)
         let previous = lastPass
         let pass = Task { () throws -> String in
             await previous?.value
