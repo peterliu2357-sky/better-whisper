@@ -19,6 +19,7 @@
 		69ABBF4DD966E40CB68B2BF9 /* AudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B3405E04AC11B5F3AE8CCB /* AudioCapture.swift */; };
 		7162874FB86AB923A61A23D3 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 258E166DDE1A9097B01CDDCC /* WhisperKit */; };
 		72AC7D66406EC42C9C3C9983 /* Transcriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4DB1B853B08FF364B5DE06 /* Transcriber.swift */; };
+		7768BFA68843424CEBC6F57A /* Scratch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC577A0AA74DB011C0A51410 /* Scratch.swift */; };
 		83B702D066C95BCEF06B68D2 /* BetterWisperKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 71A06A1BE829EA221DBF611E /* BetterWisperKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B58D64D3B5EADFE2FCE234D4 /* DictationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDEC714F5CA7126C88D83699 /* DictationEngine.swift */; };
 		BCC6AB3ACB0B1EA109253F49 /* DictationE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */; };
@@ -83,6 +84,7 @@
 		8606299639A03D9A6D559845 /* WisperCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WisperCore; path = Packages/WisperCore; sourceTree = SOURCE_ROOT; };
 		A538F4E161D8B0252717CE36 /* BetterWisperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetterWisperApp.swift; sourceTree = "<group>"; };
 		A93BE0032279BBAC2CC61EAF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		AC577A0AA74DB011C0A51410 /* Scratch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Scratch.swift; sourceTree = "<group>"; };
 		B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardModel.swift; sourceTree = "<group>"; };
 		C7053EED9E7BF29B1FE3F70A /* BetterWisperTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BetterWisperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		CD551A6EE548EB6ECF169E8F /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
@@ -117,6 +119,7 @@
 			children = (
 				06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */,
 				25401AE530EE6CD64A2AC927 /* E2ESupport.swift */,
+				AC577A0AA74DB011C0A51410 /* Scratch.swift */,
 			);
 			path = E2ETests;
 			sourceTree = "<group>";
@@ -364,6 +367,7 @@
 			files = (
 				BCC6AB3ACB0B1EA109253F49 /* DictationE2ETests.swift in Sources */,
 				36D15C8F877B9E169E919730 /* E2ESupport.swift in Sources */,
+				7768BFA68843424CEBC6F57A /* Scratch.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
