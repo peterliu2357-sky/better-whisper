@@ -33,23 +33,37 @@ struct KeyboardStripView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("dictation-status")
 
+            if isListening {
+                Button(action: model.cancelTapped) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 17, weight: .semibold))
+                        .frame(width: 40, height: 40)
+                        .background(.thinMaterial, in: Circle())
+                }
+                .accessibilityIdentifier("cancel-button")
+                .accessibilityLabel("Cancel recording")
+            }
+
             Button(action: model.recordTapped) {
                 Group {
-                    if display == .transcribing || isSending {
+                    if isListening {
+                        // The record button itself becomes the live waveform, so sound reaching the microphone is visible where the user tapped.
+                        WaveformView(levels: model.levels, barCount: 12)
+                    } else if display == .transcribing || isSending {
                         ProgressView().tint(.white)
                     } else {
-                        Image(systemName: isListening ? "stop.fill" : "mic.fill")
-                            .font(.system(size: 22, weight: .semibold))
+                        Image(systemName: "mic.fill").font(.system(size: 22, weight: .semibold))
                     }
                 }
                 .foregroundStyle(.white)
-                .frame(width: 52, height: 44)
-                .background(isListening ? Color.red : Color.accentColor, in: RoundedRectangle(cornerRadius: 12))
+                .frame(width: isListening ? 92 : 52, height: 44)
+                .background(isListening ? Color.red : Color.accentColor, in: Capsule())
             }
             .disabled(!model.hasFullAccess || isSending || display == .transcribing)
             .accessibilityIdentifier("record-button")
             .accessibilityLabel(isListening ? "Stop recording" : "Record")
         }
+        .animation(.snappy(duration: 0.2), value: isListening)
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .tint(.primary)
@@ -58,14 +72,11 @@ struct KeyboardStripView: View {
     @ViewBuilder private var preview: some View {
         switch display {
         case .listening(let partial):
-            VStack(alignment: .leading, spacing: 2) {
-                WaveformView(levels: model.levels).foregroundStyle(.red)
-                Text(partial.isEmpty ? "Listening…" : partial)
-                    .font(.footnote)
-                    .foregroundStyle(partial.isEmpty ? .secondary : .primary)
-                    .lineLimit(1)
-                    .truncationMode(.head)
-            }
+            Text(partial.isEmpty ? "Listening…" : partial)
+                .font(.callout)
+                .foregroundStyle(partial.isEmpty ? .secondary : .primary)
+                .lineLimit(2)
+                .truncationMode(.head)
         case .transcribing:
             Text("Transcribing…").font(.callout).foregroundStyle(.secondary)
         case .problem(let message):

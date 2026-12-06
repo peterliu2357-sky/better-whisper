@@ -4,14 +4,17 @@ import SwiftUI
 /// Live microphone loudness as bars, newest on the right. Shared by the app and the keyboard.
 public struct WaveformView: View {
     private let levels: AudioLevels
+    private let barCount: Int
 
-    public init(levels: AudioLevels) {
+    /// Shows the newest `barCount` bars.
+    public init(levels: AudioLevels, barCount: Int = AudioLevels.capacity) {
         self.levels = levels
+        self.barCount = barCount
     }
 
     public var body: some View {
         HStack(alignment: .center, spacing: 2) {
-            ForEach(0..<AudioLevels.capacity, id: \.self) { index in
+            ForEach(0..<barCount, id: \.self) { index in
                 Capsule()
                     .frame(width: 3, height: 3 + 19 * CGFloat(bar(at: index)))
             }
@@ -26,8 +29,8 @@ public struct WaveformView: View {
 
     /// Bars fill from the right, so an empty window is a flat line.
     private func bar(at index: Int) -> Float {
-        let offset = index - (AudioLevels.capacity - levels.bars.count)
-        return offset >= 0 ? levels.bars[offset] : 0
+        let offset = index - (barCount - levels.bars.count)
+        return levels.bars.indices.contains(offset) ? levels.bars[offset] : 0
     }
 }
 #endif

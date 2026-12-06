@@ -62,6 +62,17 @@ final class KeyboardModel: ObservableObject {
             return
         }
         store.log(.keyboard, "tap record -> \(kind.rawValue) (phase \(phase.rawValue), listening \(listening))")
+        send(kind, on: store, now: now)
+    }
+
+    /// Throws the current recording away without transcribing it.
+    func cancelTapped() {
+        guard let store, pending == nil, status.phase == .recording else { return }
+        store.log(.keyboard, "tap cancel")
+        send(.cancel, on: store, now: Date())
+    }
+
+    private func send(_ kind: DictationCommand.Kind, on store: SharedStore, now: Date) {
         let command = DictationCommand(kind: kind, issuedAt: now)
         store.command = command
         pending = PendingCommand(command: command)
