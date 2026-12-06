@@ -18,6 +18,22 @@ final class TranscriberTests: XCTestCase {
         }
     }
 
+    /// The live preview and the final pass can ask for a transcription at the same moment.
+    func testOverlappingTranscriptionsBothSucceed() async throws {
+        let samples = try loadSamples(named: "mixed")
+        let transcriber = Transcriber()
+        try await transcriber.prepare { _ in }
+
+        async let first = transcriber.transcribe(samples, mode: .mixedChineseEnglish)
+        async let second = transcriber.transcribe(samples, mode: .mixedChineseEnglish)
+        async let third = transcriber.transcribe(samples, mode: .mixedChineseEnglish)
+        let texts = try await [first, second, third]
+
+        print("OVERLAPPING TRANSCRIPTS: \(texts)")
+        XCTAssertEqual(Set(texts).count, 1, "overlapping passes disagreed: \(texts)")
+        XCTAssertTrue(texts[0].localizedCaseInsensitiveContains("meeting"), texts[0])
+    }
+
     private func loadSamples(named name: String) throws -> [Float] {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: name, withExtension: "wav"))
         let file = try AVAudioFile(forReading: url)
