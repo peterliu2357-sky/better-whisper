@@ -11,6 +11,8 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var pending: PendingCommand?
     @Published private(set) var notice: String?
     @Published private(set) var levels = AudioLevels()
+    /// When the user tapped stop, so the strip can show how long the model has been working.
+    @Published private(set) var stoppedAt: Date?
     @Published var hasFullAccess = false
 
     var insertText: (String) -> Void = { _ in }
@@ -62,6 +64,7 @@ final class KeyboardModel: ObservableObject {
             return
         }
         store.log(.keyboard, "tap record -> \(kind.rawValue) (phase \(phase.rawValue), listening \(listening))")
+        if kind == .stop { stoppedAt = now }
         send(kind, on: store, now: now)
     }
 
@@ -84,6 +87,8 @@ final class KeyboardModel: ObservableObject {
         let now = Date()
         status = store.status
         isAppListening = store.isAppListening(now: now)
+        if status.phase == .transcribing, stoppedAt == nil { stoppedAt = now }
+        if status.phase != .transcribing, pending?.command.kind != .stop { stoppedAt = nil }
         if isAppListening { isOpeningApp = false }
         followUp(on: store, now: now)
         if let result = store.takeResult(now: now) {

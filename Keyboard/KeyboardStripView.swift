@@ -78,7 +78,17 @@ struct KeyboardStripView: View {
                 .lineLimit(2)
                 .truncationMode(.head)
         case .transcribing:
-            Text("Transcribing…").font(.callout).foregroundStyle(.secondary)
+            // Shown from the instant stop is tapped, with a running clock, so a slow model never looks like a dead one.
+            TimelineView(.periodic(from: .now, by: 0.5)) { context in
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("Transcribing… \(elapsed(at: context.date))")
+                        .font(.callout)
+                        .monospacedDigit()
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("transcribing-indicator")
         case .problem(let message):
             Label(message, systemImage: "exclamationmark.triangle.fill")
                 .font(.footnote)
@@ -91,6 +101,11 @@ struct KeyboardStripView: View {
         case .openingApp:
             hint("Swipe back here once BetterWisper opens")
         }
+    }
+
+    private func elapsed(at date: Date) -> String {
+        guard let start = model.stoppedAt else { return "" }
+        return "\(max(0, Int(date.timeIntervalSince(start)))) s"
     }
 
     private func hint(_ text: String) -> some View {
@@ -111,7 +126,11 @@ struct KeyboardStripView: View {
         guard model.hasFullAccess else { return .needsFullAccess }
         if let notice = model.notice { return .problem(notice) }
         if let pending = model.pending {
-            return .sending(pending.command.kind == .start ? "Starting…" : "Stopping…")
+            switch pending.command.kind {
+            case .start: return .sending("Starting…")
+            case .stop: return .transcribing
+            case .cancel: return .sending("Cancelling…")
+            }
         }
         if model.isOpeningApp { return .openingApp }
         guard model.isAppListening else { return .ready("Tap to dictate. BetterWisper opens the first time.") }
