@@ -92,7 +92,27 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.tests
         GENERATE_INFOPLIST_FILE: YES
+  BetterWisperE2E:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [E2ETests]
+    dependencies:
+      - target: BetterWisper
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.e2e
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: BetterWisper
 schemes:
+  BetterWisperE2E:
+    build:
+      targets:
+        BetterWisper: all
+        BetterWisperE2E: [test]
+    run:
+      config: Debug
+    test:
+      targets: [BetterWisperE2E]
   BetterWisper:
     build:
       targets:
