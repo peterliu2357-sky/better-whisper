@@ -18,6 +18,8 @@ final class KeyboardModel: ObservableObject {
     var insertText: (String) -> Void = { _ in }
     var openApp: () -> Void = {}
 
+    private let instanceID = UUID()
+    private var loggedBeingInactive = false
     private var store: SharedStore?
     private var statusObserver: DarwinNotifier?
     private var poll: Timer?
@@ -32,7 +34,9 @@ final class KeyboardModel: ObservableObject {
         guard hasFullAccess else { return }
         let store = SharedStore.appGroup
         store.keyboardHasFullAccess = true
-        store.log(.keyboard, "appeared")
+        store.activeKeyboardID = instanceID
+        loggedBeingInactive = false
+        store.log(.keyboard, "appeared (keyboard \(instanceID.uuidString.prefix(4)))")
         self.store = store
         statusObserver = DarwinNotifier(name: SharedConfig.statusNotification) { [weak self] in
             MainActor.assumeIsolated { self?.refresh() }
@@ -100,8 +104,16 @@ final class KeyboardModel: ObservableObject {
         if status.phase != .transcribing, pending?.command.kind != .stop { stoppedAt = nil }
         if isAppListening { isOpeningApp = false }
         followUp(on: store, now: now)
+        guard store.activeKeyboardID == instanceID else {
+            // Another keyboard appeared after this one: the user is typing somewhere else now.
+            if !loggedBeingInactive {
+                loggedBeingInactive = true
+                store.log(.keyboard, "keyboard \(instanceID.uuidString.prefix(4)) is no longer the one on screen, leaving results alone")
+            }
+            return
+        }
         if let result = store.takeResult(now: now) {
-            store.log(.keyboard, "insert \(result.text.count) characters")
+            store.log(.keyboard, "insert \(result.text.count) characters (keyboard \(instanceID.uuidString.prefix(4)))")
             insertText(result.text)
         }
     }

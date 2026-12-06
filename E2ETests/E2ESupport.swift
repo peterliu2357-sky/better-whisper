@@ -106,6 +106,9 @@ class E2ECase: XCTestCase {
     }
 
     override func tearDown() {
+        if (testRun?.failureCount ?? 0) > 0, E2E.reminders.state == .runningForeground {
+            E2E.dump("failed-\(name.split(separator: " ").last?.dropLast() ?? "test")-reminders", E2E.reminders)
+        }
         E2E.dump("end-\(name.split(separator: " ").last?.dropLast() ?? "test")-keyboard", keyboard)
     }
 

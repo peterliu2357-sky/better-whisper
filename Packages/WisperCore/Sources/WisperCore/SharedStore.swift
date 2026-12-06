@@ -16,6 +16,7 @@ public struct SharedStore: Sendable {
         static let log = "events.log"
         static let heartbeat = "heartbeat.json"
         static let levels = "levels.json"
+        static let activeKeyboard = "active-keyboard.json"
     }
 
     public init(directory: URL) {
@@ -66,6 +67,13 @@ public struct SharedStore: Sendable {
     public var levels: AudioLevels {
         get { read(File.levels) ?? AudioLevels() }
         nonmutating set { write(newValue, File.levels) }
+    }
+
+    /// The keyboard that appeared last. iOS keeps one keyboard process per host app, and one left behind
+    /// by an app the user has moved on from must not collect a result meant for the keyboard on screen.
+    public var activeKeyboardID: UUID? {
+        get { read(File.activeKeyboard) }
+        nonmutating set { write(newValue, File.activeKeyboard) }
     }
 
     public func isAppListening(now: Date) -> Bool {
