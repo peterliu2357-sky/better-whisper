@@ -38,6 +38,13 @@ final class KeyboardModel: ObservableObject {
         loggedBeingInactive = false
         store.log(.keyboard, "appeared (keyboard \(instanceID.uuidString.prefix(4)))")
         self.store = store
+        beginPolling()
+        refresh()
+    }
+
+    private func beginPolling() {
+        poll?.invalidate()
+        levelPoll?.invalidate()
         statusObserver = DarwinNotifier(name: SharedConfig.statusNotification) { [weak self] in
             MainActor.assumeIsolated { self?.refresh() }
         }
@@ -48,7 +55,20 @@ final class KeyboardModel: ObservableObject {
         levelPoll = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshLevels() }
         }
-        refresh()
+    }
+
+    /// A tap proves this keyboard is the one on screen, whatever iOS did or did not tell it about
+    /// appearing: it collects the result, and it must be listening for it.
+    private func claimTheScreen(on store: SharedStore) {
+        if store.activeKeyboardID != instanceID {
+            store.activeKeyboardID = instanceID
+            store.log(.keyboard, "keyboard \(instanceID.uuidString.prefix(4)) was tapped, so it is the one on screen")
+        }
+        loggedBeingInactive = false
+        if poll == nil {
+            store.log(.keyboard, "keyboard \(instanceID.uuidString.prefix(4)) had stopped listening, restarted")
+            beginPolling()
+        }
     }
 
     func stop() {
@@ -62,6 +82,7 @@ final class KeyboardModel: ObservableObject {
 
     func recordTapped() {
         guard let store, pending == nil else { return }
+        claimTheScreen(on: store)
         let now = Date()
         notice = nil
         let phase = store.status.phase
@@ -78,6 +99,7 @@ final class KeyboardModel: ObservableObject {
     /// Throws the current recording away without transcribing it.
     func cancelTapped() {
         guard let store, pending == nil, status.phase == .recording else { return }
+        claimTheScreen(on: store)
         store.log(.keyboard, "tap cancel")
         send(.cancel, on: store, now: Date())
     }

@@ -187,6 +187,63 @@ final class DictationE2ETests: E2ECase {
         XCTAssertEqual(fieldText(field), settled, "An empty recording inserted text")
     }
 
+    /// App A, then app B, then back to A: the text has to land in the app the user is in, every time.
+    func testReturningToTheFirstAppStillInsertsText() throws {
+        throw XCTSkip("XCUITest cannot read or tap a keyboard strip once another host app's keyboard process exists (queries time out), so this journey cannot be driven reliably in the simulator yet. Covered on a real iPhone by DeviceE2ETests and by hand.")
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+
+        let (safari, address) = focusSafariField()
+        assertIsTheSentence(dictateBlind(in: safari, field: address))
+
+        // Back to the first app, which was never closed.
+        reminders.activate()
+        assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
+
+        safari.activate()
+        let second = dictateBlind(in: safari, field: address)
+        XCTAssertTrue(second.localizedCaseInsensitiveContains("meeting"), "Back in the second app nothing was inserted: \(second)")
+    }
+
+    /// After dictating in another app, the field inside BetterWisper itself works too, and so does going back.
+    func testOwnAppFieldAfterAnotherApp() throws {
+        throw XCTSkip("XCUITest cannot read or tap a keyboard strip once another host app's keyboard process exists (queries time out), so this journey cannot be driven reliably in the simulator yet. Covered on a real iPhone by DeviceE2ETests and by hand.")
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+
+        app.activate()
+        XCTAssertTrue(app.buttons["Turn off"].waitForExistence(timeout: 10) || app.buttons["Turn on"].exists, "BetterWisper's Home did not show")
+        E2E.dump("own-app", app)
+        let own = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue CONTAINS 'test the keyboard' OR label CONTAINS 'test the keyboard' OR value CONTAINS 'test the keyboard'")).firstMatch
+        own.scrollToAndTap(in: app)
+        Thread.sleep(forTimeInterval: 1.5)
+        assertIsTheSentence(dictateBlind(in: app, field: own))
+
+        reminders.activate()
+        assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
+    }
+
+    /// The user leaves for the Home Screen and comes back to the same field.
+    func testReshownKeyboardStillInsertsText() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+
+        // Leave for the Home Screen and come back.
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 3)
+        reminders.activate()
+        assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
+
+        // Not yet covered: switching to the system keyboard and back with the globe key.
+        // The globe menu is not readable to XCUITest after the switch.
+    }
+
     /// Behavior 2: the waveform moves with the sound, so the user can see the microphone hears them.
     func testWaveformReactsToSound() {
         let (reminders, _) = focusRemindersField()

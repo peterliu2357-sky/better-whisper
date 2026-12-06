@@ -137,6 +137,16 @@ class E2ECase: XCTestCase {
         return (reminders, focused)
     }
 
+    /// The reminder title being typed into, after coming back to Reminders without restarting it.
+    func remindersFieldAfterReturning() -> XCUIElement {
+        let focused = E2E.reminders.textFields.matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        if !focused.waitForExistence(timeout: 3) {
+            E2E.reminders.textFields["Quick Entry Title Field"].firstMatch.tap()
+        }
+        XCTAssertTrue(focused.waitForExistence(timeout: 5), "No reminder title has the keyboard")
+        return focused
+    }
+
     /// Safari with its address field focused.
     func focusSafariField() -> (XCUIApplication, XCUIElement) {
         let safari = E2E.safari
@@ -155,8 +165,10 @@ class E2ECase: XCTestCase {
     }
 
     /// Switches to BetterWisper with the globe key, as a user would.
-    func showStrip(in host: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
-        if recordButton.waitForExistence(timeout: 3) { return }
+    /// `knownHidden`: skip looking for the strip first. XCUITest cannot inspect a keyboard process
+    /// that iOS has put to sleep, and waits a minute finding that out.
+    func showStrip(in host: XCUIApplication, knownHidden: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
+        if !knownHidden, recordButton.waitForExistence(timeout: 3) { rememberRecordPoint(); return }
         let globe = host.buttons.matching(NSPredicate(format: "label IN {'Next keyboard', '下一个键盘'}")).firstMatch
         XCTAssertTrue(globe.waitForExistence(timeout: 5), "No globe key on the keyboard", file: file, line: line)
         // The simulator sometimes reports the system keyboard's frames at a third of their size.
@@ -169,6 +181,39 @@ class E2ECase: XCTestCase {
         XCTAssertTrue(entry.waitForExistence(timeout: 5), "BetterWisper is not in the globe key's keyboard list", file: file, line: line)
         entry.tap()
         XCTAssertTrue(recordButton.waitForExistence(timeout: 8), "The BetterWisper strip did not appear", file: file, line: line)
+        rememberRecordPoint()
+    }
+
+    // MARK: Without looking at the keyboard
+
+    /// Where the record button is on screen. The strip sits in the same place in every app.
+    static var recordPoint: CGPoint?
+
+    private func rememberRecordPoint() {
+        let frame = recordButton.frame
+        // A frame near the top-left corner is the simulator's scaled-down report, not the real place.
+        if frame.minY > 200 { Self.recordPoint = CGPoint(x: frame.maxX - 26, y: frame.midY) }
+    }
+
+    /// A full dictation driven by screen position alone, for when another app's sleeping keyboard
+    /// process makes the strip unreadable to XCUITest. The proof is the text arriving in the field.
+    func dictateBlind(in host: XCUIApplication, field: XCUIElement, file: StaticString = #filePath, line: UInt = #line) -> String {
+        guard let point = Self.recordPoint else {
+            XCTFail("The record button's position is not known yet", file: file, line: line)
+            return ""
+        }
+        let button = host.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
+        let before = fieldText(field)
+        button.tap()
+        Thread.sleep(forTimeInterval: 1.0)
+        speak()
+        button.tap()
+        let deadline = Date().addingTimeInterval(30)
+        while fieldText(field) == before, Date() < deadline { usleep(300_000) }
+        let now = fieldText(field)
+        let added = String(now.dropFirst(now.hasPrefix(before) ? before.count : 0))
+        E2E.note("dictated blind in \(host.label): \"\(added)\"")
+        return added
     }
 
     // MARK: Dictation steps

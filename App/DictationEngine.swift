@@ -37,7 +37,7 @@ final class DictationEngine: ObservableObject {
     /// How long the microphone stays on after the last dictation.
     static let warmDuration: TimeInterval = 10 * 60
     private static let minimumSamples = Int(AudioCapture.sampleRate * 0.3)
-    private static let silencePeak: Float = 0.003
+    private static let silencePeak: Float = 0.01
     private static let maximumPreviewSamples = Int(AudioCapture.sampleRate * 30)
 
     private let store = SharedStore.appGroup
@@ -52,6 +52,7 @@ final class DictationEngine: ObservableObject {
     private var acknowledgedCommandID: UUID?
     private var sleepDeadline = Date.distantPast
     private var isWaking = false
+    private var wasInterrupted = false
 
     init() {
         commandObserver = DarwinNotifier(name: SharedConfig.commandNotification) { [weak self] in
@@ -61,8 +62,15 @@ final class DictationEngine: ObservableObject {
         audioObservers = [
             center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
                 let began = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue
-                guard began else { return }
-                MainActor.assumeIsolated { self?.sleep(because: "audio interrupted") }
+                MainActor.assumeIsolated {
+                    if began {
+                        guard self?.state != .asleep else { return }
+                        self?.sleep(because: "audio interrupted")
+                        self?.wasInterrupted = true
+                    } else {
+                        self?.resumeAfterInterruption()
+                    }
+                }
             },
             center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.sleep(because: "media services reset") }
@@ -137,6 +145,19 @@ final class DictationEngine: ObservableObject {
         if let command = store.command, command.kind == .start { acknowledgedCommandID = command.id }
         startRecording()
         publish()
+    }
+
+    /// A call, Siri or another recording app took the microphone. When it gives it back, turn the
+    /// session on again, so the next tap on the keyboard does not have to open the app.
+    /// iOS may refuse this in the background; then the session stays off and the keyboard opens the app as before.
+    private func resumeAfterInterruption() {
+        guard wasInterrupted, state == .asleep else { return }
+        wasInterrupted = false
+        store.log(.app, "interruption ended, turning the session back on")
+        Task {
+            await wake()
+            if state == .asleep { store.log(.app, "could not turn the session back on after the interruption") }
+        }
     }
 
     func sleep(because reason: String = "turned off") {
