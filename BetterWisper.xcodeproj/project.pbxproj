@@ -16,6 +16,7 @@
 		3FAE93F62D715EC22BF83973 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A7C8E054A443854559B012 /* KeyboardViewController.swift */; };
 		4BE44602633F5A656E406917 /* KeyboardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */; };
 		55461FF12C57A5BC4226FD31 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD551A6EE548EB6ECF169E8F /* OnboardingView.swift */; };
+		580852D7460C84EFA35012CD /* DeviceE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A7BCC60E7028C3F1FAC4411 /* DeviceE2ETests.swift */; };
 		69ABBF4DD966E40CB68B2BF9 /* AudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B3405E04AC11B5F3AE8CCB /* AudioCapture.swift */; };
 		7162874FB86AB923A61A23D3 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 258E166DDE1A9097B01CDDCC /* WhisperKit */; };
 		72AC7D66406EC42C9C3C9983 /* Transcriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4DB1B853B08FF364B5DE06 /* Transcriber.swift */; };
@@ -79,6 +80,7 @@
 		71A06A1BE829EA221DBF611E /* BetterWisperKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = BetterWisperKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		76363903549AF7EFE2AB9B03 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		7943672CC112DFF6FD770C45 /* TranscriberTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriberTests.swift; sourceTree = "<group>"; };
+		7A7BCC60E7028C3F1FAC4411 /* DeviceE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceE2ETests.swift; sourceTree = "<group>"; };
 		80B3405E04AC11B5F3AE8CCB /* AudioCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCapture.swift; sourceTree = "<group>"; };
 		8606299639A03D9A6D559845 /* WisperCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WisperCore; path = Packages/WisperCore; sourceTree = SOURCE_ROOT; };
 		A538F4E161D8B0252717CE36 /* BetterWisperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetterWisperApp.swift; sourceTree = "<group>"; };
@@ -115,6 +117,7 @@
 		02EE17D53DCA4DD4A926CA5E /* E2ETests */ = {
 			isa = PBXGroup;
 			children = (
+				7A7BCC60E7028C3F1FAC4411 /* DeviceE2ETests.swift */,
 				06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */,
 				25401AE530EE6CD64A2AC927 /* E2ESupport.swift */,
 			);
@@ -362,6 +365,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				580852D7460C84EFA35012CD /* DeviceE2ETests.swift in Sources */,
 				BCC6AB3ACB0B1EA109253F49 /* DictationE2ETests.swift in Sources */,
 				36D15C8F877B9E169E919730 /* E2ESupport.swift in Sources */,
 			);

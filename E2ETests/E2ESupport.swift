@@ -41,6 +41,8 @@ enum E2E {
     /// The shared event log both the app and the keyboard write, copied next to the dumps by the script.
     static func note(_ text: String) {
         let line = "\(Date()) \(text)\n"
+        // Also into the test log: on a real iPhone the folder below is on the phone, out of the Mac's reach.
+        print("E2E-NOTE \(text)")
         let path = "\(directory)/test-notes.log"
         if let handle = FileHandle(forWritingAtPath: path) {
             handle.seekToEndOfFile()
@@ -119,7 +121,7 @@ class E2ECase: XCTestCase {
         reminders.activate()
         let field = reminders.textFields["Quick Entry Title Field"].firstMatch
         for _ in 0..<6 where !field.exists {
-            for label in ["Continue", "Not Now", "New Reminder"] where reminders.buttons[label].firstMatch.exists {
+            for label in ["Continue", "Not Now", "New Reminder", "继续", "以后", "新提醒事项"] where reminders.buttons[label].firstMatch.exists {
                 reminders.buttons[label].firstMatch.tap()
                 break
             }
@@ -149,7 +151,7 @@ class E2ECase: XCTestCase {
     /// Switches to BetterWisper with the globe key, as a user would.
     func showStrip(in host: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         if recordButton.waitForExistence(timeout: 3) { return }
-        let globe = host.buttons["Next keyboard"].firstMatch
+        let globe = host.buttons.matching(NSPredicate(format: "label IN {'Next keyboard', '下一个键盘'}")).firstMatch
         XCTAssertTrue(globe.waitForExistence(timeout: 5), "No globe key on the keyboard", file: file, line: line)
         // The simulator sometimes reports the system keyboard's frames at a third of their size.
         let scale = host.frame.width / max(host.keyboards.firstMatch.frame.width, 1)

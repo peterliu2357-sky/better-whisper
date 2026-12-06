@@ -119,4 +119,12 @@ final class DictationProtocolTests: XCTestCase {
         XCTAssertTrue(command.isFresh(now: now.addingTimeInterval(1)))
         XCTAssertFalse(command.isFresh(now: now.addingTimeInterval(60)))
     }
+
+    func testAStartWaitsLongerWhenTheAppWasListeningAMomentAgo() {
+        let now = Date()
+        let pending = PendingCommand(command: DictationCommand(kind: .start, issuedAt: now), appWasListening: true)
+        // A stalled app is not a dead app: no opening it over the user's work after 1.2 s.
+        XCTAssertNotEqual(pending.step(status: DictationStatus(), now: now.addingTimeInterval(3)), .giveUp)
+        XCTAssertEqual(pending.step(status: DictationStatus(), now: now.addingTimeInterval(4.6)), .giveUp)
+    }
 }

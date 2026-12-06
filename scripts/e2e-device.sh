@@ -1,0 +1,46 @@
+#!/bin/bash
+# Runs the end-to-end journey on a real iPhone connected to this Mac.
+#   scripts/e2e-device.sh [device UDID or name]
+# The iPhone needs Developer Mode, Settings > Developer > Enable UI Automation, Wi-Fi, and Auto-Lock set to Never.
+# Put it next to the Mac's speakers with the volume up: the Mac says the test sentence every 9 seconds
+# and the iPhone hears it through its real microphone.
+# BW_E2E_KEEP=1 keeps the installed app and its setup instead of starting from a fresh install.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+DEVICE="${1:-${BW_E2E_DEVICE:-}}"
+[ -n "$DEVICE" ] || { echo "usage: scripts/e2e-device.sh <device UDID or name>   (see: xcrun devicectl list devices)"; exit 2; }
+BUNDLE=com.peterliu.wisper
+GROUP=group.com.peterliu.wisper
+OUT="${BW_E2E_OUT:-$PWD/build/e2e-device}"
+rm -rf "$OUT"; mkdir -p "$OUT"
+
+xcodegen generate >/dev/null
+BUILD=(xcodebuild -project BetterWisper.xcodeproj -scheme BetterWisperE2E
+  -destination "platform=iOS,id=$DEVICE" -derivedDataPath build/dd-device -allowProvisioningUpdates)
+"${BUILD[@]}" build-for-testing > "$OUT/build.log" 2>&1 || { grep -E "error:|BUILD" "$OUT/build.log"; exit 1; }
+
+if [ -z "${BW_E2E_KEEP:-}" ]; then
+  xcrun devicectl device uninstall app --device "$DEVICE" "$BUNDLE" > "$OUT/uninstall.log" 2>&1
+fi
+xcrun devicectl device install app --device "$DEVICE" build/dd-device/Build/Products/Debug-iphoneos/BetterWisper.app > "$OUT/install.log" 2>&1 \
+  || { cat "$OUT/install.log"; exit 1; }
+
+# 4.2 s of speech, then quiet, on a fixed 9 s cycle.
+( while true; do
+    say -v Tingting "我今天有一个 meeting，要 review 一下这个 feature。" &
+    sleep 9
+  done ) &
+SPEAKER=$!
+trap 'kill $SPEAKER 2>/dev/null; killall say 2>/dev/null' EXIT
+
+TEST_RUNNER_BW_E2E_AUDIO=mic \
+"${BUILD[@]}" test-without-building -only-testing:BetterWisperE2E/DeviceE2ETests "$@" > "$OUT/xcodebuild.log" 2>&1
+STATUS=$?
+
+# Evidence: the event log the app and the keyboard both write on the phone.
+xcrun devicectl device copy from --device "$DEVICE" --domain-type appGroupDataContainer --domain-identifier "$GROUP" \
+  --source Dictation/events.log --destination "$OUT/events.log" > "$OUT/copy.log" 2>&1 || echo "Could not copy events.log (see $OUT/copy.log)"
+
+grep -E "E2E-NOTE|Test Case .*(passed|failed)|error:|\*\* TEST" "$OUT/xcodebuild.log"
+echo "Evidence in $OUT"
+exit $STATUS

@@ -31,6 +31,22 @@ xcodebuild test -scheme BetterWisper -destination 'platform=iOS Simulator,name=i
 
 `BetterWisper.xcodeproj`, the `Info.plist` files and the entitlements files are generated from `project.yml`. Edit `project.yml`, then regenerate.
 
+## End-to-end tests
+
+`E2ETests/` drives the real UI the way a new user would: onboarding, the microphone alert, the model download, adding the keyboard and Full Access in Settings, then dictating into Reminders and Safari through the keyboard strip.
+
+```sh
+scripts/e2e.sh                                   # all tests, fresh install, on the iPhone Duo simulator
+BW_E2E_DEVICE="iPhone 18 Pro" scripts/e2e.sh     # another simulator
+BW_E2E_AUDIO=mic scripts/e2e.sh                  # the Mac speaks into the simulator's microphone
+BW_E2E_KEEP=1 scripts/e2e.sh -only-testing:BetterWisperE2E/DictationE2ETests/testWaveformReactsToSound
+scripts/e2e-device.sh <device UDID>              # the journey on a real iPhone, by real microphone
+```
+
+By default the app hears a recording of one sentence (`AppTests/mixed.wav`) in place of the microphone samples, through a hook that exists only in Debug builds; the audio engine and everything after it run as usual. Evidence lands in `build/e2e/`: the test log, the tests' notes, UI hierarchy dumps and `events.log`, the log the app and the keyboard both write.
+
+The simulator never suspends a background app and has no memory or background-GPU limits, so these tests cannot stand in for a real iPhone. `scripts/e2e-device.sh` runs the same journey on one; it needs Developer Mode, Enable UI Automation, and an Apple account in Xcode to sign the test runner.
+
 ## Status
 
 Verified in the simulator: build, core tests, the transcription test, onboarding, and the keyboard strip opening the app. Not yet verified: a full record, transcribe and insert round trip, which needs a real iPhone.
