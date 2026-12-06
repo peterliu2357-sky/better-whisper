@@ -5,10 +5,53 @@ final class DictationProtocolTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_000_000)
 
     private func makeStore() -> SharedStore {
-        let name = "WisperCoreTests.\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: name)!
-        addTeardownBlock { defaults.removePersistentDomain(forName: name) }
-        return SharedStore(defaults: defaults)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("WisperCoreTests-\(UUID().uuidString)")
+        addTeardownBlock { try? FileManager.default.removeItem(at: directory) }
+        return SharedStore(directory: directory)
+    }
+
+    /// The app and the keyboard are separate processes, each with its own store value.
+    func testSecondStoreSeesWritesImmediately() {
+        let app = makeStore()
+        let keyboard = app
+        let command = DictationCommand(kind: .stop, issuedAt: now)
+        keyboard.command = command
+        XCTAssertEqual(app.command, command)
+        app.status = DictationStatus(phase: .recording, heartbeat: now, acknowledgedCommandID: command.id)
+        XCTAssertEqual(keyboard.status.acknowledgedCommandID, command.id)
+        XCTAssertEqual(keyboard.status.phase, .recording)
+    }
+
+    func testPendingCommandRepostsThenGivesUp() {
+        let command = DictationCommand(kind: .stop, issuedAt: now)
+        var pending = PendingCommand(command: command)
+        let unacknowledged = DictationStatus(phase: .recording, heartbeat: now)
+        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(0.2)), .wait)
+        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(0.7)), .repost)
+        pending.posts = 2
+        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(0.7)), .wait)
+        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(3.1)), .giveUp)
+        let acknowledged = DictationStatus(phase: .transcribing, heartbeat: now, acknowledgedCommandID: command.id)
+        XCTAssertEqual(pending.step(status: acknowledged, now: now.addingTimeInterval(3.1)), .acknowledged)
+    }
+
+    func testLogKeepsLinesFromBothProcessesInOrder() {
+        let store = makeStore()
+        store.log(.keyboard, "tap record", now: now)
+        store.log(.app, "start recording", now: now.addingTimeInterval(1))
+        let lines = store.logText.split(separator: "\n")
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertTrue(lines[0].hasSuffix("KBD tap record"))
+        XCTAssertTrue(lines[1].hasSuffix("APP start recording"))
+    }
+
+    func testTrimKeepsTheNewestLines() {
+        let store = makeStore()
+        for index in 0..<2000 { store.log(.app, "event \(index) with some padding to fill the file", now: now) }
+        store.trimLog()
+        let lines = store.logText.split(separator: "\n")
+        XCTAssertEqual(lines.count, 1000)
+        XCTAssertTrue(lines.last!.contains("event 1999 "))
     }
 
     func testRecordTapOpensAppWhenItIsNotListening() {

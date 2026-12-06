@@ -15,6 +15,7 @@ actor Transcriber {
 
     private var kit: WhisperKit?
     private var mixedPromptTokens: [Int] = []
+    private var lastPass: Task<Void, Never>?
 
     var isReady: Bool { kit != nil }
 
@@ -31,10 +32,32 @@ actor Transcriber {
         kit = loaded
     }
 
+    /// Passes run one at a time, in order. WhisperKit decodes with shared state, and an
+    /// actor alone does not prevent overlap because it is reentrant at every `await`.
     func transcribe(_ samples: [Float], mode: LanguageMode) async throws -> String {
         guard let kit else { throw TranscriberError.modelNotLoaded }
-        let results = try await kit.transcribe(audioArray: samples, decodeOptions: options(for: mode))
-        return results.map(\.text).joined().trimmingCharacters(in: .whitespacesAndNewlines)
+        let previous = lastPass
+        let pass = Task { () throws -> String in
+            await previous?.value
+            return try await self.decode(samples, mode: mode, kit: kit)
+        }
+        lastPass = Task { _ = try? await pass.value }
+        return try await pass.value
+    }
+
+    private func decode(_ samples: [Float], mode: LanguageMode, kit: WhisperKit) async throws -> String {
+        var options = options(for: mode)
+        var text = try await Self.text(from: kit.transcribe(audioArray: samples, decodeOptions: options))
+        if text.isEmpty, !options.promptTokens.isNilOrEmpty {
+            // A prompt can make Whisper end the segment at once. Speech is worth a second pass without it.
+            options.promptTokens = nil
+            text = try await Self.text(from: kit.transcribe(audioArray: samples, decodeOptions: options))
+        }
+        return text
+    }
+
+    private static func text(from results: [TranscriptionResult]) -> String {
+        results.map(\.text).joined().trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private func options(for mode: LanguageMode) -> DecodingOptions {
@@ -59,4 +82,8 @@ actor Transcriber {
         case modelNotLoaded
         var errorDescription: String? { "The speech model is not loaded yet." }
     }
+}
+
+private extension Optional where Wrapped == [Int] {
+    var isNilOrEmpty: Bool { self?.isEmpty ?? true }
 }

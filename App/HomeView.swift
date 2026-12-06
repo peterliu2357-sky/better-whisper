@@ -41,12 +41,22 @@ struct HomeView: View {
                     .onChange(of: languageMode) { SharedStore.appGroup.languageMode = languageMode }
                 }
 
+                Section {
+                    ShareLink("Share diagnostics log", item: SharedStore.appGroup.logText)
+                } footer: {
+                    Text("If dictation misbehaves, send this log. It lists what the app and the keyboard did, with no audio and no transcribed text.")
+                }
+
                 Section("Try it") {
                     Button(action: toggleRecording) {
                         Label(engine.state == .recording ? "Stop" : "Record", systemImage: engine.state == .recording ? "stop.circle.fill" : "mic.circle.fill")
                     }
                     .disabled(engine.state == .transcribing || engine.modelState != .ready)
                     Text(previewText).foregroundStyle(engine.state == .recording ? .secondary : .primary)
+                    if !engine.lastDiagnostics.isEmpty {
+                        Text("Last dictation: \(engine.lastDiagnostics)")
+                            .font(.footnote).foregroundStyle(.secondary)
+                    }
                     TextField("Or test the keyboard here", text: $scratch, axis: .vertical)
                 }
             }

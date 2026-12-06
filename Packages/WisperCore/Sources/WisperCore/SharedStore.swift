@@ -1,51 +1,57 @@
 import Foundation
 
 /// App Group storage. The app writes status, the keyboard writes commands.
+///
+/// Every value is its own file, written atomically and read from disk each time.
+/// Shared `UserDefaults` are cached per process, so a reader woken by a Darwin
+/// notification can still see the previous value.
 public struct SharedStore {
-    private let defaults: UserDefaults
-    private enum Key {
-        static let status = "dictation.status"
-        static let command = "dictation.command"
-        static let consumedResult = "dictation.consumedResultID"
-        static let keyboardReady = "keyboard.hasFullAccess"
-        static let languageMode = "settings.languageMode"
+    private let directory: URL
+    private enum File {
+        static let status = "status.json"
+        static let command = "command.json"
+        static let consumedResult = "consumed-result.json"
+        static let keyboardReady = "keyboard-ready.json"
+        static let languageMode = "language-mode.json"
+        static let log = "events.log"
     }
 
-    public init(defaults: UserDefaults) {
-        self.defaults = defaults
+    public init(directory: URL) {
+        self.directory = directory
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
     public static var appGroup: SharedStore {
-        guard let defaults = UserDefaults(suiteName: SharedConfig.appGroup) else {
+        guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedConfig.appGroup) else {
             preconditionFailure("App Group \(SharedConfig.appGroup) is missing from the entitlements")
         }
-        return SharedStore(defaults: defaults)
+        return SharedStore(directory: container.appendingPathComponent("Dictation", isDirectory: true))
     }
 
     public var status: DictationStatus {
-        get { decode(Key.status) ?? DictationStatus() }
-        nonmutating set { encode(newValue, Key.status) }
+        get { read(File.status) ?? DictationStatus() }
+        nonmutating set { write(newValue, File.status) }
     }
 
     public var command: DictationCommand? {
-        get { decode(Key.command) }
-        nonmutating set { encode(newValue, Key.command) }
+        get { read(File.command) }
+        nonmutating set { write(newValue, File.command) }
     }
 
     public var consumedResultID: UUID? {
-        get { defaults.string(forKey: Key.consumedResult).flatMap(UUID.init) }
-        nonmutating set { defaults.set(newValue?.uuidString, forKey: Key.consumedResult) }
+        get { read(File.consumedResult) }
+        nonmutating set { write(newValue, File.consumedResult) }
     }
 
     /// The keyboard can only write here once Full Access is on, so this doubles as setup detection.
     public var keyboardHasFullAccess: Bool {
-        get { defaults.bool(forKey: Key.keyboardReady) }
-        nonmutating set { defaults.set(newValue, forKey: Key.keyboardReady) }
+        get { read(File.keyboardReady) ?? false }
+        nonmutating set { write(newValue, File.keyboardReady) }
     }
 
     public var languageMode: LanguageMode {
-        get { defaults.string(forKey: Key.languageMode).flatMap(LanguageMode.init) ?? .mixedChineseEnglish }
-        nonmutating set { defaults.set(newValue.rawValue, forKey: Key.languageMode) }
+        get { read(File.languageMode) ?? .mixedChineseEnglish }
+        nonmutating set { write(newValue, File.languageMode) }
     }
 
     /// Returns the next result the keyboard should insert, and marks it consumed.
@@ -55,16 +61,66 @@ public struct SharedStore {
         return result.isInsertable(now: now) ? result : nil
     }
 
-    private func decode<T: Decodable>(_ key: String) -> T? {
-        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
+    private func read<T: Decodable>(_ file: String) -> T? {
+        guard let data = try? Data(contentsOf: directory.appendingPathComponent(file)) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
     }
 
-    private func encode<T: Encodable>(_ value: T?, _ key: String) {
-        defaults.set(value.flatMap { try? JSONEncoder().encode($0) }, forKey: key)
+    private func write<T: Encodable>(_ value: T?, _ file: String) {
+        let url = directory.appendingPathComponent(file)
+        guard let value, let data = try? JSONEncoder().encode(value) else {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        try? data.write(to: url, options: .atomic)
     }
 }
 
-public enum LanguageMode: String, CaseIterable, Sendable {
+// MARK: - Event log
+
+extension SharedStore {
+    private static let maxLogBytes = 48_000
+
+    /// One line per event from either process, so a failed dictation can be reconstructed.
+    public func log(_ source: LogSource, _ message: String, now: Date = Date()) {
+        let line = "\(Self.logTime.string(from: now)) \(source.rawValue) \(message)\n"
+        let url = directory.appendingPathComponent(File.log)
+        if let handle = try? FileHandle(forWritingTo: url) {
+            defer { try? handle.close() }
+            _ = try? handle.seekToEnd()
+            try? handle.write(contentsOf: Data(line.utf8))
+        } else {
+            try? Data(line.utf8).write(to: url)
+        }
+    }
+
+    public var logText: String {
+        (try? String(contentsOf: directory.appendingPathComponent(File.log), encoding: .utf8)) ?? ""
+    }
+
+    /// Keeps the newest half once the log passes its size limit. The app calls this at launch.
+    public func trimLog() {
+        let text = logText
+        guard text.utf8.count > Self.maxLogBytes else { return }
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: true)
+        let kept = lines.suffix(lines.count / 2).joined(separator: "\n") + "\n"
+        try? Data(kept.utf8).write(to: directory.appendingPathComponent(File.log), options: .atomic)
+    }
+
+    private static let logTime: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm:ss.SSS"
+        return formatter
+    }()
+}
+
+public enum LogSource: String, Sendable {
+    case app = "APP"
+    case keyboard = "KBD"
+}
+
+public enum LanguageMode: String, CaseIterable, Codable, Sendable {
     case mixedChineseEnglish, automatic, english
 
     public var title: String {

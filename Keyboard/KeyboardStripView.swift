@@ -30,7 +30,7 @@ struct KeyboardStripView: View {
                     .frame(width: 52, height: 44)
                     .background(recordColor, in: RoundedRectangle(cornerRadius: 12))
             }
-            .disabled(!model.hasFullAccess || model.status.phase == .transcribing)
+            .disabled(!model.hasFullAccess || model.pending != nil || model.status.phase == .transcribing)
             .accessibilityLabel(model.status.phase == .recording ? "Stop recording" : "Record")
         }
         .padding(.horizontal, 10)
@@ -44,7 +44,11 @@ struct KeyboardStripView: View {
 
     private var previewText: String {
         guard model.hasFullAccess else { return "Turn on Allow Full Access in Settings → Keyboards → BetterWisper" }
-        if let message = model.status.errorMessage { return message }
+        if let notice = model.notice { return notice }
+        if let pending = model.pending {
+            return pending.command.kind == .start ? "Starting…" : "Stopping…"
+        }
+        if let message = model.status.errorMessage, model.status.phase == .idle { return message }
         guard model.isAppListening else {
             return model.isOpeningApp ? "Swipe back here once BetterWisper opens" : "Tap record to start. BetterWisper opens once."
         }
@@ -56,6 +60,7 @@ struct KeyboardStripView: View {
     }
 
     private var recordIcon: String {
+        if model.pending != nil { return "ellipsis" }
         switch model.status.phase {
         case .recording where model.isAppListening: return "stop.fill"
         case .transcribing where model.isAppListening: return "ellipsis"
