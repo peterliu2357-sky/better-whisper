@@ -88,13 +88,18 @@ public struct AudioLevels: Codable, Equatable, Sendable {
 
     public var bars: [Float]
     public var updatedAt: Date
+    /// How many bars this recording has produced so far. Lets a view scroll by exactly the bars
+    /// that arrived, however irregularly it gets to look.
+    public var total: Int
 
-    public init(bars: [Float] = [], updatedAt: Date = .distantPast) {
+    public init(bars: [Float] = [], updatedAt: Date = .distantPast, total: Int = 0) {
         self.bars = bars
         self.updatedAt = updatedAt
+        self.total = total
     }
 
     public mutating func append(rms: Float, now: Date) {
+        total += 1
         bars.append(Self.bar(forRMS: rms))
         if bars.count > Self.capacity { bars.removeFirst(bars.count - Self.capacity) }
         updatedAt = now
