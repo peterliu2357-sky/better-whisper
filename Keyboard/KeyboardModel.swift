@@ -22,6 +22,9 @@ final class KeyboardModel: ObservableObject {
     private var statusObserver: DarwinNotifier?
     private var poll: Timer?
     private var levelPoll: Timer?
+    /// Set when a stop or cancel went unanswered: until the app's heartbeat moves again, its last
+    /// status is not to be believed, and the next tap starts over instead of sending another stop.
+    private var presumedDeadSince: Date?
 
     /// Call when the keyboard appears. Shared storage is only reachable with Full Access.
     func start(hasFullAccess: Bool) {
@@ -58,14 +61,14 @@ final class KeyboardModel: ObservableObject {
         let now = Date()
         notice = nil
         let phase = store.status.phase
-        let listening = store.isAppListening(now: now)
+        let listening = store.isAppListening(now: now) && presumedDeadSince == nil
         guard let kind = recordTapCommand(phase: phase, appIsListening: listening) else {
             store.log(.keyboard, "tap record ignored: transcribing")
             return
         }
         store.log(.keyboard, "tap record -> \(kind.rawValue) (phase \(phase.rawValue), listening \(listening))")
         if kind == .stop { stoppedAt = now }
-        send(kind, on: store, now: now)
+        send(kind, on: store, now: now, appWasListening: listening)
     }
 
     /// Throws the current recording away without transcribing it.
@@ -75,10 +78,10 @@ final class KeyboardModel: ObservableObject {
         send(.cancel, on: store, now: Date())
     }
 
-    private func send(_ kind: DictationCommand.Kind, on store: SharedStore, now: Date) {
+    private func send(_ kind: DictationCommand.Kind, on store: SharedStore, now: Date, appWasListening: Bool = true) {
         let command = DictationCommand(kind: kind, issuedAt: now)
         store.command = command
-        pending = PendingCommand(command: command)
+        pending = PendingCommand(command: command, appWasListening: appWasListening)
         DarwinNotifier.post(SharedConfig.commandNotification)
     }
 
@@ -86,7 +89,13 @@ final class KeyboardModel: ObservableObject {
         guard let store else { return }
         let now = Date()
         status = store.status
-        isAppListening = store.isAppListening(now: now)
+        if let since = presumedDeadSince, let heartbeat = store.heartbeat, heartbeat > since {
+            // It was only stalled. What it says counts again.
+            store.log(.keyboard, "the app is answering again")
+            presumedDeadSince = nil
+            notice = nil
+        }
+        isAppListening = store.isAppListening(now: now) && presumedDeadSince == nil
         if status.phase == .transcribing, stoppedAt == nil { stoppedAt = now }
         if status.phase != .transcribing, pending?.command.kind != .stop { stoppedAt = nil }
         if isAppListening { isOpeningApp = false }
@@ -126,7 +135,8 @@ final class KeyboardModel: ObservableObject {
                 isOpeningApp = true
                 openApp()
             } else {
-                notice = "BetterWisper did not answer. Tap record to try again."
+                notice = "BetterWisper did not answer. Tap record to start again."
+                presumedDeadSince = now
                 store.log(.keyboard, "gave up on \(waiting.command.kind.rawValue)")
             }
         }

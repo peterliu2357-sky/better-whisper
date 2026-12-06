@@ -26,6 +26,9 @@ if [ -z "${BW_E2E_KEEP:-}" ]; then
   xcrun simctl spawn "$UDID" defaults delete "$BUNDLE" >/dev/null 2>&1
 fi
 
+# Every run starts with the app not running, as after the phone has been idle for a while.
+xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
+
 # The tests ask for two things only the Mac can do: speak out loud, and signal the app's process.
 ( while true; do
     if [ -f "$OUT/speak-request" ]; then
@@ -45,12 +48,16 @@ HELPER=$!
 trap 'kill $HELPER 2>/dev/null' EXIT
 
 xcodegen generate >/dev/null
+BUILD=(xcodebuild -project BetterWisper.xcodeproj -scheme BetterWisperE2E
+  -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd)
+"${BUILD[@]}" build-for-testing > "$OUT/build.log" 2>&1 || { grep -E "error:|BUILD" "$OUT/build.log"; exit 1; }
+# A UI test only installs the app when it launches it, so install what was just built.
+xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/BetterWisper.app
+
 TEST_RUNNER_BW_E2E_DIR="$OUT" \
 TEST_RUNNER_BW_E2E_AUDIO="${BW_E2E_AUDIO:-file}" \
 TEST_RUNNER_BW_E2E_AUDIO_FILE="$PWD/AppTests/mixed.wav" \
-xcodebuild test -project BetterWisper.xcodeproj -scheme BetterWisperE2E \
-  -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath build/dd "$@" \
-  > "$OUT/xcodebuild.log" 2>&1
+"${BUILD[@]}" test-without-building "$@" > "$OUT/xcodebuild.log" 2>&1
 STATUS=$?
 
 # Evidence: the event log the app and the keyboard both write.

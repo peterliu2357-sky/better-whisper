@@ -130,6 +130,15 @@ final class DictationEngine: ObservableObject {
         publish()
     }
 
+    /// The keyboard opened the app because its start command went unanswered.
+    func startFromKeyboard() async {
+        await wake()
+        // That command is being served now. Answering it again a second later would start a second recording.
+        if let command = store.command, command.kind == .start { acknowledgedCommandID = command.id }
+        startRecording()
+        publish()
+    }
+
     func sleep(because reason: String = "turned off") {
         guard state != .asleep else { return }
         previewTask?.cancel()
@@ -148,11 +157,17 @@ final class DictationEngine: ObservableObject {
             store.log(.app, "start ignored in state \(state)")
             return
         }
-        guard modelState == .ready else {
-            errorMessage = "The speech model is still loading."
-            store.log(.app, "start refused: model \(modelState)")
-            publish()
-            return
+        // Recording does not need the model. After a cold start the model can take a while to load,
+        // and the user is already talking: record now, transcribe once the model is there.
+        if modelState != .ready {
+            guard Self.modelWasDownloaded else {
+                errorMessage = "Open BetterWisper and download the speech model first."
+                store.log(.app, "start refused: model \(modelState)")
+                publish()
+                return
+            }
+            store.log(.app, "recording while the model loads (\(modelState))")
+            Task { await loadModel() }
         }
         errorMessage = nil
         partialText = ""
@@ -205,6 +220,10 @@ final class DictationEngine: ObservableObject {
             report("The microphone delivered silence.", detail: audio)
             return
         }
+        guard await modelBecomesReady() else {
+            report("The speech model could not be loaded. Open BetterWisper to try again.", detail: audio)
+            return
+        }
         do {
             let started = Date()
             let raw = try await transcriber.transcribe(samples, mode: store.languageMode)
@@ -221,6 +240,18 @@ final class DictationEngine: ObservableObject {
         } catch {
             report(error.localizedDescription, detail: audio)
         }
+    }
+
+    /// Waits for a model that is still loading. False when it cannot be loaded.
+    private func modelBecomesReady() async -> Bool {
+        if modelState != .ready {
+            store.log(.app, "waiting for the model (\(modelState))")
+            await loadModel()
+        }
+        while case .downloading = modelState {
+            try? await Task.sleep(for: .milliseconds(200))
+        }
+        return modelState == .ready
     }
 
     /// A dictation that yields no text always says why, in the app and on the keyboard.
@@ -246,7 +277,9 @@ final class DictationEngine: ObservableObject {
     /// Runs on the keyboard's signal and again every second, so a dropped signal only costs a second.
     private func handleCommand() {
         guard let command = store.command, command.id != acknowledgedCommandID else { return }
-        guard command.isFresh(now: Date()) else {
+        // Only a start can go stale: a recording must not begin long after the tap. A stop or cancel
+        // the user asked for is still what they want when the app gets to it late.
+        guard command.kind != .start || command.isFresh(now: Date()) else {
             acknowledgedCommandID = command.id
             store.log(.app, "command \(command.kind.rawValue) too old, ignored")
             return

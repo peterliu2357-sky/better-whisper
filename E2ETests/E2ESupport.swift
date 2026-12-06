@@ -7,6 +7,7 @@ enum E2E {
     static let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     static let reminders = XCUIApplication(bundleIdentifier: "com.apple.reminders")
     static let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+    static let keyboard = XCUIApplication(bundleIdentifier: "com.peterliu.wisper.keyboard")
 
     static let environment = ProcessInfo.processInfo.environment
     /// Host folder for hierarchy dumps and for talking to `scripts/e2e.sh`.
@@ -76,9 +77,8 @@ extension String {
 /// The BetterWisper keyboard strip, and the host apps a user dictates into.
 class E2ECase: XCTestCase {
     let app = E2E.app
-    let keyboard = XCUIApplication(bundleIdentifier: "com.peterliu.wisper.keyboard")
+    var keyboard: XCUIApplication { E2E.keyboard }
 
-    /// Found by identifier, or by its label in builds from before the identifier existed.
     /// Found by identifier, or by label on builds that predate the identifiers.
     var recordButton: XCUIElement {
         keyboard.buttons.matching(NSPredicate(format: "identifier == 'record-button' OR label IN {'Record', 'Stop recording'}")).firstMatch
@@ -112,6 +112,10 @@ class E2ECase: XCTestCase {
     /// Reminders with a new reminder's title field focused.
     func focusRemindersField() -> (XCUIApplication, XCUIElement) {
         let reminders = E2E.reminders
+        // One host at a time: a keyboard left over in another app confuses which strip is on screen.
+        if E2E.safari.state != .notRunning { E2E.safari.terminate() }
+        // XCUITest can only tap in a keyboard process it saw start, so each test starts the host afresh.
+        reminders.terminate()
         reminders.activate()
         let field = reminders.textFields["Quick Entry Title Field"].firstMatch
         for _ in 0..<6 where !field.exists {
@@ -226,6 +230,11 @@ class E2ECase: XCTestCase {
 
     /// Turns the dictation session on without leaving text behind: record, come back if the app opened, cancel.
     func ensureSessionIsOn(in host: XCUIApplication) {
+        // A test that failed halfway can leave a recording running.
+        if buttonState == "recording", cancelButton.exists {
+            cancelButton.tap()
+            waitForButtonState("idle", timeout: 6)
+        }
         startRecording(in: host)
         XCTAssertTrue(cancelButton.waitForExistence(timeout: 3), "No cancel button while recording")
         cancelButton.tap()

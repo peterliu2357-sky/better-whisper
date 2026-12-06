@@ -21,11 +21,7 @@ struct BetterWisperApp: App {
             .task { if onboardingDone || DictationEngine.modelWasDownloaded { await engine.loadModel() } }
             .onOpenURL { url in
                 guard url == SharedConfig.recordURL else { return }
-                Task {
-                    await engine.wake()
-                    await engine.loadModel()
-                    engine.startRecording()
-                }
+                Task { await engine.startFromKeyboard() }
             }
         }
     }

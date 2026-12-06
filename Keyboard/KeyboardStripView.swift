@@ -47,8 +47,7 @@ struct KeyboardStripView: View {
             Button(action: model.recordTapped) {
                 Group {
                     if isListening {
-                        // The record button itself becomes the live waveform, so sound reaching the microphone is visible where the user tapped.
-                        WaveformView(levels: model.levels, barCount: 12)
+                        Color.clear
                     } else if display == .transcribing || isSending {
                         ProgressView().tint(.white)
                     } else {
@@ -63,6 +62,16 @@ struct KeyboardStripView: View {
             .accessibilityIdentifier("record-button")
             .accessibilityLabel(isListening ? "Stop recording" : "Record")
             .accessibilityValue(buttonState)
+            .overlay {
+                // The record button itself becomes the live waveform, so sound reaching the microphone is visible
+                // where the user tapped. An overlay, so that it stays its own accessibility element.
+                if isListening {
+                    WaveformView(levels: model.levels, barCount: 12)
+                        .foregroundStyle(.white)
+                        .frame(width: 92, height: 44)
+                        .allowsHitTesting(false)
+                }
+            }
         }
         .animation(.snappy(duration: 0.2), value: isListening)
         .padding(.horizontal, 10)

@@ -133,9 +133,13 @@ public struct PendingCommand: Equatable, Sendable {
     /// How many times the keyboard has signalled the app about it.
     public var posts: Int
 
-    public init(command: DictationCommand, posts: Int = 1) {
+    /// Whether the app's microphone session looked alive when the command was sent.
+    public let appWasListening: Bool
+
+    public init(command: DictationCommand, posts: Int = 1, appWasListening: Bool = false) {
         self.command = command
         self.posts = posts
+        self.appWasListening = appWasListening
     }
 
     public enum Step: Equatable, Sendable {
@@ -150,8 +154,13 @@ public struct PendingCommand: Equatable, Sendable {
     static let repostInterval: TimeInterval = 0.35
 
     /// A start that nobody answers means the app is not running, and opening it is the
-    /// remedy, so that wait is short. A stop has no remedy, so it keeps trying longer.
-    var giveUpAfter: TimeInterval { command.kind == .start ? 1.2 : 4 }
+    /// remedy, so that wait is short. But an app that was listening a moment ago is far more
+    /// likely slow than gone, and throwing the user out of their app for a stall is worse than
+    /// a few seconds of waiting. A stop has no remedy, so it keeps trying longer.
+    var giveUpAfter: TimeInterval {
+        guard command.kind == .start else { return 4 }
+        return appWasListening ? 4.5 : 1.2
+    }
 
     public func step(status: DictationStatus, now: Date) -> Step {
         if status.acknowledgedCommandID == command.id { return .acknowledged }
