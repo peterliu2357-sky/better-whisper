@@ -2,27 +2,216 @@ import XCTest
 
 /// What a new user does, driven through the real UI: set the app up, then dictate into other apps.
 /// Run with `scripts/e2e.sh`, which starts from a fresh install.
-final class DictationE2ETests: XCTestCase {
-    override func setUp() {
-        continueAfterFailure = false
-    }
+final class DictationE2ETests: E2ECase {
+    // Tests run in alphabetical order. The first one sets the app up; the rest rely on that.
 
-    override func tearDown() {
-        E2E.dump("failure-app", E2E.app)
-        E2E.dump("failure-springboard", E2E.springboard)
-    }
-
+    /// Behavior 1: a new user gets through setup and dictates their first words into another app.
     func testFreshUserSetsUpAndDictatesFirstWords() throws {
         try setUpAsNewUser()
-        E2E.reminders.launch()
-        sleep(2)
-        E2E.dump("5-reminders", E2E.reminders)
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        XCTAssertEqual(buttonState, "idle")
+
+        let first = dictate(in: reminders, field: field)
+        assertIsTheSentence(first.text)
+        XCTAssertTrue(first.appOpened, "The very first dictation has to open BetterWisper to turn the microphone on")
+    }
+
+    /// Once the session is on, dictation keeps working without the app ever coming to the front again.
+    func testKeyboardKeepsWorkingAcrossDictationsAndApps() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+
+        for round in 1...3 {
+            let result = dictate(in: reminders, field: field)
+            assertIsTheSentence(result.text)
+            XCTAssertFalse(result.appOpened, "Dictation \(round) threw the user out to BetterWisper although the session was on")
+        }
+
+        let (safari, address) = focusSafariField()
+        showStrip(in: safari)
+        let inSafari = dictate(in: safari, field: address)
+        assertIsTheSentence(inSafari.text)
+        XCTAssertFalse(inSafari.appOpened, "Dictating in a second app threw the user out to BetterWisper")
+
+        Thread.sleep(forTimeInterval: 60)
+        let afterIdle = dictate(in: safari, field: address)
+        assertIsTheSentence(afterIdle.text)
+        XCTAssertFalse(afterIdle.appOpened, "After a minute idle the record tap threw the user out to BetterWisper")
+    }
+
+    /// Stopping at once, stopping twice and cancelling all leave the keyboard usable and never silent.
+    func testKeyboardNeverFailsSilently() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        let before = fieldText(field)
+
+        // Record then stop at once: nothing to transcribe, and the strip has to say so.
+        recordButton.tap()
+        recordButton.tap()
+        waitForButtonState("idle", timeout: 20)
+        let reason = statusText
+        E2E.note("instant stop -> \"\(reason)\"")
+        XCTAssertFalse(reason.isEmpty || reason == "Tap to dictate", "An empty recording ended without telling the user why")
+        XCTAssertEqual(fieldText(field), before, "An empty recording inserted text")
+
+        // Cancel throws the recording away.
+        startRecording(in: reminders)
+        speak()
+        cancelButton.tap()
+        waitForButtonState("idle", timeout: 6)
+        Thread.sleep(forTimeInterval: 4)
+        XCTAssertEqual(fieldText(field), before, "A cancelled recording inserted text")
+        XCTAssertTrue(statusText.contains("Tap to dictate"), "After cancel the strip says: \(statusText)")
+
+        // Stop tapped twice quickly: one transcription, one insertion.
+        startRecording(in: reminders)
+        speak()
+        recordButton.tap()
+        recordButton.tap()
+        waitForButtonState("idle", timeout: 60)
+        Thread.sleep(forTimeInterval: 3)
+        let added = String(fieldText(field).dropFirst(before.count))
+        assertIsTheSentence(added)
+        XCTAssertEqual(added.lowercased().components(separatedBy: "meeting").count - 1, 1, "A double tap on stop inserted the text more than once: \(added)")
+
+        // And the keyboard still works.
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+    }
+
+    /// What happened on the phone: the app stops answering, or is gone, while the keyboard is up.
+    func testKeyboardRecoversWhenAppIsFrozenOrKilled() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+
+        // (a) The app is frozen for 3 s when record is tapped. It is slow, not dead: the user must stay where they are.
+        E2E.signalApp("STOP")
+        recordButton.tap()
+        Thread.sleep(forTimeInterval: 3)
+        E2E.signalApp("CONT")
+        waitForButtonState("recording", timeout: 10)
+        XCTAssertNotEqual(app.state, .runningForeground, "A 3 s stall made the keyboard throw the user out to BetterWisper")
+
+        // (b) A stop sent while the app is frozen is honored when it wakes.
+        let before = fieldText(field)
+        speak()
+        E2E.signalApp("STOP")
+        recordButton.tap()
+        Thread.sleep(forTimeInterval: 3)
+        E2E.signalApp("CONT")
+        let deadline = Date().addingTimeInterval(60)
+        while fieldText(field) == before, Date() < deadline { usleep(300_000) }
+        assertIsTheSentence(String(fieldText(field).dropFirst(before.count)))
+
+        // A 10 s freeze during a recording: afterwards the keyboard still gets the user to a result or a clear message.
+        startRecording(in: reminders)
+        speak()
+        E2E.signalApp("STOP")
+        recordButton.tap()
+        Thread.sleep(forTimeInterval: 10)
+        E2E.signalApp("CONT")
+        Thread.sleep(forTimeInterval: 3)
+        E2E.note("after 10 s freeze: button=\(buttonState) status=\"\(statusText)\"")
+        if buttonState == "recording" { recordButton.tap() }
+        waitForButtonState("idle", timeout: 60)
+
+        // (c) The app is killed. The next tap opens it and dictation works again.
+        E2E.signalApp("KILL")
+        Thread.sleep(forTimeInterval: 2)
+        let revived = dictate(in: reminders, field: field)
+        assertIsTheSentence(revived.text)
+        XCTAssertTrue(revived.appOpened, "With the app gone, record has to open it")
+        XCTAssertFalse(dictate(in: reminders, field: field).appOpened, "After recovery the next dictation opened the app again")
+    }
+
+    /// Behavior 3: one button, three states. idle → recording → processing → idle.
+    func testRecordButtonCyclesThroughThreeStates() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        let before = fieldText(field)
+        XCTAssertEqual(buttonState, "idle")
+        XCTAssertFalse(cancelButton.exists, "Cancel is showing while idle")
+
+        recordButton.tap()
+        waitForButtonState("recording", timeout: 5)
+        XCTAssertTrue(waveform.exists, "No waveform while recording")
+        XCTAssertTrue(cancelButton.exists, "No cancel button while recording")
+        speak()
+
+        recordButton.tap()
+        let tapped = Date()
+        let stateAfterStop = buttonState
+        let readAfter = Date().timeIntervalSince(tapped)
+        let indicatorShown = transcribingIndicator.exists
+        E2E.note("state read \(String(format: "%.2f", readAfter)) s after stop: \(stateAfterStop), indicator \(indicatorShown)")
+        if fieldText(field) == before {
+            XCTAssertEqual(stateAfterStop, "processing", "Right after stop the button was \(stateAfterStop), so the user cannot tell that anything is happening")
+            XCTAssertTrue(indicatorShown, "No transcribing indicator after stop")
+        }
+        XCTAssertFalse(cancelButton.exists, "Cancel is still showing after stop")
+
+        waitForButtonState("idle", timeout: 60)
+        assertIsTheSentence(String(fieldText(field).dropFirst(before.count)))
+
+        // Error path: record, stop at once. Back to idle with a visible reason and nothing inserted.
+        let settled = fieldText(field)
+        recordButton.tap()
+        recordButton.tap()
+        waitForButtonState("idle", timeout: 20)
+        XCTAssertFalse(statusText.isEmpty || statusText == "Tap to dictate", "An empty recording gave no reason")
+        XCTAssertEqual(fieldText(field), settled, "An empty recording inserted text")
+    }
+
+    /// Behavior 2: the waveform moves with the sound, so the user can see the microphone hears them.
+    func testWaveformReactsToSound() {
+        let (reminders, _) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+
+        var quietBefore: [Double] = []
+        var loud: [Double] = []
+        var quietAfter: [Double] = []
+        func peak() -> Double { Double(waveform.stringValue) ?? -1 }
+
+        recordButton.tap()
+        waitForButtonState("recording", timeout: 5)
+        let started = Date()
+        if E2E.audioMode == "mic" {
+            // Silence, then the Mac speaks, then silence.
+            while Date().timeIntervalSince(started) < 2.5 { quietBefore.append(peak()) }
+            FileManager.default.createFile(atPath: "\(E2E.directory)/speak-request", contents: nil)
+            while FileManager.default.fileExists(atPath: "\(E2E.directory)/speak-request") { loud.append(peak()) }
+            let done = Date()
+            while Date().timeIntervalSince(done) < 6 { if Date().timeIntervalSince(done) > 4 { quietAfter.append(peak()) } }
+        } else {
+            // The recording plays from the moment recording starts, then turns into silence.
+            while Date().timeIntervalSince(started) < E2E.speechSeconds - 0.5 { loud.append(peak()) }
+            while Date().timeIntervalSince(started) < E2E.speechSeconds + 6 {
+                if Date().timeIntervalSince(started) > E2E.speechSeconds + 4 { quietAfter.append(peak()) }
+            }
+        }
+        XCTAssertEqual(buttonState, "recording", "The strip left the listening state while recording")
+        E2E.note("waveform quietBefore=\(quietBefore) loud=\(loud) quietAfter=\(quietAfter)")
+
+        let loudest = loud.max() ?? -1
+        let floor = (quietBefore + quietAfter).max() ?? -1
+        XCTAssertFalse(quietAfter.isEmpty || loud.isEmpty, "Could not read the waveform")
+        XCTAssertGreaterThan(loudest, 0.3, "The waveform stayed flat while sound was coming in")
+        XCTAssertGreaterThan(loudest - floor, 0.2, "The waveform during sound (\(loudest)) is not clearly above silence (\(floor))")
+        XCTAssertLessThan(quietAfter.max() ?? 1, loudest - 0.2, "The waveform did not fall back when the sound stopped")
+
+        recordButton.tap()
+        XCTAssertTrue(buttonState == "processing" || buttonState == "idle", "After stop the button is \(buttonState)")
+        waitForButtonState("idle", timeout: 60)
     }
 
     // MARK: - Setup
 
     private func setUpAsNewUser() throws {
-        let app = E2E.app
         E2E.settings.terminate()
         app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.audioMode == "file" ? E2E.audioFile : ""
         app.launch()
@@ -52,6 +241,7 @@ final class DictationE2ETests: XCTestCase {
         let start = app.buttons["Start dictating"].firstMatch
         start.scrollToAndTap(in: app)
         XCTAssertTrue(app.buttons["Turn on"].waitForExistence(timeout: 5) || app.buttons["Turn off"].exists, "Home did not appear")
+        XCTAssertTrue(app.buttons["Record"].waitForExistence(timeout: 5))
     }
 
     /// A row of a Settings list, as opposed to a page title with the same words.

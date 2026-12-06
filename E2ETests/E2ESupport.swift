@@ -72,3 +72,177 @@ extension String {
         unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
     }
 }
+
+/// The BetterWisper keyboard strip, and the host apps a user dictates into.
+class E2ECase: XCTestCase {
+    let app = E2E.app
+    let keyboard = XCUIApplication(bundleIdentifier: "com.peterliu.wisper.keyboard")
+
+    /// Found by identifier, or by its label in builds from before the identifier existed.
+    var recordButton: XCUIElement {
+        let identified = keyboard.buttons["record-button"].firstMatch
+        if identified.exists { return identified }
+        let labelled = keyboard.buttons.matching(NSPredicate(format: "label IN {'Record', 'Stop recording'}")).firstMatch
+        return labelled.exists ? labelled : identified
+    }
+    var cancelButton: XCUIElement { keyboard.buttons["cancel-button"].firstMatch }
+    var statusArea: XCUIElement { keyboard.otherElements["dictation-status"].firstMatch }
+    var waveform: XCUIElement { keyboard.descendants(matching: .any)["waveform"].firstMatch }
+    var transcribingIndicator: XCUIElement { keyboard.descendants(matching: .any)["transcribing-indicator"].firstMatch }
+
+    /// idle, recording or processing.
+    var buttonState: String {
+        let button = recordButton
+        let value = button.stringValue
+        if ["idle", "recording", "processing"].contains(value) { return value }
+        return button.label == "Stop recording" ? "recording" : "idle"
+    }
+    var statusText: String {
+        statusArea.staticTexts.allElementsBoundByIndex.map(\.label).joined(separator: " ")
+    }
+
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    override func tearDown() {
+        E2E.dump("end-\(name.split(separator: " ").last?.dropLast() ?? "test")-keyboard", keyboard)
+    }
+
+    // MARK: Host apps
+
+    /// Reminders with a new reminder's title field focused.
+    func focusRemindersField() -> (XCUIApplication, XCUIElement) {
+        let reminders = E2E.reminders
+        reminders.activate()
+        let field = reminders.textFields["Quick Entry Title Field"].firstMatch
+        for _ in 0..<6 where !field.exists {
+            for label in ["Continue", "Not Now", "New Reminder"] where reminders.buttons[label].firstMatch.exists {
+                reminders.buttons[label].firstMatch.tap()
+                break
+            }
+            sleep(1)
+        }
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "Could not start a new reminder")
+        return (reminders, field)
+    }
+
+    /// Safari with its address field focused.
+    func focusSafariField() -> (XCUIApplication, XCUIElement) {
+        let safari = E2E.safari
+        safari.activate()
+        for label in ["Continue", "Not Now"] where safari.buttons[label].waitForExistence(timeout: 2) {
+            safari.buttons[label].firstMatch.tap()
+        }
+        let candidates = [safari.textFields["Address"], safari.textFields["TabBarItemTitle"], safari.textFields["URL"], safari.searchFields.firstMatch, safari.textFields.firstMatch]
+        guard let field = candidates.first(where: { $0.waitForExistence(timeout: 2) }) else {
+            E2E.dump("safari-no-field", safari)
+            XCTFail("Could not find Safari's address field")
+            return (safari, safari.textFields.firstMatch)
+        }
+        field.tap()
+        return (safari, field)
+    }
+
+    /// Switches to BetterWisper with the globe key, as a user would.
+    func showStrip(in host: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        if recordButton.waitForExistence(timeout: 3) { return }
+        let globe = host.buttons["Next keyboard"].firstMatch
+        XCTAssertTrue(globe.waitForExistence(timeout: 5), "No globe key on the keyboard", file: file, line: line)
+        // The simulator sometimes reports the system keyboard's frames at a third of their size.
+        let scale = host.frame.width / max(host.keyboards.firstMatch.frame.width, 1)
+        let frame = globe.frame
+        host.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX * scale, dy: frame.midY * scale))
+            .press(forDuration: 1.3)
+        let entry = host.staticTexts["BetterWisper"].firstMatch
+        XCTAssertTrue(entry.waitForExistence(timeout: 5), "BetterWisper is not in the globe key's keyboard list", file: file, line: line)
+        entry.tap()
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 8), "The BetterWisper strip did not appear", file: file, line: line)
+    }
+
+    // MARK: Dictation steps
+
+    /// Taps record and waits until the strip is recording. Returns whether BetterWisper came to the front on the way.
+    @discardableResult
+    func startRecording(in host: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> Bool {
+        recordButton.tap()
+        var appOpened = false
+        let deadline = Date().addingTimeInterval(8)
+        while Date() < deadline {
+            if app.state == .runningForeground { appOpened = true; break }
+            if buttonState == "recording" { return false }
+            usleep(150_000)
+        }
+        if appOpened {
+            // The app tells the user it is recording and to go back; then they go back.
+            XCTAssertTrue(app.staticTexts["Recording"].waitForExistence(timeout: 120), "BetterWisper opened but never started recording", file: file, line: line)
+            host.activate()
+        }
+        waitForButtonState("recording", timeout: 15, file: file, line: line)
+        return appOpened
+    }
+
+    /// Lets the test sentence reach the microphone.
+    func speak() {
+        if E2E.audioMode == "mic" {
+            E2E.speakOnHost()
+            usleep(600_000)
+        } else {
+            Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.8)
+        }
+    }
+
+    /// Taps stop and waits for new text in the field. Returns what was added and how long it took.
+    func stopAndCollect(from field: XCUIElement, before: String, timeout: TimeInterval = 60, file: StaticString = #filePath, line: UInt = #line) -> (text: String, seconds: TimeInterval) {
+        recordButton.tap()
+        let stopped = Date()
+        let deadline = stopped.addingTimeInterval(timeout)
+        while Date() < deadline {
+            let now = fieldText(field)
+            if now != before, !now.isEmpty {
+                // Let a second insertion show itself, should there wrongly be one.
+                return (String(now.dropFirst(now.hasPrefix(before) ? before.count : 0)), Date().timeIntervalSince(stopped))
+            }
+            usleep(200_000)
+        }
+        XCTFail("No text was inserted within \(Int(timeout)) s of stop. Strip says: \(statusText), button: \(buttonState)", file: file, line: line)
+        return ("", timeout)
+    }
+
+    /// A full dictation of the test sentence. Returns the inserted text and whether the app came to the front.
+    @discardableResult
+    func dictate(in host: XCUIApplication, field: XCUIElement, file: StaticString = #filePath, line: UInt = #line) -> (text: String, appOpened: Bool, seconds: TimeInterval) {
+        let before = fieldText(field)
+        let appOpened = startRecording(in: host, file: file, line: line)
+        speak()
+        let result = stopAndCollect(from: field, before: before, file: file, line: line)
+        E2E.note("dictated in \(host.label): \"\(result.text)\" appOpened=\(appOpened) stopToText=\(String(format: "%.1f", result.seconds))s")
+        return (result.text, appOpened, result.seconds)
+    }
+
+    func assertIsTheSentence(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(text.localizedCaseInsensitiveContains("meeting"), "Inserted text lacks \"meeting\": \(text)", file: file, line: line)
+        XCTAssertTrue(text.containsChinese, "Inserted text has no Chinese: \(text)", file: file, line: line)
+    }
+
+    /// Turns the dictation session on without leaving text behind: record, come back if the app opened, cancel.
+    func ensureSessionIsOn(in host: XCUIApplication) {
+        startRecording(in: host)
+        XCTAssertTrue(cancelButton.waitForExistence(timeout: 3), "No cancel button while recording")
+        cancelButton.tap()
+        waitForButtonState("idle", timeout: 6)
+    }
+
+    func waitForButtonState(_ state: String, timeout: TimeInterval, file: StaticString = #filePath, line: UInt = #line) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while buttonState != state, Date() < deadline { usleep(150_000) }
+        XCTAssertEqual(buttonState, state, "The record button never became \(state). Status: \(statusText)", file: file, line: line)
+    }
+
+    /// A text field's content, ignoring its placeholder.
+    func fieldText(_ field: XCUIElement) -> String {
+        let value = field.stringValue
+        return value == field.placeholderValue ? "" : value
+    }
+}
