@@ -62,6 +62,7 @@ struct KeyboardStripView: View {
             .disabled(!model.hasFullAccess || isSending || display == .transcribing)
             .accessibilityIdentifier("record-button")
             .accessibilityLabel(isListening ? "Stop recording" : "Record")
+            .accessibilityValue(buttonState)
         }
         .animation(.snappy(duration: 0.2), value: isListening)
         .padding(.horizontal, 10)
@@ -110,6 +111,12 @@ struct KeyboardStripView: View {
 
     private func hint(_ text: String) -> some View {
         Text(text).font(.callout).foregroundStyle(.secondary).lineLimit(2)
+    }
+
+    /// The button's three states, by name, for assistive technology and the end-to-end tests.
+    private var buttonState: String {
+        if isListening { return "recording" }
+        return display == .transcribing || isSending ? "processing" : "idle"
     }
 
     private var isListening: Bool {
