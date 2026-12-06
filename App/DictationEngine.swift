@@ -26,6 +26,7 @@ final class DictationEngine: ObservableObject {
     @Published private(set) var partialText = ""
     @Published private(set) var lastText = ""
     @Published private(set) var errorMessage: String?
+    @Published private(set) var levels = AudioLevels()
     /// Facts about the last dictation, for reporting a problem.
     @Published private(set) var lastDiagnostics = ""
 
@@ -38,9 +39,10 @@ final class DictationEngine: ObservableObject {
     private let store = SharedStore.appGroup
     private let capture = AudioCapture()
     private let transcriber = Transcriber()
+    private let meter = LevelMeter()
     private var commandObserver: DarwinNotifier?
-    private var interruptionObserver: NSObjectProtocol?
-    private var heartbeat: Timer?
+    private var housekeeping: Timer?
+    private var audioObservers: [NSObjectProtocol] = []
     private var previewTask: Task<Void, Never>?
     private var lastResult: DictationResult?
     private var acknowledgedCommandID: UUID?
@@ -51,12 +53,25 @@ final class DictationEngine: ObservableObject {
         commandObserver = DarwinNotifier(name: SharedConfig.commandNotification) { [weak self] in
             MainActor.assumeIsolated { self?.handleCommand() }
         }
-        interruptionObserver = NotificationCenter.default.addObserver(
-            forName: AVAudioSession.interruptionNotification, object: nil, queue: .main
-        ) { [weak self] note in
-            let began = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue
-            guard began else { return }
-            MainActor.assumeIsolated { self?.sleep() }
+        let center = NotificationCenter.default
+        audioObservers = [
+            center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+                let began = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue
+                guard began else { return }
+                MainActor.assumeIsolated { self?.sleep(because: "audio interrupted") }
+            },
+            center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.sleep(because: "media services reset") }
+            },
+            center.addObserver(forName: .AVAudioEngineConfigurationChange, object: capture.engineForNotifications, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.recoverFromRouteChange() }
+            },
+        ]
+        capture.onAudioTick = { [store] in store.heartbeat = Date() }
+        capture.onLevel = { [store, meter] rms in
+            let levels = meter.append(rms: rms)
+            store.levels = levels
+            Task { @MainActor [weak self] in self?.levels = levels }
         }
         store.trimLog()
         store.log(.app, "launch")
@@ -103,20 +118,22 @@ final class DictationEngine: ObservableObject {
         state = .warm
         store.log(.app, "session on")
         extendWarmTime()
-        heartbeat = Timer.scheduledTimer(withTimeInterval: DictationStatus.heartbeatInterval, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.beat() }
+        store.heartbeat = Date()
+        housekeeping = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.keepHouse() }
         }
         publish()
     }
 
-    func sleep() {
+    func sleep(because reason: String = "turned off") {
         guard state != .asleep else { return }
         previewTask?.cancel()
-        heartbeat?.invalidate()
-        heartbeat = nil
+        housekeeping?.invalidate()
+        housekeeping = nil
         capture.stopEngine()
+        store.heartbeat = nil
         state = .asleep
-        store.log(.app, "session off")
+        store.log(.app, "session off: \(reason)")
         partialText = ""
         publish()
     }
@@ -134,6 +151,8 @@ final class DictationEngine: ObservableObject {
         }
         errorMessage = nil
         partialText = ""
+        meter.reset()
+        levels = AudioLevels()
         capture.begin()
         state = .recording
         store.log(.app, "recording")
@@ -219,15 +238,21 @@ final class DictationEngine: ObservableObject {
         }
     }
 
-    /// Runs on the keyboard's signal and again on every heartbeat, so a dropped signal only costs a second.
+    /// Runs on the keyboard's signal and again every second, so a dropped signal only costs a second.
     private func handleCommand() {
         guard let command = store.command, command.id != acknowledgedCommandID else { return }
-        acknowledgedCommandID = command.id
         guard command.isFresh(now: Date()) else {
+            acknowledgedCommandID = command.id
             store.log(.app, "command \(command.kind.rawValue) too old, ignored")
-            publish()
             return
         }
+        // With the session off the microphone cannot start from the background. Leaving the
+        // command unanswered makes the keyboard open the app, which is the only way to start.
+        guard state != .asleep else {
+            store.log(.app, "command \(command.kind.rawValue) while session off, left for the keyboard to open the app")
+            return
+        }
+        acknowledgedCommandID = command.id
         store.log(.app, "command \(command.kind.rawValue)")
         switch command.kind {
         case .start: startRecording()
@@ -237,12 +262,24 @@ final class DictationEngine: ObservableObject {
         publish()
     }
 
-    private func beat() {
+    private func keepHouse() {
         if state == .warm, Date() > sleepDeadline {
-            sleep()
+            sleep(because: "idle for \(Int(Self.warmDuration / 60)) minutes")
         } else {
             handleCommand()
-            publish()
+        }
+    }
+
+    /// iOS stops the engine when the audio route changes. Restart it on the same session.
+    private func recoverFromRouteChange() {
+        guard state != .asleep else { return }
+        do {
+            try capture.restartEngine()
+            store.log(.app, "audio route changed, engine restarted")
+        } catch {
+            store.log(.app, "audio route changed, restart failed: \(error.localizedDescription)")
+            errorMessage = "The microphone changed. Open BetterWisper to turn dictation back on."
+            sleep(because: "route change")
         }
     }
 
@@ -268,9 +305,25 @@ final class DictationEngine: ObservableObject {
             partialText: partialText,
             lastResult: lastResult,
             errorMessage: errorMessage,
-            heartbeat: state == .asleep ? .distantPast : Date(),
             acknowledgedCommandID: acknowledgedCommandID
         )
         DarwinNotifier.post(SharedConfig.statusNotification)
+    }
+}
+
+/// Rolling loudness window, filled from the audio thread.
+private final class LevelMeter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var levels = AudioLevels()
+
+    func append(rms: Float) -> AudioLevels {
+        lock.withLock {
+            levels.append(rms: rms, now: Date())
+            return levels
+        }
+    }
+
+    func reset() {
+        lock.withLock { levels = AudioLevels() }
     }
 }

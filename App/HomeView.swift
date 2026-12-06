@@ -52,6 +52,9 @@ struct HomeView: View {
                         Label(engine.state == .recording ? "Stop" : "Record", systemImage: engine.state == .recording ? "stop.circle.fill" : "mic.circle.fill")
                     }
                     .disabled(engine.state == .transcribing || engine.modelState != .ready)
+                    if engine.state == .recording {
+                        WaveformView(levels: engine.levels).foregroundStyle(.red)
+                    }
                     Text(previewText).foregroundStyle(engine.state == .recording ? .secondary : .primary)
                     if !engine.lastDiagnostics.isEmpty {
                         Text("Last dictation: \(engine.lastDiagnostics)")

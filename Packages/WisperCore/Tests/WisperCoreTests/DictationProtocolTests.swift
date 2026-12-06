@@ -17,22 +17,56 @@ final class DictationProtocolTests: XCTestCase {
         let command = DictationCommand(kind: .stop, issuedAt: now)
         keyboard.command = command
         XCTAssertEqual(app.command, command)
-        app.status = DictationStatus(phase: .recording, heartbeat: now, acknowledgedCommandID: command.id)
+        app.status = DictationStatus(phase: .recording, acknowledgedCommandID: command.id)
         XCTAssertEqual(keyboard.status.acknowledgedCommandID, command.id)
         XCTAssertEqual(keyboard.status.phase, .recording)
     }
 
-    func testPendingCommandRepostsThenGivesUp() {
+    func testUnansweredStopKeepsSignallingThenGivesUp() {
         let command = DictationCommand(kind: .stop, issuedAt: now)
         var pending = PendingCommand(command: command)
-        let unacknowledged = DictationStatus(phase: .recording, heartbeat: now)
+        let unacknowledged = DictationStatus(phase: .recording)
         XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(0.2)), .wait)
-        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(0.7)), .repost)
+        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(0.4)), .repost)
         pending.posts = 2
-        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(0.7)), .wait)
-        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(3.1)), .giveUp)
-        let acknowledged = DictationStatus(phase: .transcribing, heartbeat: now, acknowledgedCommandID: command.id)
-        XCTAssertEqual(pending.step(status: acknowledged, now: now.addingTimeInterval(3.1)), .acknowledged)
+        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(0.4)), .wait)
+        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(3)), .repost)
+        XCTAssertEqual(pending.step(status: unacknowledged, now: now.addingTimeInterval(4.1)), .giveUp)
+        let acknowledged = DictationStatus(phase: .transcribing, acknowledgedCommandID: command.id)
+        XCTAssertEqual(pending.step(status: acknowledged, now: now.addingTimeInterval(4.1)), .acknowledged)
+    }
+
+    /// The keyboard opens the app only after a start went unanswered, and soon enough to feel like one tap.
+    func testUnansweredStartGivesUpQuickly() {
+        let pending = PendingCommand(command: DictationCommand(kind: .start, issuedAt: now))
+        XCTAssertEqual(pending.step(status: DictationStatus(), now: now.addingTimeInterval(1.0)), .repost)
+        XCTAssertEqual(pending.step(status: DictationStatus(), now: now.addingTimeInterval(1.3)), .giveUp)
+    }
+
+    func testAppCountsAsListeningWhileItsHeartbeatIsRecent() {
+        let store = makeStore()
+        XCTAssertFalse(store.isAppListening(now: now))
+        store.heartbeat = now
+        XCTAssertTrue(store.isAppListening(now: now.addingTimeInterval(4)))
+        XCTAssertFalse(store.isAppListening(now: now.addingTimeInterval(10)))
+        store.heartbeat = nil
+        XCTAssertFalse(store.isAppListening(now: now))
+    }
+
+    func testWaveformBarsFollowLoudness() {
+        XCTAssertEqual(AudioLevels.bar(forRMS: 0), 0)
+        XCTAssertLessThan(AudioLevels.bar(forRMS: 0.001), 0.05)
+        XCTAssertGreaterThan(AudioLevels.bar(forRMS: 0.05), 0.5)
+        XCTAssertEqual(AudioLevels.bar(forRMS: 1), 1)
+
+        var levels = AudioLevels()
+        for _ in 0..<40 { levels.append(rms: 0.0005, now: now) }
+        XCTAssertEqual(levels.bars.count, AudioLevels.capacity)
+        let quietPeak = levels.peak
+        levels.append(rms: 0.1, now: now)
+        XCTAssertGreaterThan(levels.peak, quietPeak + 0.4)
+        XCTAssertTrue(levels.isLive(now: now.addingTimeInterval(0.5)))
+        XCTAssertFalse(levels.isLive(now: now.addingTimeInterval(2)))
     }
 
     func testLogKeepsLinesFromBothProcessesInOrder() {
@@ -54,19 +88,16 @@ final class DictationProtocolTests: XCTestCase {
         XCTAssertTrue(lines.last!.contains("event 1999 "))
     }
 
-    func testRecordTapOpensAppWhenItIsNotListening() {
-        let stale = DictationStatus(phase: .idle, heartbeat: now.addingTimeInterval(-10))
-        XCTAssertEqual(recordTapAction(status: stale, now: now), .openApp)
-        XCTAssertEqual(recordTapAction(status: DictationStatus(), now: now), .openApp)
+    /// A stale reading must never by itself send the user to the app: the keyboard asks first.
+    func testRecordTapAsksToStartWhenTheAppLooksAbsent() {
+        XCTAssertEqual(recordTapCommand(phase: .idle, appIsListening: false), .start)
+        XCTAssertEqual(recordTapCommand(phase: .recording, appIsListening: false), .start)
     }
 
     func testRecordTapTogglesWhileAppListens() {
-        var status = DictationStatus(phase: .idle, heartbeat: now)
-        XCTAssertEqual(recordTapAction(status: status, now: now), .send(.start))
-        status.phase = .recording
-        XCTAssertEqual(recordTapAction(status: status, now: now), .send(.stop))
-        status.phase = .transcribing
-        XCTAssertEqual(recordTapAction(status: status, now: now), .wait)
+        XCTAssertEqual(recordTapCommand(phase: .idle, appIsListening: true), .start)
+        XCTAssertEqual(recordTapCommand(phase: .recording, appIsListening: true), .stop)
+        XCTAssertNil(recordTapCommand(phase: .transcribing, appIsListening: true))
     }
 
     func testResultIsInsertedOnce() {

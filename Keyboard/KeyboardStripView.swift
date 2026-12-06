@@ -6,6 +6,18 @@ struct KeyboardStripView: View {
     @ObservedObject var model: KeyboardModel
     let switchKeyboard: () -> Void
 
+    /// What the middle of the strip tells the user. Each case looks different on purpose,
+    /// so a failure shows where it happened: no sound, processing, or the app not answering.
+    private enum Display: Equatable {
+        case needsFullAccess
+        case problem(String)
+        case sending(String)
+        case openingApp
+        case ready(String)
+        case listening(String)
+        case transcribing
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             Button(action: switchKeyboard) {
@@ -16,59 +28,88 @@ struct KeyboardStripView: View {
             }
             .accessibilityLabel("Switch keyboard")
 
-            Text(previewText)
-                .font(.callout)
-                .foregroundStyle(previewIsHint ? .secondary : .primary)
-                .lineLimit(2)
-                .truncationMode(.head)
+            preview
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("dictation-status")
 
             Button(action: model.recordTapped) {
-                Image(systemName: recordIcon)
-                    .font(.system(size: 22, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 52, height: 44)
-                    .background(recordColor, in: RoundedRectangle(cornerRadius: 12))
+                Group {
+                    if display == .transcribing || isSending {
+                        ProgressView().tint(.white)
+                    } else {
+                        Image(systemName: isListening ? "stop.fill" : "mic.fill")
+                            .font(.system(size: 22, weight: .semibold))
+                    }
+                }
+                .foregroundStyle(.white)
+                .frame(width: 52, height: 44)
+                .background(isListening ? Color.red : Color.accentColor, in: RoundedRectangle(cornerRadius: 12))
             }
-            .disabled(!model.hasFullAccess || model.pending != nil || model.status.phase == .transcribing)
-            .accessibilityLabel(model.status.phase == .recording ? "Stop recording" : "Record")
+            .disabled(!model.hasFullAccess || isSending || display == .transcribing)
+            .accessibilityIdentifier("record-button")
+            .accessibilityLabel(isListening ? "Stop recording" : "Record")
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
         .tint(.primary)
     }
 
-    private var previewIsHint: Bool {
-        model.status.phase != .recording || model.status.partialText.isEmpty
+    @ViewBuilder private var preview: some View {
+        switch display {
+        case .listening(let partial):
+            VStack(alignment: .leading, spacing: 2) {
+                WaveformView(levels: model.levels).foregroundStyle(.red)
+                Text(partial.isEmpty ? "Listening…" : partial)
+                    .font(.footnote)
+                    .foregroundStyle(partial.isEmpty ? .secondary : .primary)
+                    .lineLimit(1)
+                    .truncationMode(.head)
+            }
+        case .transcribing:
+            Text("Transcribing…").font(.callout).foregroundStyle(.secondary)
+        case .problem(let message):
+            Label(message, systemImage: "exclamationmark.triangle.fill")
+                .font(.footnote)
+                .foregroundStyle(.orange)
+                .lineLimit(2)
+        case .needsFullAccess:
+            hint("Turn on Allow Full Access in Settings → General → Keyboard → Keyboards → BetterWisper")
+        case .sending(let text), .ready(let text):
+            hint(text)
+        case .openingApp:
+            hint("Swipe back here once BetterWisper opens")
+        }
     }
 
-    private var previewText: String {
-        guard model.hasFullAccess else { return "Turn on Allow Full Access in Settings → Keyboards → BetterWisper" }
-        if let notice = model.notice { return notice }
+    private func hint(_ text: String) -> some View {
+        Text(text).font(.callout).foregroundStyle(.secondary).lineLimit(2)
+    }
+
+    private var isListening: Bool {
+        if case .listening = display { return true }
+        return false
+    }
+
+    private var isSending: Bool {
+        if case .sending = display { return true }
+        return false
+    }
+
+    private var display: Display {
+        guard model.hasFullAccess else { return .needsFullAccess }
+        if let notice = model.notice { return .problem(notice) }
         if let pending = model.pending {
-            return pending.command.kind == .start ? "Starting…" : "Stopping…"
+            return .sending(pending.command.kind == .start ? "Starting…" : "Stopping…")
         }
-        if let message = model.status.errorMessage, model.status.phase == .idle { return message }
-        guard model.isAppListening else {
-            return model.isOpeningApp ? "Swipe back here once BetterWisper opens" : "Tap record to start. BetterWisper opens once."
-        }
+        if model.isOpeningApp { return .openingApp }
+        guard model.isAppListening else { return .ready("Tap to dictate. BetterWisper opens the first time.") }
         switch model.status.phase {
-        case .idle: return "Tap to dictate"
-        case .recording: return model.status.partialText.isEmpty ? "Listening…" : model.status.partialText
-        case .transcribing: return "Transcribing…"
+        case .recording: return .listening(model.status.partialText)
+        case .transcribing: return .transcribing
+        case .idle:
+            if let message = model.status.errorMessage { return .problem(message) }
+            return .ready("Tap to dictate")
         }
-    }
-
-    private var recordIcon: String {
-        if model.pending != nil { return "ellipsis" }
-        switch model.status.phase {
-        case .recording where model.isAppListening: return "stop.fill"
-        case .transcribing where model.isAppListening: return "ellipsis"
-        default: return "mic.fill"
-        }
-    }
-
-    private var recordColor: Color {
-        model.isAppListening && model.status.phase == .recording ? .red : .accentColor
     }
 }

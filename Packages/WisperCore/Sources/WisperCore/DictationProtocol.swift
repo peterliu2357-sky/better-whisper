@@ -30,8 +30,6 @@ public struct DictationStatus: Codable, Equatable, Sendable {
     public var partialText: String
     public var lastResult: DictationResult?
     public var errorMessage: String?
-    /// The app refreshes this while its recording session is warm.
-    public var heartbeat: Date
     /// The newest command the app has received. The keyboard waits for its own command to show up here.
     public var acknowledgedCommandID: UUID?
 
@@ -40,23 +38,26 @@ public struct DictationStatus: Codable, Equatable, Sendable {
         partialText: String = "",
         lastResult: DictationResult? = nil,
         errorMessage: String? = nil,
-        heartbeat: Date = .distantPast,
         acknowledgedCommandID: UUID? = nil
     ) {
         self.phase = phase
         self.partialText = partialText
         self.lastResult = lastResult
         self.errorMessage = errorMessage
-        self.heartbeat = heartbeat
         self.acknowledgedCommandID = acknowledgedCommandID
     }
+}
 
-    public static let heartbeatInterval: TimeInterval = 1
-    static let heartbeatTolerance: TimeInterval = 3
+/// Whether the app's microphone session is running, judged by a timestamp the app
+/// writes from its audio thread. iOS throttles a background app's main thread, so
+/// the timestamp can be seconds old while the app is healthy.
+public enum Liveness {
+    public static let writeInterval: TimeInterval = 0.5
+    static let tolerance: TimeInterval = 6
 
-    /// False once the app has been suspended or has put its session to sleep.
-    public func isAppListening(now: Date) -> Bool {
-        now.timeIntervalSince(heartbeat) < Self.heartbeatTolerance
+    public static func isListening(heartbeat: Date?, now: Date) -> Bool {
+        guard let heartbeat else { return false }
+        return now.timeIntervalSince(heartbeat) < tolerance
     }
 }
 
@@ -81,18 +82,48 @@ public struct DictationCommand: Codable, Equatable, Sendable {
     }
 }
 
-public enum RecordTapAction: Equatable, Sendable {
-    case openApp
-    case send(DictationCommand.Kind)
-    case wait
+/// Recent microphone loudness, oldest first, each 0 (silence) to 1 (loud). Drives the waveform.
+public struct AudioLevels: Codable, Equatable, Sendable {
+    public static let capacity = 28
+
+    public var bars: [Float]
+    public var updatedAt: Date
+
+    public init(bars: [Float] = [], updatedAt: Date = .distantPast) {
+        self.bars = bars
+        self.updatedAt = updatedAt
+    }
+
+    public mutating func append(rms: Float, now: Date) {
+        bars.append(Self.bar(forRMS: rms))
+        if bars.count > Self.capacity { bars.removeFirst(bars.count - Self.capacity) }
+        updatedAt = now
+    }
+
+    /// Maps loudness to bar height on a decibel scale: quiet speech is around -40 dB, loud speech around -10 dB.
+    public static func bar(forRMS rms: Float) -> Float {
+        guard rms > 0 else { return 0 }
+        let decibels = 20 * log10(rms)
+        return min(1, max(0, (decibels + 55) / 45))
+    }
+
+    /// The loudest recent bar, for telling "the microphone hears something" from silence.
+    public var peak: Float { bars.max() ?? 0 }
+
+    /// Levels older than this belong to a recording that has ended.
+    public func isLive(now: Date) -> Bool { now.timeIntervalSince(updatedAt) < 1 }
 }
 
-public func recordTapAction(status: DictationStatus, now: Date) -> RecordTapAction {
-    guard status.isAppListening(now: now) else { return .openApp }
-    switch status.phase {
-    case .idle: return .send(.start)
-    case .recording: return .send(.stop)
-    case .transcribing: return .wait
+/// What a tap on the record button asks the app to do. `nil` while a transcription is running.
+///
+/// The keyboard always asks first and opens the app only when nothing answers:
+/// a stale liveness reading must never by itself throw the user out of their app.
+public func recordTapCommand(phase: DictationPhase, appIsListening: Bool) -> DictationCommand.Kind? {
+    guard appIsListening else { return .start }
+    switch phase {
+    case .idle: return .start
+    case .recording: return .stop
+    case .transcribing: return nil
     }
 }
 
@@ -116,13 +147,16 @@ public struct PendingCommand: Equatable, Sendable {
         case giveUp
     }
 
-    static let repostInterval: TimeInterval = 0.6
-    static let giveUpAfter: TimeInterval = 3
+    static let repostInterval: TimeInterval = 0.35
+
+    /// A start that nobody answers means the app is not running, and opening it is the
+    /// remedy, so that wait is short. A stop has no remedy, so it keeps trying longer.
+    var giveUpAfter: TimeInterval { command.kind == .start ? 1.2 : 4 }
 
     public func step(status: DictationStatus, now: Date) -> Step {
         if status.acknowledgedCommandID == command.id { return .acknowledged }
         let waited = now.timeIntervalSince(command.issuedAt)
-        if waited >= Self.giveUpAfter { return .giveUp }
+        if waited >= giveUpAfter { return .giveUp }
         return waited >= Double(posts) * Self.repostInterval ? .repost : .wait
     }
 }

@@ -10,6 +10,7 @@ final class KeyboardModel: ObservableObject {
     /// The command the app has not confirmed yet.
     @Published private(set) var pending: PendingCommand?
     @Published private(set) var notice: String?
+    @Published private(set) var levels = AudioLevels()
     @Published var hasFullAccess = false
 
     var insertText: (String) -> Void = { _ in }
@@ -18,6 +19,7 @@ final class KeyboardModel: ObservableObject {
     private var store: SharedStore?
     private var statusObserver: DarwinNotifier?
     private var poll: Timer?
+    private var levelPoll: Timer?
 
     /// Call when the keyboard appears. Shared storage is only reachable with Full Access.
     func start(hasFullAccess: Bool) {
@@ -34,6 +36,9 @@ final class KeyboardModel: ObservableObject {
         poll = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
         }
+        levelPoll = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshLevels() }
+        }
         refresh()
     }
 
@@ -41,6 +46,8 @@ final class KeyboardModel: ObservableObject {
         statusObserver = nil
         poll?.invalidate()
         poll = nil
+        levelPoll?.invalidate()
+        levelPoll = nil
         pending = nil
     }
 
@@ -48,33 +55,39 @@ final class KeyboardModel: ObservableObject {
         guard let store, pending == nil else { return }
         let now = Date()
         notice = nil
-        let action = recordTapAction(status: store.status, now: now)
-        store.log(.keyboard, "tap record -> \(action)")
-        switch action {
-        case .openApp:
-            isOpeningApp = true
-            openApp()
-        case .send(let kind):
-            let command = DictationCommand(kind: kind, issuedAt: now)
-            store.command = command
-            pending = PendingCommand(command: command)
-            DarwinNotifier.post(SharedConfig.commandNotification)
-        case .wait:
-            break
+        let phase = store.status.phase
+        let listening = store.isAppListening(now: now)
+        guard let kind = recordTapCommand(phase: phase, appIsListening: listening) else {
+            store.log(.keyboard, "tap record ignored: transcribing")
+            return
         }
+        store.log(.keyboard, "tap record -> \(kind.rawValue) (phase \(phase.rawValue), listening \(listening))")
+        let command = DictationCommand(kind: kind, issuedAt: now)
+        store.command = command
+        pending = PendingCommand(command: command)
+        DarwinNotifier.post(SharedConfig.commandNotification)
     }
 
     private func refresh() {
         guard let store else { return }
         let now = Date()
         status = store.status
-        isAppListening = status.isAppListening(now: now)
+        isAppListening = store.isAppListening(now: now)
         if isAppListening { isOpeningApp = false }
         followUp(on: store, now: now)
         if let result = store.takeResult(now: now) {
             store.log(.keyboard, "insert \(result.text.count) characters")
             insertText(result.text)
         }
+    }
+
+    private func refreshLevels() {
+        guard let store, status.phase == .recording else {
+            if !levels.bars.isEmpty { levels = AudioLevels() }
+            return
+        }
+        let latest = store.levels
+        if latest != levels { levels = latest }
     }
 
     private func followUp(on store: SharedStore, now: Date) {
@@ -91,8 +104,15 @@ final class KeyboardModel: ObservableObject {
             DarwinNotifier.post(SharedConfig.commandNotification)
         case .giveUp:
             pending = nil
-            notice = "BetterWisper did not answer. Tap record to open it."
-            store.log(.keyboard, "gave up on \(waiting.command.kind.rawValue)")
+            if waiting.command.kind == .start {
+                // Nothing answered, so the app is not running. Only it can turn the microphone on.
+                store.log(.keyboard, "start unanswered, opening the app")
+                isOpeningApp = true
+                openApp()
+            } else {
+                notice = "BetterWisper did not answer. Tap record to try again."
+                store.log(.keyboard, "gave up on \(waiting.command.kind.rawValue)")
+            }
         }
     }
 }

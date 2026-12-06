@@ -5,7 +5,7 @@ import Foundation
 /// Every value is its own file, written atomically and read from disk each time.
 /// Shared `UserDefaults` are cached per process, so a reader woken by a Darwin
 /// notification can still see the previous value.
-public struct SharedStore {
+public struct SharedStore: Sendable {
     private let directory: URL
     private enum File {
         static let status = "status.json"
@@ -14,6 +14,8 @@ public struct SharedStore {
         static let keyboardReady = "keyboard-ready.json"
         static let languageMode = "language-mode.json"
         static let log = "events.log"
+        static let heartbeat = "heartbeat.json"
+        static let levels = "levels.json"
     }
 
     public init(directory: URL) {
@@ -52,6 +54,22 @@ public struct SharedStore {
     public var languageMode: LanguageMode {
         get { read(File.languageMode) ?? .mixedChineseEnglish }
         nonmutating set { write(newValue, File.languageMode) }
+    }
+
+    /// Written from the app's audio thread while its microphone session runs. `nil` once the session is off.
+    public var heartbeat: Date? {
+        get { read(File.heartbeat) }
+        nonmutating set { write(newValue, File.heartbeat) }
+    }
+
+    /// Written from the app's audio thread while it records.
+    public var levels: AudioLevels {
+        get { read(File.levels) ?? AudioLevels() }
+        nonmutating set { write(newValue, File.levels) }
+    }
+
+    public func isAppListening(now: Date) -> Bool {
+        Liveness.isListening(heartbeat: heartbeat, now: now)
     }
 
     /// Returns the next result the keyboard should insert, and marks it consumed.
