@@ -128,7 +128,10 @@ class E2ECase: XCTestCase {
             sleep(1)
         }
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Could not start a new reminder")
-        return (reminders, field)
+        // Earlier reminders have title fields too. The one being typed into is the one with the keyboard.
+        let focused = reminders.textFields.matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        XCTAssertTrue(focused.waitForExistence(timeout: 5), "No reminder title has the keyboard")
+        return (reminders, focused)
     }
 
     /// Safari with its address field focused.

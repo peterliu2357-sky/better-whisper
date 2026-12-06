@@ -173,6 +173,9 @@ final class DictationE2ETests: E2ECase {
         XCTAssertFalse(cancelButton.exists, "Cancel is still showing after stop")
 
         waitForButtonState("idle", timeout: 60)
+        // The text lands a moment after the button is back.
+        let arrives = Date().addingTimeInterval(5)
+        while fieldText(field) == before, Date() < arrives { usleep(200_000) }
         assertIsTheSentence(String(fieldText(field).dropFirst(before.count)))
 
         // Error path: record, stop at once. Back to idle with a visible reason and nothing inserted.
