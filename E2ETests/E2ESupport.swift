@@ -79,11 +79,9 @@ class E2ECase: XCTestCase {
     let keyboard = XCUIApplication(bundleIdentifier: "com.peterliu.wisper.keyboard")
 
     /// Found by identifier, or by its label in builds from before the identifier existed.
+    /// Found by identifier, or by label on builds that predate the identifiers.
     var recordButton: XCUIElement {
-        let identified = keyboard.buttons["record-button"].firstMatch
-        if identified.exists { return identified }
-        let labelled = keyboard.buttons.matching(NSPredicate(format: "label IN {'Record', 'Stop recording'}")).firstMatch
-        return labelled.exists ? labelled : identified
+        keyboard.buttons.matching(NSPredicate(format: "identifier == 'record-button' OR label IN {'Record', 'Stop recording'}")).firstMatch
     }
     var cancelButton: XCUIElement { keyboard.buttons["cancel-button"].firstMatch }
     var statusArea: XCUIElement { keyboard.otherElements["dictation-status"].firstMatch }
