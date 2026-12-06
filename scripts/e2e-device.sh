@@ -14,15 +14,21 @@ GROUP=group.com.peterliu.wisper
 OUT="${BW_E2E_OUT:-$PWD/build/e2e-device}"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
-# With the Mac's screen locked, Xcode's account credentials cannot be read from the keychain,
-# and a signing xcodebuild then drops the account from Xcode altogether. Do not even try.
-if ioreg -n Root -d1 -a | grep -A1 IOConsoleLocked | grep -q "<true/>"; then
-  echo "The Mac's screen is locked. Unlock it first: signing needs the Xcode account."; exit 3
+# Signing: either the Apple account in Xcode, or an App Store Connect API key, which works
+# with nobody at the Mac:
+#   BW_ASC_KEY_PATH=/path/AuthKey_XXXX.p8 BW_ASC_KEY_ID=XXXX BW_ASC_ISSUER_ID=... scripts/e2e-device.sh <device>
+AUTH=()
+if [ -n "${BW_ASC_KEY_PATH:-}" ]; then
+  AUTH=(-authenticationKeyPath "$BW_ASC_KEY_PATH" -authenticationKeyID "${BW_ASC_KEY_ID:?}" -authenticationKeyIssuerID "${BW_ASC_ISSUER_ID:?}")
+elif ioreg -n Root -d1 -a | grep -A1 IOConsoleLocked | grep -q "<true/>"; then
+  # With the screen locked, Xcode's account credentials cannot be read from the keychain,
+  # and a signing xcodebuild then drops the account from Xcode altogether. Do not even try.
+  echo "The Mac's screen is locked. Unlock it, or pass an API key (see the top of this script)."; exit 3
 fi
 
 xcodegen generate >/dev/null
 BUILD=(xcodebuild -project BetterWisper.xcodeproj -scheme BetterWisperE2E
-  -destination "platform=iOS,id=$DEVICE" -derivedDataPath build/dd-device -allowProvisioningUpdates)
+  -destination "platform=iOS,id=$DEVICE" -derivedDataPath build/dd-device -allowProvisioningUpdates "${AUTH[@]}")
 "${BUILD[@]}" build-for-testing > "$OUT/build.log" 2>&1 || { grep -E "error:|BUILD" "$OUT/build.log"; exit 1; }
 
 if [ -z "${BW_E2E_KEEP:-}" ]; then
