@@ -28,7 +28,7 @@ fi
 
 xcodegen generate >/dev/null
 BUILD=(xcodebuild -project BetterWisper.xcodeproj -scheme BetterWisperE2E
-  -destination "platform=iOS,id=$DEVICE" -derivedDataPath build/dd-device -allowProvisioningUpdates "${AUTH[@]}")
+  -destination "platform=iOS,id=$DEVICE" -derivedDataPath build/dd-device -allowProvisioningUpdates ${AUTH[@]+"${AUTH[@]}"})
 "${BUILD[@]}" build-for-testing > "$OUT/build.log" 2>&1 || { grep -E "error:|BUILD" "$OUT/build.log"; exit 1; }
 
 if [ -z "${BW_E2E_KEEP:-}" ]; then
