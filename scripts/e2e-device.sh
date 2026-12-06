@@ -14,6 +14,12 @@ GROUP=group.com.peterliu.wisper
 OUT="${BW_E2E_OUT:-$PWD/build/e2e-device}"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
+# With the Mac's screen locked, Xcode's account credentials cannot be read from the keychain,
+# and a signing xcodebuild then drops the account from Xcode altogether. Do not even try.
+if ioreg -n Root -d1 -a | grep -A1 IOConsoleLocked | grep -q "<true/>"; then
+  echo "The Mac's screen is locked. Unlock it first: signing needs the Xcode account."; exit 3
+fi
+
 xcodegen generate >/dev/null
 BUILD=(xcodebuild -project BetterWisper.xcodeproj -scheme BetterWisperE2E
   -destination "platform=iOS,id=$DEVICE" -derivedDataPath build/dd-device -allowProvisioningUpdates)
