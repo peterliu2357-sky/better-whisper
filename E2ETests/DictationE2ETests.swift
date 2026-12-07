@@ -315,13 +315,37 @@ final class DictationE2ETests: E2ECase {
         XCTAssertEqual(fieldText(own), dictated, "Pasting did not give the last dictation")
     }
 
+    /// Dictating in the app itself: when it is done the text and its Copy button are where the user is looking.
+    func testTryItShowsItsResultWhereTheUserIsLooking() {
+        app.activate()
+        let record = app.buttons["Record"].firstMatch
+        // Record is greyed out until the speech model is loaded.
+        let ready = Date().addingTimeInterval(90)
+        while !(record.exists && record.isEnabled), Date() < ready {
+            if !record.exists { app.swipeUp(velocity: .slow) }
+            usleep(500_000)
+        }
+        record.scrollToAndTap(in: app, timeout: 15)
+        let stop = app.buttons["Stop"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 15), "Recording did not start")
+        Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
+        stop.tap()
+        let last = app.staticTexts["last-text"].firstMatch
+        let copy = app.buttons["copy-last-button"].firstMatch
+        let deadline = Date().addingTimeInterval(30)
+        while !(last.exists && copy.exists && copy.isEnabled), Date() < deadline { usleep(300_000) }
+        XCTAssertTrue(last.exists && last.isHittable, "After a dictation in the app, its text is not on screen")
+        XCTAssertTrue(copy.exists && copy.isHittable, "After a dictation in the app, Copy is not on screen")
+        assertIsTheSentence(last.label)
+    }
+
     /// A dictation longer than the 30 s Whisper hears at a time arrives whole, last words included.
     func testLongDictationKeepsItsLastWords() throws {
         try XCTSkipIf(E2E.audioMode != "file", "Needs the recorded long dictation")
         app.terminate()
         app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.longAudioFile
         app.launch()
-        defer {
+        addTeardownBlock { [app] in
             // The next tests hear the short sentence again.
             app.terminate()
             app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.audioFile
@@ -346,7 +370,7 @@ final class DictationE2ETests: E2ECase {
         app.terminate()
         app.launchEnvironment["BW_TEST_MODEL_DELAY"] = "25"
         app.launch()
-        defer { app.launchEnvironment["BW_TEST_MODEL_DELAY"] = nil }
+        addTeardownBlock { [app] in app.launchEnvironment["BW_TEST_MODEL_DELAY"] = nil }
 
         let (reminders, field) = focusRemindersField()
         showStrip(in: reminders)
@@ -461,7 +485,8 @@ final class DictationE2ETests: E2ECase {
         app.terminate()
         app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = "2"
         app.launch()
-        defer {
+        // A teardown block and not `defer`: a failed assertion ends the test without running `defer`.
+        addTeardownBlock { [app] in
             // Later tests get real minutes and the setting a new user has.
             app.terminate()
             app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = nil
@@ -495,9 +520,10 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(stop.waitForExistence(timeout: 5), "Recording did not start")
         Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
         stop.tap()
-        XCTAssertTrue(record.waitForExistence(timeout: 30), "The dictation did not finish")
-        let dictated = Date()
+        // Wherever the list is by now, the session row says when the dictation is done.
         app.swipeDown()
+        XCTAssertTrue(app.staticTexts["On, ready for the keyboard"].firstMatch.waitForExistence(timeout: 30), "The dictation did not finish")
+        let dictated = Date()
         // By now more than 15 minutes have passed since the session was turned on, but not since the dictation.
         Thread.sleep(forTimeInterval: 20)
         XCTAssertTrue(turnOff.exists, "The session ended 10 minutes after a dictation although it is set to 15")
