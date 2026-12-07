@@ -9,6 +9,13 @@ struct SessionActivityAttributes: ActivityAttributes {
         /// When the session turns itself off; `nil` when it stays on until it is turned off.
         var endsAt: Date?
         var isRecording: Bool
+
+        /// The time left to count down, as seen at `now`; `nil` once the end has come or when there is none.
+        /// The clock is read once by the caller: a range built from a second reading could end before it starts.
+        func countdown(from now: Date) -> ClosedRange<Date>? {
+            guard let endsAt, endsAt > now else { return nil }
+            return now...endsAt
+        }
     }
 }
 

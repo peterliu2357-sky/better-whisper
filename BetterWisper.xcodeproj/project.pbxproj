@@ -28,6 +28,7 @@
 		72AC7D66406EC42C9C3C9983 /* Transcriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4DB1B853B08FF364B5DE06 /* Transcriber.swift */; };
 		7A228F57307C9DAAA412F153 /* long.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0208D498750C278985EAFEE4 /* long.wav */; };
 		83B702D066C95BCEF06B68D2 /* BetterWisperKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 71A06A1BE829EA221DBF611E /* BetterWisperKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		870446FC7D4FE7D4F1FBCCA8 /* SessionActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140DFF5BC63E2AAC74869FC5 /* SessionActivityTests.swift */; };
 		903E9AA87B9BC34D0C8213F5 /* SessionActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18163EB11F7FDF419E179A9B /* SessionActivity.swift */; };
 		B58D64D3B5EADFE2FCE234D4 /* DictationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDEC714F5CA7126C88D83699 /* DictationEngine.swift */; };
 		BCC6AB3ACB0B1EA109253F49 /* DictationE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */; };
@@ -88,6 +89,7 @@
 		0208D498750C278985EAFEE4 /* long.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = long.wav; sourceTree = "<group>"; };
 		06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationE2ETests.swift; sourceTree = "<group>"; };
 		0A4DB1B853B08FF364B5DE06 /* Transcriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transcriber.swift; sourceTree = "<group>"; };
+		140DFF5BC63E2AAC74869FC5 /* SessionActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityTests.swift; sourceTree = "<group>"; };
 		18163EB11F7FDF419E179A9B /* SessionActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivity.swift; sourceTree = "<group>"; };
 		1CB2405576B7D03B43EB6D3C /* BetterWisperE2E.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BetterWisperE2E.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1E5AE40C23EA71736F40049E /* SessionShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionShortcut.swift; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 				0208D498750C278985EAFEE4 /* long.wav */,
 				FD066B0C1A7B0A0A7BDE95F5 /* longer.wav */,
 				246669A22A0BE5D7587A8FC2 /* mixed.wav */,
+				140DFF5BC63E2AAC74869FC5 /* SessionActivityTests.swift */,
 				FF618C872EEEFB25DEFFFE59 /* spanish.wav */,
 				7943672CC112DFF6FD770C45 /* TranscriberTests.swift */,
 			);
@@ -478,6 +481,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				870446FC7D4FE7D4F1FBCCA8 /* SessionActivityTests.swift in Sources */,
 				E82BCC266152C787A653A10C /* TranscriberTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
