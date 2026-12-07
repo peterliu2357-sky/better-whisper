@@ -10,7 +10,7 @@ An on-device dictation keyboard for iPhone, built for speech that mixes Chinese 
 
 ## How it works
 
-iOS does not let a keyboard extension use the microphone. The app owns the recording session and keeps it on for 10 minutes after the last dictation. The first tap on record opens the app; after you swipe back, the keyboard starts and stops recording from any app.
+iOS does not let a keyboard extension use the microphone. The app owns the recording session and keeps it on after the last dictation for as long as the user chose: 15 minutes, 1 hour (the default), or until turned off. The first tap on record opens the app; after you swipe back, the keyboard starts and stops recording from any app.
 
 | Folder | Contents |
 |---|---|
