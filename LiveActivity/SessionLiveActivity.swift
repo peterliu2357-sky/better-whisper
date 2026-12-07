@@ -52,8 +52,8 @@ struct SessionLiveActivity: Widget {
             } compactLeading: {
                 SessionMark(isRecording: context.state.isRecording)
             } compactTrailing: {
-                if let endsAt = context.state.endsAt, endsAt > .now {
-                    Text(timerInterval: Date.now...endsAt, countsDown: true)
+                if let countdown = context.state.countdown(from: .now) {
+                    Text(timerInterval: countdown, countsDown: true)
                         .monospacedDigit()
                         .frame(maxWidth: 48)
                         .foregroundStyle(Self.tint)
