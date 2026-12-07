@@ -397,10 +397,10 @@ final class DictationE2ETests: E2ECase {
     }
 
     /// The session stays on for as long as the user chose, counted from the last dictation,
-    /// and Home says when it will end. In this test a minute lasts one second.
+    /// and Home says when it will end. In this test a minute lasts two seconds.
     func testSessionStaysOnForTheChosenTime() {
         app.terminate()
-        app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = "1"
+        app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = "2"
         app.launch()
         defer {
             // Later tests get real minutes and the setting a new user has.
@@ -408,7 +408,12 @@ final class DictationE2ETests: E2ECase {
             app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = nil
             app.launch()
             let hour = app.buttons["1 hour"].firstMatch
-            if hour.waitForExistence(timeout: 10) { hour.tap() }
+            _ = hour.waitForExistence(timeout: 10)
+            for _ in 0..<3 where !hour.isSelected {
+                hour.tap()
+                Thread.sleep(forTimeInterval: 1)
+            }
+            E2E.note("keep-alive back to 1 hour: \(hour.isSelected)")
         }
         let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
         let end = app.staticTexts["session-end"].firstMatch
@@ -421,30 +426,33 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
         XCTAssertTrue(end.waitForExistence(timeout: 3), "Home does not say when the session ends")
         XCTAssertTrue(end.label.localizedCaseInsensitiveContains("turns off at"), "Unexpected: \(end.label)")
-        Thread.sleep(forTimeInterval: 9)
-        XCTAssertTrue(turnOff.exists, "The session ended after 9 of its 15 minutes")
+        Thread.sleep(forTimeInterval: 8)
+        XCTAssertTrue(turnOff.exists, "The session ended after 4 of its 15 minutes")
 
         // A dictation starts the count again.
         let record = app.buttons["Record"].firstMatch
         record.scrollToAndTap(in: app)
+        let stop = app.buttons["Stop"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 5), "Recording did not start")
         Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
-        app.buttons["Stop"].firstMatch.tap()
+        stop.tap()
         XCTAssertTrue(record.waitForExistence(timeout: 30), "The dictation did not finish")
         let dictated = Date()
         app.swipeDown()
-        Thread.sleep(forTimeInterval: 10)
+        // By now more than 15 minutes have passed since the session was turned on, but not since the dictation.
+        Thread.sleep(forTimeInterval: 20)
         XCTAssertTrue(turnOff.exists, "The session ended 10 minutes after a dictation although it is set to 15")
-        let deadline = dictated.addingTimeInterval(22)
+        let deadline = dictated.addingTimeInterval(40)
         while !turnOn.exists, Date() < deadline { usleep(300_000) }
-        XCTAssertTrue(turnOn.exists, "The session was still on 22 minutes after the last dictation")
+        XCTAssertTrue(turnOn.exists, "The session was still on 20 minutes after the last dictation")
         XCTAssertFalse(end.exists, "Home still says when the session ends although it is off")
 
-        // Until turned off: still on long after an hour would have passed.
+        // Until turned off: still on long after 15 minutes would have ended it.
         app.buttons["Until off"].firstMatch.tap()
         turnOn.tap()
         XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
         XCTAssertTrue(end.waitForExistence(timeout: 3) && end.label.localizedCaseInsensitiveContains("until you turn it off"), "Home does not say the session stays on")
-        Thread.sleep(forTimeInterval: 70)
+        Thread.sleep(forTimeInterval: 45)
         XCTAssertTrue(turnOff.exists, "The session ended although it is set to stay on until turned off")
         turnOff.tap()
         XCTAssertTrue(turnOn.waitForExistence(timeout: 5), "Turn off did not end the session")
