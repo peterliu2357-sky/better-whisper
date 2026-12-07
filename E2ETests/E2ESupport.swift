@@ -38,6 +38,15 @@ enum E2E {
         while FileManager.default.fileExists(atPath: request), Date() < deadline { usleep(50_000) }
     }
 
+    /// Ends the keyboard's process from the Mac. In the simulator one keyboard process serves every app and
+    /// keeps the keyboards of earlier tests alive inside it, which makes later tests unreadable to XCUITest.
+    static func restartKeyboardProcess() {
+        let request = "\(directory)/keyboard-restart-request"
+        FileManager.default.createFile(atPath: request, contents: nil)
+        let deadline = Date().addingTimeInterval(5)
+        while FileManager.default.fileExists(atPath: request), Date() < deadline { usleep(50_000) }
+    }
+
     /// The shared event log both the app and the keyboard write, copied next to the dumps by the script.
     static func note(_ text: String) {
         let line = "\(Date()) \(text)\n"
@@ -103,6 +112,13 @@ class E2ECase: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        // Every test starts with no host app open and a keyboard that has never been shown,
+        // and finds the globe key itself instead of trusting where an earlier test saw it.
+        if E2E.safari.state != .notRunning { E2E.safari.terminate() }
+        if E2E.reminders.state != .notRunning { E2E.reminders.terminate() }
+        E2E.restartKeyboardProcess()
+        Self.globePoint = nil
+        Self.globeEntryPoint = nil
     }
 
     override func tearDown() {

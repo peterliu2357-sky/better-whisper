@@ -50,3 +50,9 @@ The simulator never suspends a background app and has no memory or background-GP
 ## Status
 
 Verified in the simulator: build, core tests, the transcription test, onboarding, and the keyboard strip opening the app. Not yet verified: a full record, transcribe and insert round trip, which needs a real iPhone.
+
+### Rules for changes
+
+- Every new feature or fix comes with end-to-end tests that cover it, written first and seen failing.
+- The full suite (`scripts/e2e.sh`, from a fresh install) passes before anything is merged to `main` and before every TestFlight upload. Reports name the commit and the run that back them.
+- One pull request per bug fix or feature. A release build may bundle several.

@@ -29,7 +29,8 @@ fi
 # Every run starts with the app not running, as after the phone has been idle for a while.
 xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
 
-# The tests ask for two things only the Mac can do: speak out loud, and signal the app's process.
+# The tests ask for things only the Mac can do: speak out loud, signal the app's process, and
+# end the keyboard's process so that every test meets a keyboard that has just started.
 ( while true; do
     if [ -f "$OUT/speak-request" ]; then
       say -v Tingting "我今天有一个 meeting，要 review 一下这个 feature。"
@@ -41,6 +42,10 @@ xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
       [ -n "$PID" ] && [ "$PID" != "-" ] && kill "-$SIG" "$PID"
       echo "$(date +%T) signal $SIG -> pid ${PID:-none}" >> "$OUT/signals.log"
       rm -f "$OUT/signal-request"
+    fi
+    if [ -f "$OUT/keyboard-restart-request" ]; then
+      pkill -9 -f "BetterWisperKeyboard.appex/BetterWisperKeyboard" && echo "$(date +%T) keyboard process ended" >> "$OUT/signals.log"
+      rm -f "$OUT/keyboard-restart-request"
     fi
     sleep 0.1
   done ) &
