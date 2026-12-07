@@ -31,6 +31,7 @@
 		870446FC7D4FE7D4F1FBCCA8 /* SessionActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140DFF5BC63E2AAC74869FC5 /* SessionActivityTests.swift */; };
 		903E9AA87B9BC34D0C8213F5 /* SessionActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18163EB11F7FDF419E179A9B /* SessionActivity.swift */; };
 		B58D64D3B5EADFE2FCE234D4 /* DictationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDEC714F5CA7126C88D83699 /* DictationEngine.swift */; };
+		B7F981EE7903F34FEA2ADA21 /* ExceptionCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 25EE82D03A1EEDEB27B2F009 /* ExceptionCatcher.m */; };
 		BCC6AB3ACB0B1EA109253F49 /* DictationE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */; };
 		C31C74A33E7ECB737611313C /* SessionActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18163EB11F7FDF419E179A9B /* SessionActivity.swift */; };
 		DE75E9929ED75BCE5FCB2DE6 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F488A94EBF8AF004C9EEC595 /* HomeView.swift */; };
@@ -97,10 +98,12 @@
 		24739E5CE89633213AC4E11D /* BetterWisper.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = BetterWisper.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		25401AE530EE6CD64A2AC927 /* E2ESupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = E2ESupport.swift; sourceTree = "<group>"; };
 		25A7C8E054A443854559B012 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		25EE82D03A1EEDEB27B2F009 /* ExceptionCatcher.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ExceptionCatcher.m; sourceTree = "<group>"; };
 		28CADDA0D7667C6C79B5EC29 /* SessionActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityController.swift; sourceTree = "<group>"; };
 		3528FC3BA688F4F37BBD18F1 /* KeyboardStripView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardStripView.swift; sourceTree = "<group>"; };
 		3A43A071E1419B3F9A0D331C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3E34D0F3EDDDD22BAAB266FF /* BetterWisper.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BetterWisper.entitlements; sourceTree = "<group>"; };
+		66D9FDD4135DF272EE5CE6A1 /* BetterWisper-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "BetterWisper-Bridging-Header.h"; sourceTree = "<group>"; };
 		71A06A1BE829EA221DBF611E /* BetterWisperKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = BetterWisperKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		75016C23377B2D0951C67049 /* BetterWisperLive.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = BetterWisperLive.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		76363903549AF7EFE2AB9B03 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -115,6 +118,7 @@
 		A93BE0032279BBAC2CC61EAF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardModel.swift; sourceTree = "<group>"; };
 		C7053EED9E7BF29B1FE3F70A /* BetterWisperTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BetterWisperTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C9F6322817CED4B2DA0F1EA0 /* ExceptionCatcher.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ExceptionCatcher.h; sourceTree = "<group>"; };
 		CD551A6EE548EB6ECF169E8F /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		DCC1078B17911C08E2DB4946 /* BetterWisperKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BetterWisperKeyboard.entitlements; sourceTree = "<group>"; };
 		DDEC714F5CA7126C88D83699 /* DictationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationEngine.swift; sourceTree = "<group>"; };
@@ -159,9 +163,12 @@
 			children = (
 				3A43A071E1419B3F9A0D331C /* Assets.xcassets */,
 				80B3405E04AC11B5F3AE8CCB /* AudioCapture.swift */,
+				66D9FDD4135DF272EE5CE6A1 /* BetterWisper-Bridging-Header.h */,
 				3E34D0F3EDDDD22BAAB266FF /* BetterWisper.entitlements */,
 				A538F4E161D8B0252717CE36 /* BetterWisperApp.swift */,
 				DDEC714F5CA7126C88D83699 /* DictationEngine.swift */,
+				C9F6322817CED4B2DA0F1EA0 /* ExceptionCatcher.h */,
+				25EE82D03A1EEDEB27B2F009 /* ExceptionCatcher.m */,
 				F488A94EBF8AF004C9EEC595 /* HomeView.swift */,
 				A93BE0032279BBAC2CC61EAF /* Info.plist */,
 				CD551A6EE548EB6ECF169E8F /* OnboardingView.swift */,
@@ -448,6 +455,7 @@
 				69ABBF4DD966E40CB68B2BF9 /* AudioCapture.swift in Sources */,
 				32A6FFD17886722771CF7D8F /* BetterWisperApp.swift in Sources */,
 				B58D64D3B5EADFE2FCE234D4 /* DictationEngine.swift in Sources */,
+				B7F981EE7903F34FEA2ADA21 /* ExceptionCatcher.m in Sources */,
 				DE75E9929ED75BCE5FCB2DE6 /* HomeView.swift in Sources */,
 				55461FF12C57A5BC4226FD31 /* OnboardingView.swift in Sources */,
 				C31C74A33E7ECB737611313C /* SessionActivity.swift in Sources */,
@@ -749,6 +757,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.peterliu.wisper;
 				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "App/BetterWisper-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
@@ -766,6 +775,7 @@
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.peterliu.wisper;
 				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "App/BetterWisper-Bridging-Header.h";
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;

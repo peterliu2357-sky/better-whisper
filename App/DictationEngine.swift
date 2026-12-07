@@ -104,6 +104,7 @@ final class DictationEngine: ObservableObject {
             },
         ]
         capture.onAudioTick = { [store] in store.heartbeat = Date() }
+        capture.onTrouble = { [store] note in store.log(.app, note) }
         capture.onLevel = { [store, meter] rms in
             let levels = meter.append(rms: rms)
             store.levels = levels
@@ -438,7 +439,8 @@ final class DictationEngine: ObservableObject {
 
     private func fail(_ error: Error) {
         errorMessage = error.localizedDescription
-        store.log(.app, "error: \(error.localizedDescription)")
+        let reason = (error as? LocalizedError)?.failureReason.map { " (\($0))" } ?? ""
+        store.log(.app, "error: \(error.localizedDescription)\(reason)")
         publish()
     }
 
