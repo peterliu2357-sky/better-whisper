@@ -15,6 +15,7 @@
 		3DCE27AF3D0D471864EE0D5A /* WisperCore in Frameworks */ = {isa = PBXBuildFile; productRef = A81BF5DAE1AE98BC3A2DBF55 /* WisperCore */; };
 		3FAE93F62D715EC22BF83973 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A7C8E054A443854559B012 /* KeyboardViewController.swift */; };
 		4BE44602633F5A656E406917 /* KeyboardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */; };
+		4FAAFECE7BBADD3D215D90E6 /* longer.wav in Resources */ = {isa = PBXBuildFile; fileRef = FD066B0C1A7B0A0A7BDE95F5 /* longer.wav */; };
 		55461FF12C57A5BC4226FD31 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD551A6EE548EB6ECF169E8F /* OnboardingView.swift */; };
 		580852D7460C84EFA35012CD /* DeviceE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A7BCC60E7028C3F1FAC4411 /* DeviceE2ETests.swift */; };
 		69ABBF4DD966E40CB68B2BF9 /* AudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B3405E04AC11B5F3AE8CCB /* AudioCapture.swift */; };
@@ -93,6 +94,7 @@
 		DCC1078B17911C08E2DB4946 /* BetterWisperKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BetterWisperKeyboard.entitlements; sourceTree = "<group>"; };
 		DDEC714F5CA7126C88D83699 /* DictationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationEngine.swift; sourceTree = "<group>"; };
 		F488A94EBF8AF004C9EEC595 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		FD066B0C1A7B0A0A7BDE95F5 /* longer.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = longer.wav; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -154,6 +156,7 @@
 			isa = PBXGroup;
 			children = (
 				0208D498750C278985EAFEE4 /* long.wav */,
+				FD066B0C1A7B0A0A7BDE95F5 /* longer.wav */,
 				246669A22A0BE5D7587A8FC2 /* mixed.wav */,
 				7943672CC112DFF6FD770C45 /* TranscriberTests.swift */,
 			);
@@ -337,6 +340,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				7A228F57307C9DAAA412F153 /* long.wav in Resources */,
+				4FAAFECE7BBADD3D215D90E6 /* longer.wav in Resources */,
 				35D2870163B4BA8342AD0A85 /* mixed.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
