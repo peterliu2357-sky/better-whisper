@@ -12,7 +12,7 @@ public struct SharedStore: Sendable {
         static let command = "command.json"
         static let consumedResult = "consumed-result.json"
         static let keyboardReady = "keyboard-ready.json"
-        static let languageMode = "language-mode.json"
+        static let spokenLanguages = "spoken-languages.json"
         static let keepAlive = "keep-alive.json"
         static let log = "events.log"
         static let heartbeat = "heartbeat.json"
@@ -58,9 +58,10 @@ public struct SharedStore: Sendable {
         nonmutating set { write(newValue, File.keepAlive) }
     }
 
-    public var languageMode: LanguageMode {
-        get { read(File.languageMode) ?? .mixedChineseEnglish }
-        nonmutating set { write(newValue, File.languageMode) }
+    /// Languages this user has dictated in, as Whisper names them ("zh", "en", "es").
+    public var spokenLanguages: Set<String> {
+        get { read(File.spokenLanguages) ?? [] }
+        nonmutating set { write(newValue, File.spokenLanguages) }
     }
 
     /// Written from the app's audio thread while its microphone session runs. `nil` once the session is off.
@@ -150,18 +151,6 @@ extension SharedStore {
 public enum LogSource: String, Sendable {
     case app = "APP"
     case keyboard = "KBD"
-}
-
-public enum LanguageMode: String, CaseIterable, Codable, Sendable {
-    case mixedChineseEnglish, automatic, english
-
-    public var title: String {
-        switch self {
-        case .mixedChineseEnglish: return "中文 + English"
-        case .automatic: return "Auto detect"
-        case .english: return "English only"
-        }
-    }
 }
 
 /// How long the dictation session stays on after it was last used.

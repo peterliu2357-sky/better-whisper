@@ -371,6 +371,42 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(result.text.localizedCaseInsensitiveContains("production"), "The last words of a \(Int(E2E.longSpeechSeconds)) s dictation are missing: \(result.text)")
     }
 
+    /// BetterWisper is for any language, with nothing to choose: Home offers no language setting.
+    func testHomeHasNoLanguageChoice() {
+        app.activate()
+        XCTAssertTrue(app.buttons["keep-alive-picker"].firstMatch.waitForExistence(timeout: 10) || app.staticTexts["Dictation session"].firstMatch.waitForExistence(timeout: 10), "Home is not showing")
+        for _ in 0..<4 {
+            XCTAssertFalse(app.staticTexts["Language"].exists, "Home still has a Language section")
+            XCTAssertFalse(app.buttons["中文 + English"].exists || app.buttons["Auto detect"].exists || app.buttons["English only"].exists, "Home still offers language modes")
+            app.swipeUp(velocity: .slow)
+        }
+    }
+
+    /// A sentence in another language than Chinese or English arrives in that language.
+    func testSpanishDictationArrivesInSpanish() throws {
+        try XCTSkipIf(E2E.audioMode != "file", "Needs the recorded Spanish sentence")
+        app.terminate()
+        app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.spanishAudioFile
+        app.launch()
+        addTeardownBlock { [app] in
+            // The next tests hear the mixed sentence again.
+            app.terminate()
+            app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.audioFile
+            app.launch()
+            _ = app.wait(for: .runningForeground, timeout: 10)
+        }
+
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        let before = fieldText(field)
+        startRecording(in: reminders)
+        Thread.sleep(forTimeInterval: E2E.spanishSpeechSeconds + 0.8)
+        let result = stopAndCollect(from: field, before: before, timeout: 60)
+        E2E.note("Spanish dictation: \"\(result.text)\" stopToText=\(String(format: "%.1f", result.seconds))s")
+        XCTAssertTrue(result.text.localizedCaseInsensitiveContains("reuni"), "The Spanish sentence did not arrive: \"\(result.text)\"")
+        XCTAssertFalse(result.text.containsChinese, "Spanish arrived as Chinese: \(result.text)")
+    }
+
     /// The default language mode takes Chinese, English, or both in one sentence.
     /// A sentence that is all English arrives as English.
     func testPureEnglishInTheDefaultLanguageMode() throws {

@@ -35,62 +35,65 @@ actor Transcriber {
         kit = loaded
     }
 
+    struct Outcome: Sendable {
+        var text: String
+        /// The language Whisper heard, and whether the dictation was long enough to believe it.
+        var language: String?
+        var languageIsTrusted: Bool
+    }
+
+    /// `known` are the languages this user speaks, see `LanguageRules`.
     /// Passes run one at a time, in order. WhisperKit decodes with shared state, and an
     /// actor alone does not prevent overlap because it is reentrant at every `await`.
-    func transcribe(_ samples: [Float], mode: LanguageMode) async throws -> String {
+    func transcribe(_ samples: [Float], known: Set<String>) async throws -> Outcome {
         guard let kit else { throw TranscriberError.modelNotLoaded }
         let samples = SilenceTrimmer.trim(samples, sampleRate: 16_000)
         let previous = lastPass
-        let pass = Task { () throws -> String in
+        let pass = Task { () throws -> Outcome in
             await previous?.value
-            return try await self.decode(samples, mode: mode, kit: kit)
+            return try await self.decode(samples, known: known, kit: kit)
         }
         lastPass = Task { _ = try? await pass.value }
         return try await pass.value
     }
 
-    private func decode(_ samples: [Float], mode: LanguageMode, kit: WhisperKit) async throws -> String {
-        var options = options(for: mode)
+    private func decode(_ samples: [Float], known: Set<String>, kit: WhisperKit) async throws -> Outcome {
+        let seconds = Double(samples.count) / 16_000
+        let first = LanguageRules.firstPass(known: known)
+        var options = options(for: first)
         var results = try await kit.transcribe(audioArray: samples, decodeOptions: options)
-        if mode == .mixedChineseEnglish, let heard = results.first?.language, !["zh", "en"].contains(heard) {
-            // A few words of Chinese can be taken for Japanese or Cantonese. This mode has two languages.
-            options.language = "zh"
-            options.detectLanguage = false
+        var heard = results.first?.language
+        if let language = heard, let second = LanguageRules.secondPass(after: first, detected: language, seconds: seconds, known: known) {
+            options = self.options(for: second)
             results = try await kit.transcribe(audioArray: samples, decodeOptions: options)
+            // The plain pass hears the language without the prompt pulling at it.
+            if second == .plain { heard = results.first?.language ?? heard }
         }
         var text = Self.text(from: results)
         if text.isEmpty, !options.promptTokens.isNilOrEmpty {
-            // A prompt can make Whisper end the segment at once. Speech is worth a second pass without it.
+            // A prompt can make Whisper end the segment at once. Speech is worth another pass without it.
             options.promptTokens = nil
             text = try await Self.text(from: kit.transcribe(audioArray: samples, decodeOptions: options))
         }
-        return text
+        return Outcome(text: text, language: heard, languageIsTrusted: seconds >= LanguageRules.trustedSeconds)
     }
 
     private static func text(from results: [TranscriptionResult]) -> String {
         results.map(\.text).joined().trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private func options(for mode: LanguageMode) -> DecodingOptions {
+    private func options(for pass: LanguageRules.Pass) -> DecodingOptions {
         var options = DecodingOptions(task: .transcribe, temperature: 0, skipSpecialTokens: true, withoutTimestamps: true)
         // Whisper hears 30 s at a time. Longer dictations are split at a pause; cut at exactly 30 s,
         // a word is cut in half and a last piece of a second or two comes out wrong or not at all.
         options.chunkingStrategy = .vad
-        switch mode {
-        case .mixedChineseEnglish:
-            // Whisper picks the language of each dictation. Told that it is Chinese, it loses a sentence
-            // that is all English or writes Chinese nonsense for it. The prompt keeps English words as
-            // spoken inside Chinese, and the characters Simplified.
-            options.language = nil
-            options.detectLanguage = true
-            options.usePrefillPrompt = true
+        // Whisper picks the language of each dictation.
+        options.language = nil
+        options.detectLanguage = true
+        options.usePrefillPrompt = true
+        if pass == .chineseAndEnglish {
+            // The prompt keeps English words as spoken inside Chinese, and the characters Simplified.
             options.promptTokens = mixedPromptTokens
-        case .automatic:
-            options.language = nil
-            options.detectLanguage = true
-        case .english:
-            options.language = "en"
-            options.usePrefillPrompt = true
         }
         return options
     }

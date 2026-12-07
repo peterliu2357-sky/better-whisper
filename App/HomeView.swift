@@ -4,7 +4,6 @@ import WisperCore
 
 struct HomeView: View {
     @EnvironmentObject private var engine: DictationEngine
-    @State private var languageMode = SharedStore.appGroup.languageMode
     @State private var keepAlive = SharedStore.appGroup.keepAlive
     @State private var scratch = ""
     @State private var copiedText: String?
@@ -54,14 +53,6 @@ struct HomeView: View {
                     Text("Dictation session")
                 } footer: {
                     Text("To turn the session on without looking for the app, add the shortcut \"Start dictation session\" to the Action Button or Back Tap. While the session is on, the keyboard can record from any app. Choose how long it stays on after your last dictation. Staying on longer uses more battery, and iOS shows the microphone indicator the whole time.")
-                }
-
-                Section("Language") {
-                    Picker("Language", selection: $languageMode) {
-                        ForEach(LanguageMode.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .onChange(of: languageMode) { SharedStore.appGroup.languageMode = languageMode }
                 }
 
                 Section {

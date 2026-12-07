@@ -6,27 +6,46 @@ import XCTest
 /// Runs the real model on a recorded mixed Chinese and English sentence.
 /// `mixed.wav` says: 我今天有一个 meeting，要 review 一下这个 feature。
 final class TranscriberTests: XCTestCase {
-    func testTranscribesMixedSpeechInEveryLanguageMode() async throws {
+    func testMixedSpeechComesOutMixedWhoeverSpeaks() async throws {
         let samples = try loadSamples(named: "mixed")
         let transcriber = Transcriber()
         try await transcriber.prepare { _ in }
 
-        for mode in LanguageMode.allCases {
-            let text = try await transcriber.transcribe(samples, mode: mode)
-            print("TRANSCRIPT [\(Transcriber.modelName)] [\(mode.rawValue)]: \(text)")
-            XCTAssertFalse(text.isEmpty, "\(mode) produced no text")
+        // Known to speak Chinese, and not: the second gets there with one more pass.
+        for known: Set<String> in [["zh", "en"], ["en"], []] {
+            let outcome = try await transcriber.transcribe(samples, known: known)
+            print("TRANSCRIPT [\(Transcriber.modelName)] known \(known.sorted()): \(outcome.language ?? "-") \(outcome.text)")
+            XCTAssertEqual(outcome.language, "zh")
+            XCTAssertTrue(outcome.text.localizedCaseInsensitiveContains("meeting"), outcome.text)
+            XCTAssertTrue(outcome.text.contains("我今天有一个"), "Not in Simplified characters, or not Chinese: \(outcome.text)")
+        }
+    }
+
+    /// `spanish.wav` says: Mañana por la mañana tengo una reunión con el equipo de ventas.
+    /// Another language than Chinese or English comes out in that language, also for a Chinese speaker.
+    func testSpanishComesOutInSpanish() async throws {
+        let samples = try loadSamples(named: "spanish")
+        let transcriber = Transcriber()
+        try await transcriber.prepare { _ in }
+
+        for known: Set<String> in [["zh", "en"], ["en"], ["es"]] {
+            let outcome = try await transcriber.transcribe(samples, known: known)
+            print("SPANISH TRANSCRIPT [\(Transcriber.modelName)] known \(known.sorted()): \(outcome.language ?? "-") \(outcome.text)")
+            XCTAssertEqual(outcome.language, "es")
+            XCTAssertTrue(outcome.text.localizedCaseInsensitiveContains("reunión"), "The Spanish sentence did not come out: \(outcome.text)")
+            XCTAssertFalse(outcome.text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }, "Spanish came out as Chinese: \(outcome.text)")
         }
     }
 
     /// `english.wav` says: Can you send me the quarterly report before the meeting tomorrow morning?
-    /// The default mode is for people who speak Chinese, English or both in one sentence:
-    /// a sentence that is all English must come out as it was said, not empty and not as Chinese.
-    func testEnglishSentenceComesOutInEnglishInTheDefaultMode() async throws {
+    /// A sentence that is all English comes out as it was said, also for someone who speaks Chinese:
+    /// not empty and not as Chinese.
+    func testEnglishSentenceComesOutInEnglish() async throws {
         let samples = try loadSamples(named: "english")
         let transcriber = Transcriber()
         try await transcriber.prepare { _ in }
 
-        let text = try await transcriber.transcribe(samples, mode: .mixedChineseEnglish)
+        let text = try await transcriber.transcribe(samples, known: ["zh", "en"]).text
         print("ENGLISH TRANSCRIPT [\(Transcriber.modelName)]: \(text)")
         XCTAssertTrue(text.localizedCaseInsensitiveContains("quarterly report"), "The English sentence did not come out: \"\(text)\"")
         XCTAssertFalse(text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }, "English came out as Chinese: \(text)")
@@ -38,9 +57,9 @@ final class TranscriberTests: XCTestCase {
         let transcriber = Transcriber()
         try await transcriber.prepare { _ in }
 
-        async let first = transcriber.transcribe(samples, mode: .mixedChineseEnglish)
-        async let second = transcriber.transcribe(samples, mode: .mixedChineseEnglish)
-        async let third = transcriber.transcribe(samples, mode: .mixedChineseEnglish)
+        async let first = transcriber.transcribe(samples, known: ["zh", "en"]).text
+        async let second = transcriber.transcribe(samples, known: ["zh", "en"]).text
+        async let third = transcriber.transcribe(samples, known: ["zh", "en"]).text
         let texts = try await [first, second, third]
 
         print("OVERLAPPING TRANSCRIPTS: \(texts)")
@@ -61,7 +80,7 @@ final class TranscriberTests: XCTestCase {
         for tenths in stride(from: 0, through: 24, by: 3) {
             let cut = Double(tenths) / 10
             let part = Array(samples.dropFirst(Int(cut * 16_000)))
-            let text = try await transcriber.transcribe(part, mode: .mixedChineseEnglish)
+            let text = try await transcriber.transcribe(part, known: ["zh", "en"]).text
             let seconds = String(format: "%.1f", Double(part.count) / 16_000)
             print("LONG TRANSCRIPT [\(Transcriber.modelName)] \(seconds) s: \(text)")
             if cut == 0 {
@@ -80,7 +99,7 @@ final class TranscriberTests: XCTestCase {
         let transcriber = Transcriber()
         try await transcriber.prepare { _ in }
 
-        let text = try await transcriber.transcribe(samples, mode: .mixedChineseEnglish)
+        let text = try await transcriber.transcribe(samples, known: ["zh", "en"]).text
         print("LONGER TRANSCRIPT [\(Transcriber.modelName)]: \(text)")
         XCTAssertTrue(text.localizedCaseInsensitiveContains("meeting"), "The start is missing: \(text)")
         XCTAssertTrue(text.localizedCaseInsensitiveContains("flight"), "The part before 30 s is missing: \(text)")

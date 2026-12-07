@@ -300,8 +300,13 @@ final class DictationEngine: ObservableObject {
         }
         do {
             let started = Date()
-            let raw = try await transcriber.transcribe(samples, mode: store.languageMode)
-            let text = FillerCleaner.clean(raw)
+            let outcome = try await transcriber.transcribe(samples, known: knownLanguages)
+            let text = FillerCleaner.clean(outcome.text)
+            if !text.isEmpty, outcome.languageIsTrusted, let language = outcome.language, !store.spokenLanguages.contains(language) {
+                // Next time this language gets the right pass first.
+                store.spokenLanguages.insert(language)
+                store.log(.app, "now known to speak \(language)")
+            }
             let detail = String(format: "%@, transcribed in %.1f s", audio, Date().timeIntervalSince(started))
             guard !text.isEmpty else {
                 report("No speech was recognized.", detail: detail)
@@ -335,13 +340,23 @@ final class DictationEngine: ObservableObject {
         store.log(.app, "no text: \(message) \(detail)")
     }
 
+    /// The languages of the phone and those dictated before.
+    private var knownLanguages: Set<String> {
+        #if DEBUG
+        if let override = ProcessInfo.processInfo.environment["BW_TEST_KNOWN_LANGUAGES"] {
+            return Set(override.split(separator: ",").map(String.init))
+        }
+        #endif
+        return LanguageRules.codes(fromPreferredLanguages: Locale.preferredLanguages).union(store.spokenLanguages)
+    }
+
     /// Re-transcribes the audio so far, as fast as the model allows, for the live preview.
     private func runPreviewLoop() async {
         while !Task.isCancelled, state == .recording {
             try? await Task.sleep(for: .milliseconds(700))
             let samples = capture.snapshot()
             guard samples.count >= Self.minimumSamples, samples.count <= Self.maximumPreviewSamples else { continue }
-            guard let text = try? await transcriber.transcribe(samples, mode: store.languageMode) else { continue }
+            guard let text = try? await transcriber.transcribe(samples, known: knownLanguages).text else { continue }
             guard !Task.isCancelled, state == .recording else { return }
             partialText = FillerCleaner.clean(text)
             publish()
