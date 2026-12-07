@@ -36,7 +36,13 @@ final class DictationEngine: ObservableObject {
     static var modelWasDownloaded: Bool { UserDefaults.standard.bool(forKey: modelDownloadedKey) }
 
     /// How long the microphone stays on after the last dictation.
-    static let warmDuration: TimeInterval = 10 * 60
+    /// The length of a minute. End-to-end tests shorten it with `BW_TEST_MINUTE_SECONDS`.
+    static let minute: TimeInterval = {
+        #if DEBUG
+        if let seconds = ProcessInfo.processInfo.environment["BW_TEST_MINUTE_SECONDS"].flatMap(Double.init) { return seconds }
+        #endif
+        return 60
+    }()
     private static let minimumSamples = Int(AudioCapture.sampleRate * 0.3)
     private static let silencePeak: Float = 0.01
     private static let maximumPreviewSamples = Int(AudioCapture.sampleRate * 30)
@@ -51,7 +57,12 @@ final class DictationEngine: ObservableObject {
     private var previewTask: Task<Void, Never>?
     private var lastResult: DictationResult?
     private var acknowledgedCommandID: UUID?
-    private var sleepDeadline = Date.distantPast
+    /// When the session was last turned on or dictated into. The setting counts from here.
+    @Published private(set) var lastUse = Date.distantPast
+    /// When the session turns itself off; nil while it is off or set to stay on.
+    var sessionEnd: Date? {
+        state == .asleep ? nil : store.keepAlive.sessionEnd(after: lastUse, minute: Self.minute)
+    }
     private var isWaking = false
     private var wasInterrupted = false
 
@@ -348,8 +359,9 @@ final class DictationEngine: ObservableObject {
     }
 
     private func keepHouse() {
-        if state == .warm, Date() > sleepDeadline {
-            sleep(because: "idle for \(Int(Self.warmDuration / 60)) minutes")
+        // Read each time, so that a change of the setting counts for the session that is already on.
+        if state == .warm, let end = sessionEnd, Date() > end {
+            sleep(because: "not used for \(store.keepAlive.title)")
         } else {
             handleCommand()
         }
@@ -369,7 +381,7 @@ final class DictationEngine: ObservableObject {
     }
 
     private func extendWarmTime() {
-        sleepDeadline = Date().addingTimeInterval(Self.warmDuration)
+        lastUse = Date()
     }
 
     private func fail(_ error: Error) {

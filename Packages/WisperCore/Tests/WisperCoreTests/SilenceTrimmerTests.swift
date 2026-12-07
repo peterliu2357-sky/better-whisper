@@ -49,3 +49,28 @@ final class WordLengthTests: XCTestCase {
         XCTAssertEqual(wordLength(before: ""), 1)
     }
 }
+
+final class KeepAliveTests: XCTestCase {
+    private let lastUse = Date(timeIntervalSince1970: 1_000_000)
+
+    func testTheSessionEndsTheChosenTimeAfterTheLastUse() {
+        XCTAssertEqual(KeepAlive.fifteenMinutes.sessionEnd(after: lastUse), lastUse.addingTimeInterval(15 * 60))
+        XCTAssertEqual(KeepAlive.oneHour.sessionEnd(after: lastUse), lastUse.addingTimeInterval(60 * 60))
+    }
+
+    func testUntilTurnedOffNeverEnds() {
+        XCTAssertNil(KeepAlive.untilTurnedOff.sessionEnd(after: lastUse))
+    }
+
+    func testOneHourIsWhatANewUserGets() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let store = SharedStore(directory: directory)
+        XCTAssertEqual(store.keepAlive, .oneHour)
+        store.keepAlive = .untilTurnedOff
+        XCTAssertEqual(SharedStore(directory: directory).keepAlive, .untilTurnedOff)
+    }
+
+    func testAMinuteCanBeShortenedForTests() {
+        XCTAssertEqual(KeepAlive.fifteenMinutes.sessionEnd(after: lastUse, minute: 1), lastUse.addingTimeInterval(15))
+    }
+}

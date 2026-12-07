@@ -4,6 +4,7 @@ import WisperCore
 struct HomeView: View {
     @EnvironmentObject private var engine: DictationEngine
     @State private var languageMode = SharedStore.appGroup.languageMode
+    @State private var keepAlive = SharedStore.appGroup.keepAlive
     @State private var scratch = ""
 
     var body: some View {
@@ -20,6 +21,17 @@ struct HomeView: View {
                             Button("Turn off") { engine.sleep() }.buttonStyle(.bordered)
                         }
                     }
+                    if engine.state != .asleep {
+                        Text(sessionEndText)
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("session-end")
+                    }
+                    Picker("Keep session on", selection: $keepAlive) {
+                        ForEach(KeepAlive.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityIdentifier("keep-alive-picker")
+                    .onChange(of: keepAlive) { SharedStore.appGroup.keepAlive = keepAlive }
                     if engine.state == .recording {
                         Text("Recording. Swipe back to the app you were typing in.")
                             .font(.footnote).foregroundStyle(.secondary)
@@ -35,7 +47,7 @@ struct HomeView: View {
                 } header: {
                     Text("Dictation session")
                 } footer: {
-                    Text("While the session is on, the keyboard can record from any app. It turns itself off 10 minutes after your last dictation.")
+                    Text("While the session is on, the keyboard can record from any app. Choose how long it stays on after your last dictation. Staying on longer uses more battery, and iOS shows the microphone indicator the whole time.")
                 }
 
                 Section("Language") {
@@ -90,6 +102,14 @@ struct HomeView: View {
         case .transcribing: return "Transcribing…"
         case .asleep, .warm: return engine.lastText.isEmpty ? "Your words appear here." : engine.lastText
         }
+    }
+
+    private var sessionEndText: String {
+        // Depends on `keepAlive` and `engine.lastUse`, so it follows both.
+        guard let end = keepAlive.sessionEnd(after: engine.lastUse, minute: DictationEngine.minute) else {
+            return "Stays on until you turn it off."
+        }
+        return "Turns off at \(end.formatted(date: .omitted, time: .shortened)) unless you dictate before then."
     }
 
     private var statusText: String {

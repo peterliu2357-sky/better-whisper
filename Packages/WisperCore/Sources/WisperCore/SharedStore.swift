@@ -13,6 +13,7 @@ public struct SharedStore: Sendable {
         static let consumedResult = "consumed-result.json"
         static let keyboardReady = "keyboard-ready.json"
         static let languageMode = "language-mode.json"
+        static let keepAlive = "keep-alive.json"
         static let log = "events.log"
         static let heartbeat = "heartbeat.json"
         static let levels = "levels.json"
@@ -50,6 +51,11 @@ public struct SharedStore: Sendable {
     public var keyboardHasFullAccess: Bool {
         get { read(File.keyboardReady) ?? false }
         nonmutating set { write(newValue, File.keyboardReady) }
+    }
+
+    public var keepAlive: KeepAlive {
+        get { read(File.keepAlive) ?? .oneHour }
+        nonmutating set { write(newValue, File.keepAlive) }
     }
 
     public var languageMode: LanguageMode {
@@ -155,5 +161,32 @@ public enum LanguageMode: String, CaseIterable, Codable, Sendable {
         case .automatic: return "Auto detect"
         case .english: return "English only"
         }
+    }
+}
+
+/// How long the dictation session stays on after it was last used.
+public enum KeepAlive: String, CaseIterable, Codable, Sendable {
+    case fifteenMinutes, oneHour, untilTurnedOff
+
+    public var title: String {
+        switch self {
+        case .fifteenMinutes: return "15 min"
+        case .oneHour: return "1 hour"
+        case .untilTurnedOff: return "Until off"
+        }
+    }
+
+    var minutes: Double? {
+        switch self {
+        case .fifteenMinutes: return 15
+        case .oneHour: return 60
+        case .untilTurnedOff: return nil
+        }
+    }
+
+    /// When a session last used at `lastUse` turns itself off; nil when it never does.
+    /// `minute` is the length of a minute in seconds, which tests shorten.
+    public func sessionEnd(after lastUse: Date, minute: TimeInterval = 60) -> Date? {
+        minutes.map { lastUse.addingTimeInterval($0 * minute) }
     }
 }
