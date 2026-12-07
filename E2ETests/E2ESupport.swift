@@ -324,7 +324,8 @@ class E2ECase: XCTestCase {
         var appOpened = false
         let deadline = Date().addingTimeInterval(8)
         while Date() < deadline {
-            if app.state == .runningForeground { appOpened = true; break }
+            // In BetterWisper's own field the app is in front all along, which is not "it opened".
+            if host !== app, app.state == .runningForeground { appOpened = true; break }
             if buttonState == "recording" { return false }
             usleep(150_000)
         }
