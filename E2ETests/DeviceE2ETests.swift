@@ -65,6 +65,55 @@ final class DeviceE2ETests: E2ECase {
         E2E.note("in Safari: appOpened=\(opened) stopToText=\(String(format: "%.1f", result.seconds))s text=\"\(result.text)\"")
         XCTAssertFalse(opened, "In a second app the record tap reopened BetterWisper")
         assertIsTheSentence(result.text)
+
+        // The journeys behind "the words stopped being inserted": each one is driven by screen position,
+        // because the strip of a second keyboard process is not always readable, and judged by the field.
+        func blindRound(_ name: String, in host: XCUIApplication, field: XCUIElement) {
+            guard let point = Self.recordPoint else { return XCTFail("\(name): the record button's position is not known") }
+            let button = host.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
+            Thread.sleep(forTimeInterval: 2)
+            let before = fieldText(field)
+            button.tap()
+            Thread.sleep(forTimeInterval: Self.listenSeconds)
+            button.tap()
+            let stopped = Date()
+            while fieldText(field) == before, Date().timeIntervalSince(stopped) < 90 { usleep(300_000) }
+            let now = fieldText(field)
+            let text = String(now.dropFirst(now.hasPrefix(before) ? before.count : 0))
+            E2E.note("\(name): stopToText=\(String(format: "%.1f", Date().timeIntervalSince(stopped)))s text=\"\(text)\"")
+            XCTAssertTrue(text.localizedCaseInsensitiveContains("meeting") && text.containsChinese, "\(name): expected the sentence, got: \(text)")
+        }
+
+        reminders.activate()
+        let again = remindersFieldAfterReturning(from: true)
+        blindRound("back in the first app", in: reminders, field: again)
+
+        app.activate()
+        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        if own.waitForExistence(timeout: 10) {
+            own.scrollToAndTap(in: app)
+            blindRound("BetterWisper's own field", in: app, field: own)
+        } else {
+            XCTFail("BetterWisper's own text field did not show")
+        }
+
+        reminders.activate()
+        let third = remindersFieldAfterReturning(from: true)
+        blindRound("first app after BetterWisper's own field", in: reminders, field: third)
+
+        switchToSystemKeyboardAndBack(in: reminders)
+        blindRound("after switching to the system keyboard and back", in: reminders, field: third)
+
+        // The delete key and Undo, on whatever text is there now.
+        let full = fieldText(third)
+        let delete = keyboard.descendants(matching: .any).matching(identifier: "delete-button").firstMatch
+        if delete.waitForExistence(timeout: 5) {
+            for _ in 1...3 { delete.tap() }
+            Thread.sleep(forTimeInterval: 0.6)
+            XCTAssertEqual(fieldText(third), String(full.dropLast(3)), "Three taps on delete did not remove three characters")
+        } else {
+            E2E.note("delete key not readable on this strip, not checked")
+        }
     }
 
     // MARK: - Setup
