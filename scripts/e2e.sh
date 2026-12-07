@@ -62,6 +62,7 @@ xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/Bette
 TEST_RUNNER_BW_E2E_DIR="$OUT" \
 TEST_RUNNER_BW_E2E_AUDIO="${BW_E2E_AUDIO:-file}" \
 TEST_RUNNER_BW_E2E_AUDIO_FILE="$PWD/AppTests/mixed.wav" \
+TEST_RUNNER_BW_E2E_LONG_AUDIO_FILE="$PWD/AppTests/long.wav" \
 "${BUILD[@]}" test-without-building -skip-testing:BetterWisperE2E/DeviceE2ETests "$@" > "$OUT/xcodebuild.log" 2>&1
 STATUS=$?
 

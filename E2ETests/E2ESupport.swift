@@ -17,6 +17,9 @@ enum E2E {
     static let audioFile = environment["BW_E2E_AUDIO_FILE"] ?? ""
     /// The recording is 4.2 s of speech. Its sentence: 我今天有一个 meeting，要 review 一下这个 feature。
     static let speechSeconds: TimeInterval = 4.2
+    /// A dictation longer than one 30 s Whisper window; it ends with "deploy 到 production".
+    static let longAudioFile = environment["BW_E2E_LONG_AUDIO_FILE"] ?? ""
+    static let longSpeechSeconds: TimeInterval = 31.2
 
     static func dump(_ name: String, _ target: XCUIApplication) {
         try? target.debugDescription.write(toFile: "\(directory)/dump-\(name).txt", atomically: true, encoding: .utf8)
