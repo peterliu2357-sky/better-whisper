@@ -1,6 +1,34 @@
 import Foundation
 import WisperCore
 
+/// What the field's return key means. Apps choose it; the strip shows it so the user knows what a tap will do.
+enum ReturnKey: String {
+    case newline = "return", search, go, send, done, next, join
+
+    var symbol: String {
+        switch self {
+        case .newline: return "return"
+        case .search: return "magnifyingglass"
+        case .go, .join: return "arrow.right"
+        case .send: return "arrow.up"
+        case .done: return "checkmark"
+        case .next: return "arrow.right.to.line"
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .newline: return "Return"
+        case .search: return "Search"
+        case .go: return "Go"
+        case .send: return "Send"
+        case .done: return "Done"
+        case .next: return "Next"
+        case .join: return "Join"
+        }
+    }
+}
+
 /// The keyboard's view of the app's dictation session.
 @MainActor
 final class KeyboardModel: ObservableObject {
@@ -17,6 +45,11 @@ final class KeyboardModel: ObservableObject {
 
     /// Whether the last dictation can still be taken back with one tap.
     @Published private(set) var canUndo = false
+
+    /// What the return key does in the field being typed into, as the app asked for it.
+    @Published var returnKey = ReturnKey.newline
+    /// False when the app wants return disabled while its field is empty.
+    @Published var returnIsEnabled = true
 
     var insertText: (String) -> Void = { _ in }
     var deleteBackward: () -> Void = {}
@@ -112,6 +145,15 @@ final class KeyboardModel: ObservableObject {
                 for _ in 0..<count { self.deleteBackward() }
             }
         }
+    }
+
+    /// Return: a new line, or whatever the field does with it (search, go, send).
+    func returnTapped() {
+        guard returnIsEnabled else { return }
+        forgetLastDictation()
+        tick()
+        store?.log(.keyboard, "tap return (\(returnKey.rawValue))")
+        insertText("\n")
     }
 
     func deleteReleased() {
