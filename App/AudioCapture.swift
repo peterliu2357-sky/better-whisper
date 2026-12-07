@@ -11,6 +11,13 @@ final class AudioCapture: @unchecked Sendable {
     private var isCollecting = false
     private var lastTick = Date.distantPast
 
+    #if DEBUG
+    init() {
+        // Read at launch, so that a test's choice of recording holds from the first moment.
+        _ = Self.testSamples
+    }
+    #endif
+
     /// Called from the audio thread about twice a second while the engine delivers audio.
     /// It is the proof that the session is alive: a background app's main thread is throttled.
     var onAudioTick: (@Sendable () -> Void)?

@@ -34,6 +34,49 @@ final class TranscriberTests: XCTestCase {
         XCTAssertTrue(texts[0].localizedCaseInsensitiveContains("meeting"), texts[0])
     }
 
+    /// `long.wav` is 31 s of speech that ends: 最后一件事，记得提醒我明天早上要 deploy 到 production。
+    /// Whisper hears 30 s at a time, so the end of a longer dictation is where words get lost.
+    func testLongDictationKeepsItsLastWords() async throws {
+        let samples = try loadSamples(named: "long")
+        XCTAssertGreaterThan(samples.count, 16_000 * 31)
+        let transcriber = Transcriber()
+        try await transcriber.prepare { _ in }
+
+        // The words that end the dictation fall in a different place of Whisper's 30 s window each time.
+        var lost: [String] = []
+        for tenths in stride(from: 0, through: 24, by: 3) {
+            let cut = Double(tenths) / 10
+            let part = Array(samples.dropFirst(Int(cut * 16_000)))
+            let text = try await transcriber.transcribe(part, mode: .mixedChineseEnglish)
+            let seconds = String(format: "%.1f", Double(part.count) / 16_000)
+            print("LONG TRANSCRIPT [\(Transcriber.modelName)] \(seconds) s: \(text)")
+            if cut == 0 {
+                XCTAssertTrue(text.localizedCaseInsensitiveContains("meeting"), "The start is missing: \(text)")
+                XCTAssertTrue(text.localizedCaseInsensitiveContains("flight"), "The middle is missing: \(text)")
+            }
+            if !text.localizedCaseInsensitiveContains("production") { lost.append("\(seconds) s: …\(text.suffix(30))") }
+        }
+        XCTAssertTrue(lost.isEmpty, "The last words are missing from dictations of these lengths:\n\(lost.joined(separator: "\n"))")
+    }
+
+    /// `longer.wav` is 54 s. Before long dictations were split at pauses, everything said after
+    /// the first 30 s was lost: the text stopped at 早上九点我要.
+    func testWhatIsSaidAfterThirtySecondsIsNotLost() async throws {
+        let samples = try loadSamples(named: "longer")
+        let transcriber = Transcriber()
+        try await transcriber.prepare { _ in }
+
+        let text = try await transcriber.transcribe(samples, mode: .mixedChineseEnglish)
+        print("LONGER TRANSCRIPT [\(Transcriber.modelName)]: \(text)")
+        XCTAssertTrue(text.localizedCaseInsensitiveContains("meeting"), "The start is missing: \(text)")
+        XCTAssertTrue(text.localizedCaseInsensitiveContains("flight"), "The part before 30 s is missing: \(text)")
+        XCTAssertTrue(text.localizedCaseInsensitiveContains("code review"), "What was said after 30 s is missing: \(text)")
+        XCTAssertTrue(text.contains("拉面"), "What was said after 40 s is missing: \(text)")
+        // The simulator's tiny model mishears the closing "deploy 到 production" of this recording;
+        // the model used on an iPhone writes it (compared by hand on 2026-12-06).
+        XCTAssertGreaterThan(text.count, 200, "Too little text for 54 s of speech: \(text)")
+    }
+
     private func loadSamples(named name: String) throws -> [Float] {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: name, withExtension: "wav"))
         let file = try AVAudioFile(forReading: url)

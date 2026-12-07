@@ -15,11 +15,13 @@
 		3DCE27AF3D0D471864EE0D5A /* WisperCore in Frameworks */ = {isa = PBXBuildFile; productRef = A81BF5DAE1AE98BC3A2DBF55 /* WisperCore */; };
 		3FAE93F62D715EC22BF83973 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A7C8E054A443854559B012 /* KeyboardViewController.swift */; };
 		4BE44602633F5A656E406917 /* KeyboardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */; };
+		4FAAFECE7BBADD3D215D90E6 /* longer.wav in Resources */ = {isa = PBXBuildFile; fileRef = FD066B0C1A7B0A0A7BDE95F5 /* longer.wav */; };
 		55461FF12C57A5BC4226FD31 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD551A6EE548EB6ECF169E8F /* OnboardingView.swift */; };
 		580852D7460C84EFA35012CD /* DeviceE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A7BCC60E7028C3F1FAC4411 /* DeviceE2ETests.swift */; };
 		69ABBF4DD966E40CB68B2BF9 /* AudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B3405E04AC11B5F3AE8CCB /* AudioCapture.swift */; };
 		7162874FB86AB923A61A23D3 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 258E166DDE1A9097B01CDDCC /* WhisperKit */; };
 		72AC7D66406EC42C9C3C9983 /* Transcriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A4DB1B853B08FF364B5DE06 /* Transcriber.swift */; };
+		7A228F57307C9DAAA412F153 /* long.wav in Resources */ = {isa = PBXBuildFile; fileRef = 0208D498750C278985EAFEE4 /* long.wav */; };
 		83B702D066C95BCEF06B68D2 /* BetterWisperKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 71A06A1BE829EA221DBF611E /* BetterWisperKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		B58D64D3B5EADFE2FCE234D4 /* DictationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDEC714F5CA7126C88D83699 /* DictationEngine.swift */; };
 		BCC6AB3ACB0B1EA109253F49 /* DictationE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */; };
@@ -67,6 +69,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0208D498750C278985EAFEE4 /* long.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = long.wav; sourceTree = "<group>"; };
 		06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationE2ETests.swift; sourceTree = "<group>"; };
 		0A4DB1B853B08FF364B5DE06 /* Transcriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transcriber.swift; sourceTree = "<group>"; };
 		1CB2405576B7D03B43EB6D3C /* BetterWisperE2E.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BetterWisperE2E.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -91,6 +94,7 @@
 		DCC1078B17911C08E2DB4946 /* BetterWisperKeyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BetterWisperKeyboard.entitlements; sourceTree = "<group>"; };
 		DDEC714F5CA7126C88D83699 /* DictationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationEngine.swift; sourceTree = "<group>"; };
 		F488A94EBF8AF004C9EEC595 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		FD066B0C1A7B0A0A7BDE95F5 /* longer.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = longer.wav; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -151,6 +155,8 @@
 		34E7119AC4D7324B86A2EA79 /* AppTests */ = {
 			isa = PBXGroup;
 			children = (
+				0208D498750C278985EAFEE4 /* long.wav */,
+				FD066B0C1A7B0A0A7BDE95F5 /* longer.wav */,
 				246669A22A0BE5D7587A8FC2 /* mixed.wav */,
 				7943672CC112DFF6FD770C45 /* TranscriberTests.swift */,
 			);
@@ -333,6 +339,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				7A228F57307C9DAAA412F153 /* long.wav in Resources */,
+				4FAAFECE7BBADD3D215D90E6 /* longer.wav in Resources */,
 				35D2870163B4BA8342AD0A85 /* mixed.wav in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

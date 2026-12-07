@@ -66,6 +66,9 @@ actor Transcriber {
 
     private func options(for mode: LanguageMode) -> DecodingOptions {
         var options = DecodingOptions(task: .transcribe, temperature: 0, skipSpecialTokens: true, withoutTimestamps: true)
+        // Whisper hears 30 s at a time. Longer dictations are split at a pause; cut at exactly 30 s,
+        // a word is cut in half and a last piece of a second or two comes out wrong or not at all.
+        options.chunkingStrategy = .vad
         switch mode {
         case .mixedChineseEnglish:
             // Forcing Chinese keeps English words as spoken; auto detect would pick one language per utterance.

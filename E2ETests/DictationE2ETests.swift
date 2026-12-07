@@ -256,6 +256,31 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
     }
 
+    /// A dictation longer than the 30 s Whisper hears at a time arrives whole, last words included.
+    func testLongDictationKeepsItsLastWords() throws {
+        try XCTSkipIf(E2E.audioMode != "file", "Needs the recorded long dictation")
+        app.terminate()
+        app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.longAudioFile
+        app.launch()
+        defer {
+            // The next tests hear the short sentence again.
+            app.terminate()
+            app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.audioFile
+            app.launch()
+            _ = app.wait(for: .runningForeground, timeout: 10)
+        }
+
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        let before = fieldText(field)
+        startRecording(in: reminders)
+        Thread.sleep(forTimeInterval: E2E.longSpeechSeconds + 0.8)
+        let result = stopAndCollect(from: field, before: before, timeout: 120)
+        E2E.note("long dictation: \"\(result.text)\" stopToText=\(String(format: "%.1f", result.seconds))s")
+        assertIsTheSentence(result.text)
+        XCTAssertTrue(result.text.localizedCaseInsensitiveContains("production"), "The last words of a \(Int(E2E.longSpeechSeconds)) s dictation are missing: \(result.text)")
+    }
+
     /// After an update the model takes a while to load. The user can dictate meanwhile: the strip says
     /// that the model is loading, and the words arrive when it is ready.
     func testModelStillLoadingDoesNotLoseADictation() {
