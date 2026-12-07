@@ -28,6 +28,9 @@ enum E2E {
     /// "Can you send me the quarterly report before the meeting tomorrow morning?"
     static let englishAudioFile = environment["BW_E2E_ENGLISH_AUDIO_FILE"] ?? ""
     static let englishSpeechSeconds: TimeInterval = 3.9
+    /// "Mañana por la mañana tengo una reunión con el equipo de ventas."
+    static let spanishAudioFile = environment["BW_E2E_SPANISH_AUDIO_FILE"] ?? ""
+    static let spanishSpeechSeconds: TimeInterval = 3.6
 
     static func dump(_ name: String, _ target: XCUIApplication) {
         try? target.debugDescription.write(toFile: "\(directory)/dump-\(name).txt", atomically: true, encoding: .utf8)

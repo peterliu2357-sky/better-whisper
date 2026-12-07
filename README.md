@@ -5,7 +5,7 @@ An on-device dictation keyboard for iPhone, built for speech that mixes Chinese 
 ## What it does
 
 - **Keyboard:** one row with a switch-keyboard button, a live preview and a record button.
-- **Transcription:** Whisper large-v3 turbo through [WhisperKit](https://github.com/argmaxinc/argmax-oss-swift), fully on the phone. English words stay English and Chinese comes out in Simplified characters.
+- **Transcription:** Whisper large-v3 turbo through [WhisperKit](https://github.com/argmaxinc/argmax-oss-swift), fully on the phone. There is no language to choose: each dictation is transcribed in the language it was spoken in. In Chinese, English words stay English and the characters come out Simplified (the rules are in `LanguageRules`).
 - **Cleanup:** hesitation sounds such as 嗯, 呃, um and uh are removed. Your wording is not changed.
 
 ## How it works
@@ -17,7 +17,7 @@ iOS does not let a keyboard extension use the microphone. The app owns the recor
 | `App/` | Onboarding, home screen, audio capture, transcription, dictation engine |
 | `Keyboard/` | The keyboard extension |
 | `Packages/WisperCore/` | The protocol between app and keyboard, shared storage, filler-word cleanup |
-| `AppTests/` | A test that runs the real model on a recorded mixed-language sentence |
+| `AppTests/` | Tests that run the real model on recorded sentences: mixed Chinese and English, English, Spanish, a long dictation |
 
 ## Build
 
