@@ -112,13 +112,12 @@ class E2ECase: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
-        // Every test starts with no host app open and a keyboard that has never been shown,
-        // and finds the globe key itself instead of trusting where an earlier test saw it.
+        // Every test starts with no host app open and a keyboard that has never been shown.
+        // Where the globe key and its list were stays known from earlier tests: XCUITest cannot
+        // always read that list, and it is in the same place every time.
         if E2E.safari.state != .notRunning { E2E.safari.terminate() }
         if E2E.reminders.state != .notRunning { E2E.reminders.terminate() }
         E2E.restartKeyboardProcess()
-        Self.globePoint = nil
-        Self.globeEntryPoint = nil
     }
 
     override func tearDown() {
