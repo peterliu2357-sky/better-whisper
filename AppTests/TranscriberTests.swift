@@ -18,6 +18,20 @@ final class TranscriberTests: XCTestCase {
         }
     }
 
+    /// `english.wav` says: Can you send me the quarterly report before the meeting tomorrow morning?
+    /// The default mode is for people who speak Chinese, English or both in one sentence:
+    /// a sentence that is all English must come out as it was said, not empty and not as Chinese.
+    func testEnglishSentenceComesOutInEnglishInTheDefaultMode() async throws {
+        let samples = try loadSamples(named: "english")
+        let transcriber = Transcriber()
+        try await transcriber.prepare { _ in }
+
+        let text = try await transcriber.transcribe(samples, mode: .mixedChineseEnglish)
+        print("ENGLISH TRANSCRIPT [\(Transcriber.modelName)]: \(text)")
+        XCTAssertTrue(text.localizedCaseInsensitiveContains("quarterly report"), "The English sentence did not come out: \"\(text)\"")
+        XCTAssertFalse(text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }, "English came out as Chinese: \(text)")
+    }
+
     /// The live preview and the final pass can ask for a transcription at the same moment.
     func testOverlappingTranscriptionsBothSucceed() async throws {
         let samples = try loadSamples(named: "mixed")

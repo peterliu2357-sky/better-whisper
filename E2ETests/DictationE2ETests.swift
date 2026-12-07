@@ -371,6 +371,32 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(result.text.localizedCaseInsensitiveContains("production"), "The last words of a \(Int(E2E.longSpeechSeconds)) s dictation are missing: \(result.text)")
     }
 
+    /// The default language mode takes Chinese, English, or both in one sentence.
+    /// A sentence that is all English arrives as English.
+    func testPureEnglishInTheDefaultLanguageMode() throws {
+        try XCTSkipIf(E2E.audioMode != "file", "Needs the recorded English sentence")
+        app.terminate()
+        app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.englishAudioFile
+        app.launch()
+        addTeardownBlock { [app] in
+            // The next tests hear the mixed sentence again.
+            app.terminate()
+            app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.audioFile
+            app.launch()
+            _ = app.wait(for: .runningForeground, timeout: 10)
+        }
+
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        let before = fieldText(field)
+        startRecording(in: reminders)
+        Thread.sleep(forTimeInterval: E2E.englishSpeechSeconds + 0.8)
+        let result = stopAndCollect(from: field, before: before, timeout: 60)
+        E2E.note("English dictation: \"\(result.text)\" stopToText=\(String(format: "%.1f", result.seconds))s")
+        XCTAssertTrue(result.text.localizedCaseInsensitiveContains("quarterly report"), "The English sentence did not arrive: \"\(result.text)\"")
+        XCTAssertFalse(result.text.containsChinese, "English arrived as Chinese: \(result.text)")
+    }
+
     /// After an update the model takes a while to load. The user can dictate meanwhile: the strip says
     /// that the model is loading, and the words arrive when it is ready.
     func testModelStillLoadingDoesNotLoseADictation() {
