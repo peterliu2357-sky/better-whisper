@@ -234,8 +234,18 @@ class E2ECase: XCTestCase {
         }
         host.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
         Thread.sleep(forTimeInterval: 2)
-        chooseBetterWisperFromGlobe(in: host, file: file, line: line)
-        Thread.sleep(forTimeInterval: 2)
+        // The globe key's list does not always open, or open readably, on the first long press. A user
+        // who does not get the list presses again, so this does too, and keeps a picture of what it saw.
+        for attempt in 1...3 {
+            chooseBetterWisperFromGlobe(in: host, file: file, line: line)
+            if recordButton.waitForExistence(timeout: 6) { break }
+            E2E.note("switching back to BetterWisper: attempt \(attempt) did not bring the strip back")
+            try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/globe-attempt-\(attempt)-\(Int(Date().timeIntervalSince1970)).png"))
+            E2E.dump("globe-attempt-\(attempt)", host)
+            Thread.sleep(forTimeInterval: 1)
+        }
+        XCTAssertTrue(recordButton.exists, "BetterWisper did not come back after switching to the system keyboard", file: file, line: line)
+        Thread.sleep(forTimeInterval: 1)
     }
 
     // MARK: Without looking at the keyboard
