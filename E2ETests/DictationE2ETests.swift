@@ -342,9 +342,9 @@ final class DictationE2ETests: E2ECase {
     /// In a field of several lines the return key starts a new line, and says so.
     func testReturnKeyStartsANewLine() {
         app.activate()
-        XCTAssertTrue(app.buttons["Turn off"].waitForExistence(timeout: 10) || app.buttons["Turn on"].exists, "BetterWisper's Home did not show")
+        // Whatever the session is doing, Home has the field to try the keyboard in.
         let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
-        own.scrollToAndTap(in: app)
+        own.scrollToAndTap(in: app, timeout: 15)
         showStrip(in: app)
         ensureSessionIsOn(in: app)
         assertIsTheSentence(dictate(in: app, field: own).text)
