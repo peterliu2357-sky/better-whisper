@@ -10,6 +10,7 @@ DEVICE="${BW_E2E_DEVICE:-iPhone Duo}"
 BUNDLE=com.peterliu.wisper
 OUT="${BW_E2E_OUT:-$PWD/build/e2e}"
 rm -rf "$OUT"; mkdir -p "$OUT"
+touch "$OUT/started"
 
 UDID=$(xcrun simctl list devices available | grep -F "$DEVICE (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
 [ -n "$UDID" ] || { echo "No simulator named $DEVICE"; exit 2; }
@@ -73,5 +74,15 @@ GROUP=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" groups 2>/dev/null | aw
 [ -n "$GROUP" ] && cp "$GROUP/Dictation/events.log" "$OUT/events.log" 2>/dev/null
 
 grep -E "Test Case .*(passed|failed)|error:|XCTAssert|\*\* TEST" "$OUT/xcodebuild.log"
+
+# A crash of the app or the keyboard fails the run, even when every test happened to get past it.
+sleep 5
+CRASHES=$(find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -name "BetterWisper*.ips" -newer "$OUT/started" 2>/dev/null)
+if [ -n "$CRASHES" ]; then
+  echo "** CRASHED DURING THE RUN **"
+  echo "$CRASHES"
+  cp $CRASHES "$OUT/" 2>/dev/null
+  [ $STATUS -eq 0 ] && STATUS=1
+fi
 echo "Evidence in $OUT"
 exit $STATUS

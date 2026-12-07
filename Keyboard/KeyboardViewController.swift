@@ -33,7 +33,9 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         model.start(hasFullAccess: hasFullAccess)
-        readReturnKey()
+        // Not the return key yet: a keyboard that iOS brings back while its host returns to the front
+        // can appear before the field is attached, and asking the field then crashed the keyboard.
+        // iOS calls textDidChange once the field is there.
     }
 
     override func textDidChange(_ textInput: UITextInput?) {
