@@ -1,5 +1,10 @@
 import XCTest
 
+/// The link that turns the dictation session on. The test target does not link the app's code.
+enum SessionLink {
+    static let turnOn = URL(string: "betterwisper://session-on")!
+}
+
 /// Shared plumbing for the end-to-end tests: the apps involved, how sound gets in, and evidence on failure.
 enum E2E {
     static let app = XCUIApplication(bundleIdentifier: "com.peterliu.wisper")

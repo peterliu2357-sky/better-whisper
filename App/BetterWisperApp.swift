@@ -20,8 +20,11 @@ struct BetterWisperApp: App {
             // The model step must not go back to "Download" after that.
             .task { if onboardingDone || DictationEngine.modelWasDownloaded { await engine.loadModel() } }
             .onOpenURL { url in
-                guard url == SharedConfig.recordURL else { return }
-                Task { await engine.startFromKeyboard() }
+                if url == SharedConfig.recordURL {
+                    Task { await engine.startFromKeyboard() }
+                } else if url == SharedConfig.sessionOnURL {
+                    Task { await engine.turnOnFromShortcut() }
+                }
             }
         }
     }

@@ -5,6 +5,8 @@ import Foundation
 public enum SharedConfig {
     public static let appGroup = "group.com.peterliu.wisper"
     public static let recordURL = URL(string: "betterwisper://record")!
+    /// Turns the session on without recording: what the shortcut and a Shortcuts "Open URL" action use.
+    public static let sessionOnURL = URL(string: "betterwisper://session-on")!
     public static let commandNotification = "com.peterliu.wisper.command"
     public static let statusNotification = "com.peterliu.wisper.status"
 }
