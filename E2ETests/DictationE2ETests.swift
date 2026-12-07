@@ -639,6 +639,38 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(stopAndCollect(from: field, before: before).text)
     }
 
+    /// While the session is on, iOS shows it as a Live Activity (Lock Screen, Dynamic Island), and
+    /// takes it away when the session is turned off.
+    func testSessionShowsAsALiveActivityWhileItIsOn() {
+        app.terminate()
+        app.launch()
+        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
+        let status = app.staticTexts["session-status"].firstMatch
+        if turnOff.waitForExistence(timeout: 5) { turnOff.tap() }
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off to begin with")
+        XCTAssertEqual(status.stringValue, "", "A Live Activity is shown although the session is off")
+
+        turnOn.tap()
+        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
+        let shown = Date().addingTimeInterval(5)
+        while status.stringValue.isEmpty, Date() < shown { usleep(200_000) }
+        XCTAssertEqual(status.stringValue, "Shown on the Lock Screen", "No Live Activity for the session that is on")
+
+        // What iOS itself shows of it outside the app.
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        let outside = E2E.springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'dictation session' OR label CONTAINS[c] 'BetterWisper' OR identifier CONTAINS[c] 'wisper'"))
+        E2E.note("live activity outside the app: \(outside.allElementsBoundByIndex.prefix(8).map { "\($0.elementType.rawValue):\($0.identifier):\($0.label)" })")
+
+        app.activate()
+        XCTAssertTrue(turnOff.waitForExistence(timeout: 10))
+        turnOff.tap()
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session did not turn off")
+        let gone = Date().addingTimeInterval(5)
+        while !status.stringValue.isEmpty, Date() < gone { usleep(200_000) }
+        XCTAssertEqual(status.stringValue, "", "The Live Activity stayed after the session was turned off")
+    }
+
     /// One tap takes back the whole last dictation, and only while that is certain to be safe.
     func testUndoRemovesTheLastDictation() {
         let (reminders, field) = focusRemindersField()

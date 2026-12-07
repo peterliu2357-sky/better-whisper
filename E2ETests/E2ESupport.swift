@@ -354,6 +354,9 @@ class E2ECase: XCTestCase {
             // The app tells the user it is recording and to go back; then they go back.
             XCTAssertTrue(app.staticTexts["Recording"].waitForExistence(timeout: 120), "BetterWisper opened but never started recording", file: file, line: line)
             host.activate()
+            // iOS may bring the keyboard back as a new process; reading it before it is up is a
+            // failure of the test's own, not of the app.
+            _ = recordButton.waitForExistence(timeout: 15)
         }
         waitForButtonState("recording", timeout: 15, file: file, line: line)
         return appOpened

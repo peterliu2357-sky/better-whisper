@@ -21,12 +21,13 @@ targets:
   BetterWisper:
     type: application
     platform: iOS
-    sources: [App]
+    sources: [App, Shared]
     dependencies:
       - package: WisperCore
       - package: ArgmaxOSS
         product: WhisperKit
       - target: BetterWisperKeyboard
+      - target: BetterWisperLive
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper
@@ -46,6 +47,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIBackgroundModes: [audio]
+        NSSupportsLiveActivities: true
         NSMicrophoneUsageDescription: BetterWisper turns your speech into text on this iPhone.
         CFBundleURLTypes:
           - CFBundleURLName: com.peterliu.wisper
@@ -82,6 +84,22 @@ targets:
       path: Keyboard/BetterWisperKeyboard.entitlements
       properties:
         com.apple.security.application-groups: [group.com.peterliu.wisper]
+  BetterWisperLive:
+    type: app-extension
+    platform: iOS
+    sources: [LiveActivity, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.live
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: LiveActivity/Info.plist
+      properties:
+        CFBundleDisplayName: BetterWisper
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
   BetterWisperTests:
     type: bundle.unit-test
     platform: iOS
