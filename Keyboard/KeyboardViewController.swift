@@ -33,6 +33,35 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         model.start(hasFullAccess: hasFullAccess)
+        readReturnKey()
+    }
+
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        readReturnKey()
+    }
+
+    override func selectionDidChange(_ textInput: UITextInput?) {
+        super.selectionDidChange(textInput)
+        readReturnKey()
+    }
+
+    /// The field says what its return key means, and whether it is off while the field is empty.
+    private func readReturnKey() {
+        let proxy = textDocumentProxy
+        let key: ReturnKey
+        switch proxy.returnKeyType ?? .default {
+        case .search, .google, .yahoo: key = .search
+        case .go, .route: key = .go
+        case .send: key = .send
+        case .done: key = .done
+        case .next, .continue: key = .next
+        case .join: key = .join
+        default: key = .newline
+        }
+        let enabled = !(proxy.enablesReturnKeyAutomatically ?? false) || proxy.hasText
+        if model.returnKey != key { model.returnKey = key }
+        if model.returnIsEnabled != enabled { model.returnIsEnabled = enabled }
     }
 
     override func viewDidDisappear(_ animated: Bool) {

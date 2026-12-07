@@ -314,6 +314,62 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(dictate(in: reminders, field: field).text)
     }
 
+    /// Most apps put "send" or "search" on the keyboard's return key, so the strip has one,
+    /// and it does what the field asks: here, Safari's address field goes to the page.
+    func testReturnKeySubmitsWhatWasDictated() {
+        let (reminders, _) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+
+        let (safari, address) = focusSafariField()
+        assertIsTheSentence(dictateBlind(in: safari, field: address))
+        let key = keyboard.buttons["return-button"].firstMatch
+        if key.waitForExistence(timeout: 3) {
+            XCTAssertTrue(["go", "search"].contains(key.stringValue), "In Safari's address field the return key says: \(key.stringValue)")
+            key.tap()
+        } else {
+            // A second app's strip is not always readable: the return key sits left of the record button.
+            guard let point = Self.recordPoint else { return XCTFail("The record button's position is not known") }
+            safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x - 56, dy: point.y)).tap()
+        }
+        // Submitting leaves the address field: the page (or its error page) takes over and the keyboard goes away.
+        let focused = safari.textFields.matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
+        let deadline = Date().addingTimeInterval(10)
+        while focused.exists, Date() < deadline { usleep(300_000) }
+        XCTAssertFalse(focused.exists, "After the return key the address field still has the keyboard: nothing was submitted")
+    }
+
+    /// In a field of several lines the return key starts a new line, and says so.
+    func testReturnKeyStartsANewLine() {
+        app.activate()
+        // Whatever the session is doing, Home has the field to try the keyboard in.
+        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        own.scrollToAndTap(in: app, timeout: 15)
+        showStrip(in: app)
+        ensureSessionIsOn(in: app)
+        assertIsTheSentence(dictate(in: app, field: own).text)
+        let before = fieldText(own)
+
+        let key = keyboard.buttons["return-button"].firstMatch
+        XCTAssertTrue(key.waitForExistence(timeout: 3), "No return key on the strip")
+        XCTAssertEqual(key.stringValue, "return")
+        key.tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        // The field can hold text from earlier tests with the cursor in the middle of it:
+        // the new line goes where the cursor is, right after what was just dictated.
+        let after = fieldText(own)
+        let lines = { (text: String) in text.filter { $0 == "\n" }.count }
+        XCTAssertEqual(after.count, before.count + 1, "The return key did not add exactly one character: \(after)")
+        XCTAssertEqual(lines(after), lines(before) + 1, "The return key did not start a new line: \(after)")
+        XCTAssertFalse(keyboard.descendants(matching: .any).matching(identifier: "undo-button").firstMatch.exists, "Undo is still offered after return")
+
+        // While recording, delete and return make room for cancel and the waveform.
+        startRecording(in: app)
+        XCTAssertFalse(key.exists, "The return key is still there while recording")
+        cancelButton.tap()
+        waitForButtonState("idle", timeout: 6)
+    }
+
     /// One tap takes back the whole last dictation, and only while that is certain to be safe.
     func testUndoRemovesTheLastDictation() {
         let (reminders, field) = focusRemindersField()

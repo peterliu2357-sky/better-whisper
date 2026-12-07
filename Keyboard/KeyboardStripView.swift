@@ -19,7 +19,7 @@ struct KeyboardStripView: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             Button(action: switchKeyboard) {
                 Image(systemName: "keyboard")
                     .font(.system(size: 20))
@@ -49,6 +49,17 @@ struct KeyboardStripView: View {
                     .accessibilityIdentifier("delete-button")
                     .accessibilityLabel("Delete")
                     .accessibilityAction { model.deletePressed(); model.deleteReleased() }
+
+                Button(action: model.returnTapped) {
+                    Image(systemName: model.returnKey.symbol)
+                        .font(.system(size: 17, weight: .medium))
+                        .frame(width: 40, height: 40)
+                        .background(.thinMaterial, in: Circle())
+                }
+                .disabled(!canDelete || !model.returnIsEnabled)
+                .accessibilityIdentifier("return-button")
+                .accessibilityLabel(model.returnKey.label)
+                .accessibilityValue(model.returnKey.rawValue)
             }
 
             if isListening {
