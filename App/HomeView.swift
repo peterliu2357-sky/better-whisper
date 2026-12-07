@@ -76,16 +76,16 @@ struct HomeView: View {
                     }
                     Text(previewText).foregroundStyle(engine.state == .recording ? .secondary : .primary)
                         .accessibilityIdentifier(showsLastText ? "last-text" : "preview-text")
-                    if showsLastText {
-                        Button {
-                            UIPasteboard.general.string = engine.lastText
-                            copiedText = engine.lastText
-                        } label: {
-                            // "Copied" stands only for the text it was said about.
-                            Label(copiedText == engine.lastText ? "Copied" : "Copy", systemImage: copiedText == engine.lastText ? "checkmark" : "doc.on.doc")
-                        }
-                        .accessibilityIdentifier("copy-last-button")
+                    // Always in the list: a row that comes and goes makes the list jump back to its top.
+                    Button {
+                        UIPasteboard.general.string = engine.lastText
+                        copiedText = engine.lastText
+                    } label: {
+                        // "Copied" stands only for the text it was said about.
+                        Label(showsLastText && copiedText == engine.lastText ? "Copied" : "Copy", systemImage: showsLastText && copiedText == engine.lastText ? "checkmark" : "doc.on.doc")
                     }
+                    .disabled(!showsLastText)
+                    .accessibilityIdentifier("copy-last-button")
                     if !engine.lastDiagnostics.isEmpty {
                         Text("Last dictation: \(engine.lastDiagnostics)")
                             .font(.footnote).foregroundStyle(.secondary)
