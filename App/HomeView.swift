@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WisperCore
 
 struct HomeView: View {
@@ -6,6 +7,7 @@ struct HomeView: View {
     @State private var languageMode = SharedStore.appGroup.languageMode
     @State private var keepAlive = SharedStore.appGroup.keepAlive
     @State private var scratch = ""
+    @State private var copiedText: String?
 
     var body: some View {
         NavigationStack {
@@ -73,6 +75,17 @@ struct HomeView: View {
                         WaveformView(levels: engine.levels).foregroundStyle(.red)
                     }
                     Text(previewText).foregroundStyle(engine.state == .recording ? .secondary : .primary)
+                        .accessibilityIdentifier(showsLastText ? "last-text" : "preview-text")
+                    if showsLastText {
+                        Button {
+                            UIPasteboard.general.string = engine.lastText
+                            copiedText = engine.lastText
+                        } label: {
+                            // "Copied" stands only for the text it was said about.
+                            Label(copiedText == engine.lastText ? "Copied" : "Copy", systemImage: copiedText == engine.lastText ? "checkmark" : "doc.on.doc")
+                        }
+                        .accessibilityIdentifier("copy-last-button")
+                    }
                     if !engine.lastDiagnostics.isEmpty {
                         Text("Last dictation: \(engine.lastDiagnostics)")
                             .font(.footnote).foregroundStyle(.secondary)
@@ -94,6 +107,11 @@ struct HomeView: View {
                 engine.startRecording()
             }
         }
+    }
+
+    /// The last dictation is on screen, not a recording in progress or the placeholder.
+    private var showsLastText: Bool {
+        (engine.state == .asleep || engine.state == .warm) && !engine.lastText.isEmpty
     }
 
     private var previewText: String {

@@ -68,6 +68,9 @@ final class DictationEngine: ObservableObject {
     private var wasInterrupted = false
 
     init() {
+        // The last dictation outlives the app being closed, so that it can still be copied.
+        lastResult = store.status.lastResult
+        lastText = lastResult?.text ?? ""
         commandObserver = DarwinNotifier(name: SharedConfig.commandNotification) { [weak self] in
             MainActor.assumeIsolated { self?.handleCommand() }
         }

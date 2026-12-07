@@ -286,6 +286,33 @@ final class DictationE2ETests: E2ECase {
             swipes += 1
         }
         XCTAssertTrue(result.exists, "The words recorded in the app did not come out")
+    /// The last dictation can be copied from the app with one tap, also after the app was closed:
+    /// the way to get the words back when they did not land where they were meant to.
+    func testLastDictationCanBeCopied() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        let dictated = dictate(in: reminders, field: field).text
+        assertIsTheSentence(dictated)
+
+        app.terminate()
+        app.launch()
+        let last = app.staticTexts["last-text"].firstMatch
+        let copy = app.buttons["copy-last-button"].firstMatch
+        copy.scrollToAndTap(in: app, timeout: 15)
+        XCTAssertEqual(last.label, dictated, "Home does not show the last dictation")
+        XCTAssertEqual(copy.label, "Copied", "The button does not confirm the copy")
+
+        // What was copied is what a paste gives.
+        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        own.scrollToAndTap(in: app)
+        Thread.sleep(forTimeInterval: 1)
+        own.press(forDuration: 1.3)
+        let paste = app.menuItems["Paste"].firstMatch
+        XCTAssertTrue(paste.waitForExistence(timeout: 5), "No Paste in the field's menu")
+        paste.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(fieldText(own), dictated, "Pasting did not give the last dictation")
     }
 
     /// A dictation longer than the 30 s Whisper hears at a time arrives whole, last words included.
