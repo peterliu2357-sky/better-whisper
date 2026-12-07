@@ -24,6 +24,11 @@ struct HomeView: View {
                         Text("Recording. Swipe back to the app you were typing in.")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
+                    if case .downloading = engine.modelState {
+                        Text("The first load after installing or updating can take a couple of minutes; after that it takes seconds. You can switch to another app and dictate meanwhile: your words are inserted as soon as the model is ready.")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .accessibilityIdentifier("model-loading-note")
+                    }
                     if let message = engine.errorMessage {
                         Text(message).font(.footnote).foregroundStyle(.red)
                     }
@@ -88,7 +93,7 @@ struct HomeView: View {
     }
 
     private var statusText: String {
-        if case .downloading = engine.modelState { return "Loading the speech model…" }
+        if case .downloading = engine.modelState, engine.state != .recording { return "Loading the speech model…" }
         switch engine.state {
         case .asleep: return "Off"
         case .warm: return "On, ready for the keyboard"

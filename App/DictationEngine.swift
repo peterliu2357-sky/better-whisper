@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import UIKit
 import WisperCore
 
 /// Owns the recording session and serves the keyboard's commands.
@@ -90,13 +91,38 @@ final class DictationEngine: ObservableObject {
         publish()
     }
 
+    private var isModelLoading: Bool {
+        if case .downloading = modelState { return true }
+        return false
+    }
+
     func loadModel() async {
         switch modelState {
         case .downloading, .ready: return
         case .notLoaded, .failed: break
         }
         modelState = .downloading(0)
+        publish()
+        // The user may leave for another app while this runs. Ask iOS for time to finish; if it
+        // suspends the app anyway, loading carries on when the app runs again.
+        var background = UIBackgroundTaskIdentifier.invalid
+        background = UIApplication.shared.beginBackgroundTask(withName: "Load speech model") { [store] in
+            store.log(.app, "iOS is pausing the app before the model finished loading")
+            UIApplication.shared.endBackgroundTask(background)
+            background = .invalid
+        }
+        defer {
+            if background != .invalid { UIApplication.shared.endBackgroundTask(background) }
+            publish()
+        }
+        let began = Date()
         do {
+            #if DEBUG
+            // The end-to-end tests make loading slow on purpose, to see what the user sees meanwhile.
+            if let seconds = ProcessInfo.processInfo.environment["BW_TEST_MODEL_DELAY"].flatMap(Double.init) {
+                try await Task.sleep(for: .seconds(seconds))
+            }
+            #endif
             try await transcriber.prepare { [weak self] fraction in
                 Task { @MainActor in
                     guard let self, case .downloading = self.modelState else { return }
@@ -105,7 +131,7 @@ final class DictationEngine: ObservableObject {
             }
             modelState = .ready
             UserDefaults.standard.set(true, forKey: Self.modelDownloadedKey)
-            store.log(.app, "model ready")
+            store.log(.app, "model ready after \(String(format: "%.1f", Date().timeIntervalSince(began))) s")
         } catch {
             modelState = .failed(error.localizedDescription)
             store.log(.app, "model failed: \(error.localizedDescription)")
@@ -364,7 +390,8 @@ final class DictationEngine: ObservableObject {
             partialText: partialText,
             lastResult: lastResult,
             errorMessage: errorMessage,
-            acknowledgedCommandID: acknowledgedCommandID
+            acknowledgedCommandID: acknowledgedCommandID,
+            modelIsLoading: isModelLoading ? true : nil
         )
         DarwinNotifier.post(SharedConfig.statusNotification)
     }

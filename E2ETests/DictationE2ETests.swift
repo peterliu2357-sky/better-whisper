@@ -251,6 +251,33 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
     }
 
+    /// After an update the model takes a while to load. The user can dictate meanwhile: the strip says
+    /// that the model is loading, and the words arrive when it is ready.
+    func testDictationWhileTheModelLoadsArrivesWhenItIsReady() {
+        app.terminate()
+        app.launchEnvironment["BW_TEST_MODEL_DELAY"] = "25"
+        app.launch()
+        defer { app.launchEnvironment["BW_TEST_MODEL_DELAY"] = nil }
+
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        let before = fieldText(field)
+        startRecording(in: reminders)
+        XCTAssertTrue(statusText.localizedCaseInsensitiveContains("model"), "While recording, the strip does not say the speech model is still loading: \(statusText)")
+        speak()
+        recordButton.tap()
+        Thread.sleep(forTimeInterval: 2)
+        let waiting = statusText + " " + transcribingIndicator.label
+        XCTAssertTrue(waiting.localizedCaseInsensitiveContains("loading"), "After stop, the strip does not say it is waiting for the speech model: \(waiting)")
+        XCTAssertEqual(fieldText(field), before, "Text arrived before the model could have been ready")
+
+        let deadline = Date().addingTimeInterval(60)
+        while fieldText(field) == before, Date() < deadline { usleep(300_000) }
+        assertIsTheSentence(String(fieldText(field).dropFirst(before.count)))
+        waitForButtonState("idle", timeout: 6)
+        XCTAssertFalse(statusText.localizedCaseInsensitiveContains("loading"), "The strip still talks about loading after the model is ready: \(statusText)")
+    }
+
     /// A wrong word can be fixed without leaving the dictation keyboard.
     func testDeleteKeyRemovesCharacters() {
         let (reminders, field) = focusRemindersField()

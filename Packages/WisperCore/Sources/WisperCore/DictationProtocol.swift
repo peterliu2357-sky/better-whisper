@@ -32,19 +32,23 @@ public struct DictationStatus: Codable, Equatable, Sendable {
     public var errorMessage: String?
     /// The newest command the app has received. The keyboard waits for its own command to show up here.
     public var acknowledgedCommandID: UUID?
+    /// True while the app is still loading the speech model. Recording works meanwhile; the text waits for it.
+    public var modelIsLoading: Bool?
 
     public init(
         phase: DictationPhase = .idle,
         partialText: String = "",
         lastResult: DictationResult? = nil,
         errorMessage: String? = nil,
-        acknowledgedCommandID: UUID? = nil
+        acknowledgedCommandID: UUID? = nil,
+        modelIsLoading: Bool? = nil
     ) {
         self.phase = phase
         self.partialText = partialText
         self.lastResult = lastResult
         self.errorMessage = errorMessage
         self.acknowledgedCommandID = acknowledgedCommandID
+        self.modelIsLoading = modelIsLoading
     }
 }
 

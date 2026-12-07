@@ -100,7 +100,7 @@ struct KeyboardStripView: View {
     @ViewBuilder private var preview: some View {
         switch display {
         case .listening(let partial):
-            Text(partial.isEmpty ? "Listening…" : partial)
+            Text(partial.isEmpty ? (modelIsLoading ? "Listening… The speech model is still loading, keep talking." : "Listening…") : partial)
                 .font(.callout)
                 .foregroundStyle(partial.isEmpty ? .secondary : .primary)
                 .lineLimit(2)
@@ -110,7 +110,7 @@ struct KeyboardStripView: View {
             TimelineView(.periodic(from: .now, by: 0.5)) { context in
                 HStack(spacing: 8) {
                     ProgressView()
-                    Text("Transcribing… \(elapsed(at: context.date))")
+                    Text("\(modelIsLoading ? "Loading speech model…" : "Transcribing…") \(elapsed(at: context.date))")
                         .font(.callout)
                         .monospacedDigit()
                 }
@@ -162,6 +162,8 @@ struct KeyboardStripView: View {
         return display == .transcribing || isSending ? "processing" : "idle"
     }
 
+    private var modelIsLoading: Bool { model.status.modelIsLoading == true }
+
     /// Deleting while the model is working would race with the text about to arrive.
     private var canDelete: Bool {
         model.hasFullAccess && !isSending && display != .transcribing
@@ -194,7 +196,7 @@ struct KeyboardStripView: View {
         case .transcribing: return .transcribing
         case .idle:
             if let message = model.status.errorMessage { return .problem(message) }
-            return .ready("Tap to dictate")
+            return .ready(modelIsLoading ? "Tap to dictate. The speech model is still loading." : "Tap to dictate")
         }
     }
 }
