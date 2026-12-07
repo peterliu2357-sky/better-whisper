@@ -9,6 +9,10 @@ final class KeyboardViewController: UIInputViewController {
         super.viewDidLoad()
         model.insertText = { [weak self] text in self?.textDocumentProxy.insertText(text) }
         model.openApp = { [weak self] in self?.openContainingApp() }
+        model.deleteBackward = { [weak self] in self?.textDocumentProxy.deleteBackward() }
+        model.textBeforeCursor = { [weak self] in self?.textDocumentProxy.documentContextBeforeInput }
+        let haptic = UIImpactFeedbackGenerator(style: .light)
+        model.tick = { haptic.impactOccurred() }
 
         let strip = KeyboardStripView(model: model) { [weak self] in self?.advanceToNextInputMode() }
         let host = UIHostingController(rootView: strip)

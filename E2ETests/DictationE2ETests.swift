@@ -251,6 +251,63 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
     }
 
+    /// A wrong word can be fixed without leaving the dictation keyboard.
+    func testDeleteKeyRemovesCharacters() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+        let full = fieldText(field)
+
+        let delete = keyboard.descendants(matching: .any).matching(identifier: "delete-button").firstMatch
+        XCTAssertTrue(delete.waitForExistence(timeout: 3), "No delete key on the strip")
+        for _ in 1...3 { delete.tap() }
+        Thread.sleep(forTimeInterval: 0.5)
+        XCTAssertEqual(fieldText(field), String(full.dropLast(3)), "Three taps on delete did not remove exactly three characters")
+
+        delete.press(forDuration: 2)
+        Thread.sleep(forTimeInterval: 0.5)
+        let afterHold = fieldText(field)
+        XCTAssertTrue(full.hasPrefix(afterHold), "Holding delete changed text it should not have: \(afterHold)")
+        XCTAssertLessThan(afterHold.count, full.count - 3 - 8, "Holding delete for two seconds removed only \(full.count - 3 - afterHold.count) characters")
+
+        delete.press(forDuration: 6)
+        Thread.sleep(forTimeInterval: 0.5)
+        XCTAssertEqual(fieldText(field), "", "Holding delete did not empty the field")
+        delete.tap()
+        delete.tap()
+        XCTAssertEqual(fieldText(field), "")
+        XCTAssertEqual(buttonState, "idle", "The strip did not survive deleting in an empty field")
+
+        // And dictation still works afterwards.
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+    }
+
+    /// One tap takes back the whole last dictation, and only while that is certain to be safe.
+    func testUndoRemovesTheLastDictation() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+        let first = fieldText(field)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+        XCTAssertGreaterThan(fieldText(field).count, first.count)
+
+        let undo = keyboard.descendants(matching: .any).matching(identifier: "undo-button").firstMatch
+        XCTAssertTrue(undo.waitForExistence(timeout: 3), "No Undo after a dictation")
+        undo.tap()
+        Thread.sleep(forTimeInterval: 0.8)
+        XCTAssertEqual(fieldText(field), first, "Undo did not take back exactly the last dictation")
+        XCTAssertFalse(undo.exists, "Undo stayed after it was used")
+
+        // After the user edits the text themselves, Undo would delete the wrong characters, so it goes away.
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+        XCTAssertTrue(undo.waitForExistence(timeout: 3), "No Undo after the next dictation")
+        keyboard.descendants(matching: .any).matching(identifier: "delete-button").firstMatch.tap()
+        Thread.sleep(forTimeInterval: 0.8)
+        XCTAssertFalse(undo.exists, "Undo is still offered after a character was deleted")
+    }
+
     /// The bars have to be on screen in every recording, not only the one that opened the app.
     func testWaveformIsDrawnWhenTheSessionIsAlreadyOn() {
         var (reminders, _) = focusRemindersField()

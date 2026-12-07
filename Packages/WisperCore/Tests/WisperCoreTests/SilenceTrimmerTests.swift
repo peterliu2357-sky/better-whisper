@@ -29,3 +29,23 @@ final class SilenceTrimmerTests: XCTestCase {
         XCTAssertEqual(SilenceTrimmer.trim(silence, sampleRate: rate), silence)
     }
 }
+
+final class WordLengthTests: XCTestCase {
+    func testEnglishWordWithTrailingSpace() {
+        XCTAssertEqual(wordLength(before: "review this feature "), 8)
+        XCTAssertEqual(wordLength(before: "review this feature"), 7)
+    }
+
+    func testChineseGoesOneCharacterAtATime() {
+        XCTAssertEqual(wordLength(before: "我今天有一个"), 1)
+        XCTAssertEqual(wordLength(before: "feature。"), 1)
+    }
+
+    func testEnglishWordAfterChinese() {
+        XCTAssertEqual(wordLength(before: "一个meeting"), 7)
+    }
+
+    func testEmptyTextStillDeletesOne() {
+        XCTAssertEqual(wordLength(before: ""), 1)
+    }
+}

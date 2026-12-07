@@ -15,10 +15,20 @@ final class KeyboardModel: ObservableObject {
     @Published private(set) var stoppedAt: Date?
     @Published var hasFullAccess = false
 
+    /// Whether the last dictation can still be taken back with one tap.
+    @Published private(set) var canUndo = false
+
     var insertText: (String) -> Void = { _ in }
+    var deleteBackward: () -> Void = {}
+    /// The text before the cursor, as far as the app being typed into shares it.
+    var textBeforeCursor: () -> String? = { nil }
+    var tick: () -> Void = {}
     var openApp: () -> Void = {}
 
     private let instanceID = UUID()
+    private var lastInserted: (text: String, at: Date)?
+    private var deleteRepeat: Timer?
+    private var deleteHeldSince: Date?
     private var loggedBeingInactive = false
     private var store: SharedStore?
     private var statusObserver: DarwinNotifier?
@@ -78,11 +88,68 @@ final class KeyboardModel: ObservableObject {
         levelPoll?.invalidate()
         levelPoll = nil
         pending = nil
+        deleteReleased()
+        forgetLastDictation()
+    }
+
+    // MARK: Fixing mistakes
+
+    /// The delete key went down: one character now, then repeating while it is held, as on the system keyboard.
+    func deletePressed() {
+        guard deleteRepeat == nil else { return }
+        forgetLastDictation()
+        tick()
+        deleteBackward()
+        let began = Date()
+        deleteHeldSince = began
+        deleteRepeat = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, let since = self.deleteHeldSince else { return }
+                let held = Date().timeIntervalSince(since)
+                guard held >= 0.4 else { return }
+                // After two seconds, whole words at a time.
+                let count = held < 2 ? 1 : max(1, wordLength(before: self.textBeforeCursor() ?? ""))
+                for _ in 0..<count { self.deleteBackward() }
+            }
+        }
+    }
+
+    func deleteReleased() {
+        deleteRepeat?.invalidate()
+        deleteRepeat = nil
+        deleteHeldSince = nil
+    }
+
+    /// Takes back the last dictation, but only if it is still exactly what stands before the cursor.
+    func undoTapped() {
+        guard let last = lastInserted, textBeforeCursor()?.hasSuffix(last.text) == true else {
+            forgetLastDictation()
+            return
+        }
+        store?.log(.keyboard, "undo \(last.text.count) characters")
+        tick()
+        for _ in 0..<last.text.count { deleteBackward() }
+        forgetLastDictation()
+    }
+
+    private func forgetLastDictation() {
+        lastInserted = nil
+        if canUndo { canUndo = false }
+    }
+
+    /// Undo is offered for a while, and never once the text before the cursor is no longer the dictation.
+    private func reviewUndo(now: Date) {
+        guard let last = lastInserted else { return }
+        let age = now.timeIntervalSince(last.at)
+        // The app being typed into reports the new text a moment after it is inserted.
+        let stillThere = age < 1 || textBeforeCursor()?.hasSuffix(last.text) == true
+        if age > 15 || !stillThere { forgetLastDictation() }
     }
 
     func recordTapped() {
         guard let store, pending == nil else { return }
         claimTheScreen(on: store)
+        forgetLastDictation()
         let now = Date()
         notice = nil
         let phase = store.status.phase
@@ -126,6 +193,7 @@ final class KeyboardModel: ObservableObject {
         if status.phase != .transcribing, pending?.command.kind != .stop { stoppedAt = nil }
         if isAppListening { isOpeningApp = false }
         followUp(on: store, now: now)
+        reviewUndo(now: now)
         guard store.activeKeyboardID == instanceID else {
             // Another keyboard appeared after this one: the user is typing somewhere else now.
             if !loggedBeingInactive {
@@ -137,6 +205,8 @@ final class KeyboardModel: ObservableObject {
         if let result = store.takeResult(now: now) {
             store.log(.keyboard, "insert \(result.text.count) characters (keyboard \(instanceID.uuidString.prefix(4)))")
             insertText(result.text)
+            lastInserted = (result.text, now)
+            canUndo = true
         }
     }
 

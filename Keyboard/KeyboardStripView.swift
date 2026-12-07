@@ -33,6 +33,24 @@ struct KeyboardStripView: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("dictation-status")
 
+            if !isListening {
+                // Not a Button: it has to know when the finger goes down and when it lifts, to repeat while held.
+                Image(systemName: "delete.left")
+                    .font(.system(size: 18))
+                    .frame(width: 40, height: 40)
+                    .background(.thinMaterial, in: Circle())
+                    .contentShape(Circle())
+                    .opacity(canDelete ? 1 : 0.4)
+                    .gesture(DragGesture(minimumDistance: 0)
+                        .onChanged { _ in if canDelete { model.deletePressed() } }
+                        .onEnded { _ in model.deleteReleased() })
+                    .accessibilityElement()
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityIdentifier("delete-button")
+                    .accessibilityLabel("Delete")
+                    .accessibilityAction { model.deletePressed(); model.deleteReleased() }
+            }
+
             if isListening {
                 Button(action: model.cancelTapped) {
                     Image(systemName: "xmark")
@@ -106,7 +124,23 @@ struct KeyboardStripView: View {
                 .lineLimit(2)
         case .needsFullAccess:
             hint("Turn on Allow Full Access in Settings → General → Keyboard → Keyboards → BetterWisper")
-        case .sending(let text), .ready(let text):
+        case .ready(let text):
+            if model.canUndo {
+                HStack(spacing: 8) {
+                    hint("Inserted")
+                    Button(action: model.undoTapped) {
+                        Label("Undo", systemImage: "arrow.uturn.backward")
+                            .font(.callout.weight(.medium))
+                            .padding(.horizontal, 12)
+                            .frame(height: 34)
+                            .background(.thinMaterial, in: Capsule())
+                    }
+                    .accessibilityIdentifier("undo-button")
+                }
+            } else {
+                hint(text)
+            }
+        case .sending(let text):
             hint(text)
         case .openingApp:
             hint("Swipe back here once BetterWisper opens")
@@ -126,6 +160,11 @@ struct KeyboardStripView: View {
     private var buttonState: String {
         if isListening { return "recording" }
         return display == .transcribing || isSending ? "processing" : "idle"
+    }
+
+    /// Deleting while the model is working would race with the text about to arrive.
+    private var canDelete: Bool {
+        model.hasFullAccess && !isSending && display != .transcribing
     }
 
     private var isListening: Bool {

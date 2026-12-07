@@ -183,3 +183,22 @@ extension DictationResult {
         !text.isEmpty && now.timeIntervalSince(createdAt) < Self.maxInsertAge
     }
 }
+
+/// How many characters a held delete key removes at once: the word before the cursor with the
+/// spaces after it. Chinese has no spaces between words, so a run without spaces counts a few characters.
+public func wordLength(before text: String) -> Int {
+    var count = 0
+    var inWord = false
+    for character in text.reversed() {
+        if character.isWhitespace || character.isNewline {
+            if inWord { break }
+        } else {
+            let isLatin = character.isASCII && (character.isLetter || character.isNumber)
+            if inWord, !isLatin { break }
+            inWord = true
+            if !isLatin { count += 1; break }
+        }
+        count += 1
+    }
+    return max(1, count)
+}
