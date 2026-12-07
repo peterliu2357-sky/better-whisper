@@ -230,11 +230,15 @@ class E2ECase: XCTestCase {
     static var switchPoint: CGPoint?
 
     private func rememberRecordPoint() {
-        let frame = recordButton.frame
-        // A frame near the top-left corner is the simulator's scaled-down report, not the real place.
+        // The simulator sometimes reports a keyboard's frames at a third of their size, near the top-left corner.
+        func onScreen(_ frame: CGRect) -> CGRect {
+            frame.minY > 200 ? frame : CGRect(x: frame.minX * 3, y: frame.minY * 3, width: frame.width * 3, height: frame.height * 3)
+        }
+        let frame = onScreen(recordButton.frame)
         if frame.minY > 200 { Self.recordPoint = CGPoint(x: frame.maxX - 26, y: frame.midY) }
-        let switcher = keyboard.buttons["Switch keyboard"].firstMatch.frame
+        let switcher = onScreen(keyboard.buttons["Switch keyboard"].firstMatch.frame)
         if switcher.minY > 200 { Self.switchPoint = CGPoint(x: switcher.midX, y: switcher.midY) }
+        E2E.note("record button at \(Self.recordPoint.map { "\($0)" } ?? "unknown")")
     }
 
     /// A full dictation driven by screen position alone, for when another app's sleeping keyboard

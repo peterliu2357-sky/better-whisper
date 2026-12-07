@@ -3,6 +3,9 @@ import XCTest
 /// What a new user does, driven through the real UI: set the app up, then dictate into other apps.
 /// Run with `scripts/e2e.sh`, which starts from a fresh install.
 final class DictationE2ETests: E2ECase {
+    // Tests run in alphabetical order and the first one sets the app up as a new user does,
+    // so nothing may sort before testFreshUser….
+
     // Tests run in alphabetical order. The first one sets the app up; the rest rely on that.
 
     /// Behavior 1: a new user gets through setup and dictates their first words into another app.
@@ -214,9 +217,10 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(dictateBlind(in: safari, field: address))
 
         reminders.activate()
-        // Known, not understood: in the simulator Reminders comes back with the cursor in the field
-        // and no keyboard on screen at all, so there is nothing to tap. The simulator runs every app's
-        // keyboard in one process, which a real iPhone does not, so the real answer is the device run.
+        // Known, not understood: in the simulator Reminders comes back with the cursor in the field and
+        // no BetterWisper strip on screen, so there is nothing to tap. The extension is told it appeared,
+        // with a window and the right size; the system keyboard does come back in the same journey; and
+        // the build before this test existed behaves the same. To be settled on a real iPhone.
         XCTExpectFailure("In the simulator, no keyboard is on screen after returning to the first app", strict: false)
         assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning(from: true)))
     }
@@ -253,7 +257,7 @@ final class DictationE2ETests: E2ECase {
 
     /// After an update the model takes a while to load. The user can dictate meanwhile: the strip says
     /// that the model is loading, and the words arrive when it is ready.
-    func testDictationWhileTheModelLoadsArrivesWhenItIsReady() {
+    func testModelStillLoadingDoesNotLoseADictation() {
         app.terminate()
         app.launchEnvironment["BW_TEST_MODEL_DELAY"] = "25"
         app.launch()
@@ -279,7 +283,7 @@ final class DictationE2ETests: E2ECase {
     }
 
     /// A wrong word can be fixed without leaving the dictation keyboard.
-    func testDeleteKeyRemovesCharacters() {
+    func testKeyboardDeleteKeyRemovesCharacters() {
         let (reminders, field) = focusRemindersField()
         showStrip(in: reminders)
         ensureSessionIsOn(in: reminders)
