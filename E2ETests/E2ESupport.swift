@@ -237,15 +237,21 @@ class E2ECase: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         // The globe key's list does not always open, or open readably, on the first long press. A user
         // who does not get the list presses again, so this does too, and keeps a picture of what it saw.
+        // Whether it worked is read from the app being typed in: as long as the system keyboard is on
+        // screen its globe key is there. Asking BetterWisper's own keyboard process right after a
+        // switch can hang in the simulator ("Timed out while evaluating UI query") and fail the test
+        // for a reason that has nothing to do with the app; the dictation that follows is the proof.
+        let globe = host.buttons.matching(NSPredicate(format: "label IN {'Next keyboard', '下一个键盘'}")).firstMatch
         for attempt in 1...3 {
             chooseBetterWisperFromGlobe(in: host, file: file, line: line)
-            if recordButton.waitForExistence(timeout: 6) { break }
-            E2E.note("switching back to BetterWisper: attempt \(attempt) did not bring the strip back")
+            Thread.sleep(forTimeInterval: 2.5)
+            if !globe.exists { break }
+            E2E.note("switching back to BetterWisper: attempt \(attempt) left the system keyboard on screen")
             try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/globe-attempt-\(attempt)-\(Int(Date().timeIntervalSince1970)).png"))
             E2E.dump("globe-attempt-\(attempt)", host)
             Thread.sleep(forTimeInterval: 1)
         }
-        XCTAssertTrue(recordButton.exists, "BetterWisper did not come back after switching to the system keyboard", file: file, line: line)
+        XCTAssertFalse(globe.exists, "The system keyboard is still on screen after choosing BetterWisper from the globe key", file: file, line: line)
         Thread.sleep(forTimeInterval: 1)
     }
 
