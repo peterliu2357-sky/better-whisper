@@ -256,6 +256,38 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
     }
 
+    /// The keyboard's last stop belongs to the dictation it ended. It must not end a recording that is
+    /// started in the app later, after the app was closed and opened again.
+    func testRecordingInTheAppIsNotCutByAnOldStop() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+
+        app.terminate()
+        app.launch()
+        let record = app.buttons["Record"].firstMatch
+        // Record is greyed out until the speech model is loaded.
+        let ready = Date().addingTimeInterval(90)
+        while !(record.exists && record.isEnabled), Date() < ready {
+            if !record.exists { app.swipeUp(velocity: .slow) }
+            usleep(500_000)
+        }
+        record.scrollToAndTap(in: app, timeout: 15)
+        let stop = app.buttons["Stop"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 15), "Recording did not start")
+        Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
+        XCTAssertTrue(stop.exists, "The recording ended by itself before Stop was tapped")
+        stop.tap()
+        let result = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'meeting'")).firstMatch
+        var swipes = 0
+        while !result.waitForExistence(timeout: swipes == 0 ? 20 : 2), swipes < 6 {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        XCTAssertTrue(result.exists, "The words recorded in the app did not come out")
+    }
+
     /// A dictation longer than the 30 s Whisper hears at a time arrives whole, last words included.
     func testLongDictationKeepsItsLastWords() throws {
         try XCTSkipIf(E2E.audioMode != "file", "Needs the recorded long dictation")
