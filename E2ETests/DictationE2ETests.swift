@@ -329,6 +329,9 @@ final class DictationE2ETests: E2ECase {
             if !record.exists { app.swipeUp(velocity: .slow) }
             usleep(500_000)
         }
+        // To the end of the list, so that all of Try it is on screen before the recording starts.
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
         record.scrollToAndTap(in: app, timeout: 15)
         let stop = app.buttons["Stop"].firstMatch
         XCTAssertTrue(stop.waitForExistence(timeout: 15), "Recording did not start")
@@ -524,10 +527,11 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(stop.waitForExistence(timeout: 5), "Recording did not start")
         Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
         stop.tap()
-        // Wherever the list is by now, the session row says when the dictation is done.
-        app.swipeDown()
-        XCTAssertTrue(app.staticTexts["On, ready for the keyboard"].firstMatch.waitForExistence(timeout: 30), "The dictation did not finish")
+        // The list stays where it is: Record is back under the finger, not scrolled away.
+        XCTAssertTrue(record.waitForExistence(timeout: 30), "The dictation did not finish, or the list jumped away from it")
+        XCTAssertTrue(record.isHittable, "The list jumped away from Try it when the dictation ended")
         let dictated = Date()
+        app.swipeDown()
         // By now more than 15 minutes have passed since the session was turned on, but not since the dictation.
         Thread.sleep(forTimeInterval: 20)
         XCTAssertTrue(turnOff.exists, "The session ended 10 minutes after a dictation although it is set to 15")
