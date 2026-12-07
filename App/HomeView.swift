@@ -18,6 +18,8 @@ struct HomeView: View {
                         // starts or ends makes the list jump back to its top.
                         VStack(alignment: .leading, spacing: 2) {
                             Text(statusText)
+                                .accessibilityIdentifier("session-status")
+                                .accessibilityValue(engine.liveActivityIsShown ? "Shown on the Lock Screen" : "")
                             if engine.state == .recording {
                                 Text("Swipe back to the app you were typing in.")
                                     .font(.footnote).foregroundStyle(.secondary)

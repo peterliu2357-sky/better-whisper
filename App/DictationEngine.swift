@@ -51,6 +51,9 @@ final class DictationEngine: ObservableObject {
     private let capture = AudioCapture()
     private let transcriber = Transcriber()
     private let meter = LevelMeter()
+    private let liveActivity = SessionActivityController()
+    /// Whether iOS is showing the session on the Lock Screen and in the Dynamic Island.
+    @Published private(set) var liveActivityIsShown = false
     private var commandObserver: DarwinNotifier?
     private var housekeeping: Timer?
     private var audioObservers: [NSObjectProtocol] = []
@@ -72,6 +75,7 @@ final class DictationEngine: ObservableObject {
         lastResult = store.status.lastResult
         lastText = lastResult?.text ?? ""
         Self.current = self
+        SessionStopper.stop = { [weak self] in self?.sleep(because: "turned off from the Live Activity") }
         commandObserver = DarwinNotifier(name: SharedConfig.commandNotification) { [weak self] in
             MainActor.assumeIsolated { self?.handleCommand() }
         }
@@ -403,6 +407,8 @@ final class DictationEngine: ObservableObject {
         } else {
             handleCommand()
         }
+        // Also after a change of the setting, which moves the time the session ends.
+        syncLiveActivity()
     }
 
     /// iOS stops the engine when the audio route changes. Restart it on the same session.
@@ -428,7 +434,14 @@ final class DictationEngine: ObservableObject {
         publish()
     }
 
+    /// The Live Activity follows the session: on, when it ends, recording or not.
+    private func syncLiveActivity() {
+        liveActivity.sync(isOn: state != .asleep, endsAt: sessionEnd, isRecording: state == .recording)
+        if liveActivityIsShown != liveActivity.isShown { liveActivityIsShown = liveActivity.isShown }
+    }
+
     private func publish() {
+        syncLiveActivity()
         let phase: DictationPhase
         switch state {
         case .asleep, .warm: phase = .idle
