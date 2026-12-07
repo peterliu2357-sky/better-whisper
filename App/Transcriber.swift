@@ -51,7 +51,14 @@ actor Transcriber {
 
     private func decode(_ samples: [Float], mode: LanguageMode, kit: WhisperKit) async throws -> String {
         var options = options(for: mode)
-        var text = try await Self.text(from: kit.transcribe(audioArray: samples, decodeOptions: options))
+        var results = try await kit.transcribe(audioArray: samples, decodeOptions: options)
+        if mode == .mixedChineseEnglish, let heard = results.first?.language, !["zh", "en"].contains(heard) {
+            // A few words of Chinese can be taken for Japanese or Cantonese. This mode has two languages.
+            options.language = "zh"
+            options.detectLanguage = false
+            results = try await kit.transcribe(audioArray: samples, decodeOptions: options)
+        }
+        var text = Self.text(from: results)
         if text.isEmpty, !options.promptTokens.isNilOrEmpty {
             // A prompt can make Whisper end the segment at once. Speech is worth a second pass without it.
             options.promptTokens = nil
@@ -71,8 +78,11 @@ actor Transcriber {
         options.chunkingStrategy = .vad
         switch mode {
         case .mixedChineseEnglish:
-            // Forcing Chinese keeps English words as spoken; auto detect would pick one language per utterance.
-            options.language = "zh"
+            // Whisper picks the language of each dictation. Told that it is Chinese, it loses a sentence
+            // that is all English or writes Chinese nonsense for it. The prompt keeps English words as
+            // spoken inside Chinese, and the characters Simplified.
+            options.language = nil
+            options.detectLanguage = true
             options.usePrefillPrompt = true
             options.promptTokens = mixedPromptTokens
         case .automatic:

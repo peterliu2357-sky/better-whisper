@@ -25,6 +25,9 @@ enum E2E {
     /// A dictation longer than one 30 s Whisper window; it ends with "deploy 到 production".
     static let longAudioFile = environment["BW_E2E_LONG_AUDIO_FILE"] ?? ""
     static let longSpeechSeconds: TimeInterval = 31.2
+    /// "Can you send me the quarterly report before the meeting tomorrow morning?"
+    static let englishAudioFile = environment["BW_E2E_ENGLISH_AUDIO_FILE"] ?? ""
+    static let englishSpeechSeconds: TimeInterval = 3.9
 
     static func dump(_ name: String, _ target: XCUIApplication) {
         try? target.debugDescription.write(toFile: "\(directory)/dump-\(name).txt", atomically: true, encoding: .utf8)
