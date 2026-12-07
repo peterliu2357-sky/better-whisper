@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import WisperCore
 
 struct HomeView: View {
@@ -6,6 +7,7 @@ struct HomeView: View {
     @State private var languageMode = SharedStore.appGroup.languageMode
     @State private var keepAlive = SharedStore.appGroup.keepAlive
     @State private var scratch = ""
+    @State private var copiedText: String?
 
     var body: some View {
         NavigationStack {
@@ -13,7 +15,18 @@ struct HomeView: View {
                 Section {
                     HStack {
                         Circle().fill(statusColor).frame(width: 10, height: 10)
-                        Text(statusText)
+                        // Inside the row, not a row of its own: a row that comes and goes when a recording
+                        // starts or ends makes the list jump back to its top.
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(statusText)
+                            if engine.state == .recording {
+                                Text("Swipe back to the app you were typing in.")
+                                    .font(.footnote).foregroundStyle(.secondary)
+                            }
+                            if let message = engine.errorMessage {
+                                Text(message).font(.footnote).foregroundStyle(.red)
+                            }
+                        }
                         Spacer()
                         if engine.state == .asleep {
                             Button("Turn on") { Task { await engine.wake() } }.buttonStyle(.bordered)
@@ -32,17 +45,10 @@ struct HomeView: View {
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("keep-alive-picker")
                     .onChange(of: keepAlive) { SharedStore.appGroup.keepAlive = keepAlive }
-                    if engine.state == .recording {
-                        Text("Recording. Swipe back to the app you were typing in.")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    }
                     if case .downloading = engine.modelState {
                         Text("The first load after installing or updating can take a couple of minutes; after that it takes seconds. You can switch to another app and dictate meanwhile: your words are inserted as soon as the model is ready.")
                             .font(.footnote).foregroundStyle(.secondary)
                             .accessibilityIdentifier("model-loading-note")
-                    }
-                    if let message = engine.errorMessage {
-                        Text(message).font(.footnote).foregroundStyle(.red)
                     }
                 } header: {
                     Text("Dictation session")
@@ -69,14 +75,27 @@ struct HomeView: View {
                         Label(engine.state == .recording ? "Stop" : "Record", systemImage: engine.state == .recording ? "stop.circle.fill" : "mic.circle.fill")
                     }
                     .disabled(engine.state == .transcribing || engine.modelState != .ready)
-                    if engine.state == .recording {
-                        WaveformView(levels: engine.levels).foregroundStyle(.red)
+                    VStack(alignment: .leading, spacing: 8) {
+                        if engine.state == .recording {
+                            WaveformView(levels: engine.levels).foregroundStyle(.red)
+                        }
+                        Text(previewText).foregroundStyle(engine.state == .recording ? .secondary : .primary)
+                            .accessibilityIdentifier(showsLastText ? "last-text" : "preview-text")
+                        if !engine.lastDiagnostics.isEmpty {
+                            Text("Last dictation: \(engine.lastDiagnostics)")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
                     }
-                    Text(previewText).foregroundStyle(engine.state == .recording ? .secondary : .primary)
-                    if !engine.lastDiagnostics.isEmpty {
-                        Text("Last dictation: \(engine.lastDiagnostics)")
-                            .font(.footnote).foregroundStyle(.secondary)
+                    // Always in the list, for the same reason.
+                    Button {
+                        UIPasteboard.general.string = engine.lastText
+                        copiedText = engine.lastText
+                    } label: {
+                        // "Copied" stands only for the text it was said about.
+                        Label(showsLastText && copiedText == engine.lastText ? "Copied" : "Copy", systemImage: showsLastText && copiedText == engine.lastText ? "checkmark" : "doc.on.doc")
                     }
+                    .disabled(!showsLastText)
+                    .accessibilityIdentifier("copy-last-button")
                     TextField("Or test the keyboard here", text: $scratch, axis: .vertical)
                         .accessibilityIdentifier("scratch-field")
                 }
@@ -94,6 +113,11 @@ struct HomeView: View {
                 engine.startRecording()
             }
         }
+    }
+
+    /// The last dictation is on screen, not a recording in progress or the placeholder.
+    private var showsLastText: Bool {
+        (engine.state == .asleep || engine.state == .warm) && !engine.lastText.isEmpty
     }
 
     private var previewText: String {

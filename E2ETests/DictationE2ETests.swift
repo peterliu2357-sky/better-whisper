@@ -288,13 +288,71 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(result.exists, "The words recorded in the app did not come out")
     }
 
+    /// The last dictation can be copied from the app with one tap, also after the app was closed:
+    /// the way to get the words back when they did not land where they were meant to.
+    func testLastDictationCanBeCopied() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        let dictated = dictate(in: reminders, field: field).text
+        assertIsTheSentence(dictated)
+
+        app.terminate()
+        app.launch()
+        let last = app.staticTexts["last-text"].firstMatch
+        let copy = app.buttons["copy-last-button"].firstMatch
+        copy.scrollToAndTap(in: app, timeout: 15)
+        XCTAssertEqual(last.label, dictated, "Home does not show the last dictation")
+        XCTAssertEqual(copy.label, "Copied", "The button does not confirm the copy")
+
+        // What was copied is what a paste gives.
+        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        own.scrollToAndTap(in: app)
+        Thread.sleep(forTimeInterval: 1)
+        own.press(forDuration: 1.3)
+        let paste = app.menuItems["Paste"].firstMatch
+        XCTAssertTrue(paste.waitForExistence(timeout: 5), "No Paste in the field's menu")
+        paste.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(fieldText(own), dictated, "Pasting did not give the last dictation")
+    }
+
+    /// Dictating in the app itself: when it is done the text and its Copy button are where the user is looking.
+    func testTryItShowsItsResultWhereTheUserIsLooking() {
+        // From a fresh start: the session is off, so starting and ending the recording change the most rows.
+        app.terminate()
+        app.launch()
+        let record = app.buttons["Record"].firstMatch
+        // Record is greyed out until the speech model is loaded.
+        let ready = Date().addingTimeInterval(90)
+        while !(record.exists && record.isEnabled), Date() < ready {
+            if !record.exists { app.swipeUp(velocity: .slow) }
+            usleep(500_000)
+        }
+        // To the end of the list, so that all of Try it is on screen before the recording starts.
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        record.scrollToAndTap(in: app, timeout: 15)
+        let stop = app.buttons["Stop"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 15), "Recording did not start")
+        Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
+        stop.tap()
+        let last = app.staticTexts["last-text"].firstMatch
+        let copy = app.buttons["copy-last-button"].firstMatch
+        let deadline = Date().addingTimeInterval(30)
+        while !(last.exists && copy.exists && copy.isEnabled), Date() < deadline { usleep(300_000) }
+        XCTAssertTrue(last.exists && last.isHittable, "After a dictation in the app, its text is not on screen")
+        XCTAssertTrue(copy.exists && copy.isHittable, "After a dictation in the app, Copy is not on screen")
+        assertIsTheSentence(last.label)
+    }
+
     /// A dictation longer than the 30 s Whisper hears at a time arrives whole, last words included.
     func testLongDictationKeepsItsLastWords() throws {
         try XCTSkipIf(E2E.audioMode != "file", "Needs the recorded long dictation")
         app.terminate()
         app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.longAudioFile
         app.launch()
-        defer {
+        addTeardownBlock { [app] in
             // The next tests hear the short sentence again.
             app.terminate()
             app.launchEnvironment["BW_TEST_AUDIO_FILE"] = E2E.audioFile
@@ -319,7 +377,7 @@ final class DictationE2ETests: E2ECase {
         app.terminate()
         app.launchEnvironment["BW_TEST_MODEL_DELAY"] = "25"
         app.launch()
-        defer { app.launchEnvironment["BW_TEST_MODEL_DELAY"] = nil }
+        addTeardownBlock { [app] in app.launchEnvironment["BW_TEST_MODEL_DELAY"] = nil }
 
         let (reminders, field) = focusRemindersField()
         showStrip(in: reminders)
@@ -434,7 +492,8 @@ final class DictationE2ETests: E2ECase {
         app.terminate()
         app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = "2"
         app.launch()
-        defer {
+        // A teardown block and not `defer`: a failed assertion ends the test without running `defer`.
+        addTeardownBlock { [app] in
             // Later tests get real minutes and the setting a new user has.
             app.terminate()
             app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = nil
@@ -468,7 +527,9 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(stop.waitForExistence(timeout: 5), "Recording did not start")
         Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
         stop.tap()
-        XCTAssertTrue(record.waitForExistence(timeout: 30), "The dictation did not finish")
+        // The list stays where it is: Record is back under the finger, not scrolled away.
+        XCTAssertTrue(record.waitForExistence(timeout: 30), "The dictation did not finish, or the list jumped away from it")
+        XCTAssertTrue(record.isHittable, "The list jumped away from Try it when the dictation ended")
         let dictated = Date()
         app.swipeDown()
         // By now more than 15 minutes have passed since the session was turned on, but not since the dictation.
