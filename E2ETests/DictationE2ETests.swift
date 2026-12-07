@@ -671,6 +671,39 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(stopAndCollect(from: field, before: before).text)
     }
 
+    /// On an iPhone the microphone can refuse a tap for a moment, while iOS is reconfiguring audio, and
+    /// says so with an exception. That took the app down. It must turn the session on a moment later
+    /// instead, and when the microphone stays unready, say so and stay up.
+    func testMicrophoneNotReadyDoesNotCrashTheApp() {
+        addTeardownBlock { [app] in
+            app.terminate()
+            app.launchEnvironment["BW_TEST_TAP_FAULTS"] = nil
+            app.launch()
+            _ = app.wait(for: .runningForeground, timeout: 10)
+        }
+        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
+
+        // Not ready once: the user notices nothing.
+        app.terminate()
+        app.launchEnvironment["BW_TEST_TAP_FAULTS"] = "1"
+        app.launch()
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off after a launch")
+        turnOn.tap()
+        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on after the microphone was not ready once")
+        XCTAssertEqual(app.state, .runningForeground, "BetterWisper is gone after the microphone was not ready once")
+
+        // Never ready: an error the user can read, and the app is still there.
+        app.terminate()
+        app.launchEnvironment["BW_TEST_TAP_FAULTS"] = "1000"
+        app.launch()
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off after a launch")
+        turnOn.tap()
+        let message = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'microphone was not ready'")).firstMatch
+        XCTAssertTrue(message.waitForExistence(timeout: 15), "No message says that the microphone was not ready")
+        XCTAssertEqual(app.state, .runningForeground, "BetterWisper is gone after the microphone stayed unready")
+        XCTAssertTrue(turnOn.exists, "The session shows as on although the microphone never started")
+    }
+
     /// While the session is on, iOS shows it as a Live Activity (Lock Screen, Dynamic Island), and
     /// takes it away when the session is turned off.
     func testSessionShowsAsALiveActivityWhileItIsOn() {
