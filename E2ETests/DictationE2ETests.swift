@@ -355,7 +355,12 @@ final class DictationE2ETests: E2ECase {
         XCTAssertEqual(key.stringValue, "return")
         key.tap()
         Thread.sleep(forTimeInterval: 0.6)
-        XCTAssertEqual(fieldText(own), before + "\n", "The return key did not start a new line")
+        // The field can hold text from earlier tests with the cursor in the middle of it:
+        // the new line goes where the cursor is, right after what was just dictated.
+        let after = fieldText(own)
+        let lines = { (text: String) in text.filter { $0 == "\n" }.count }
+        XCTAssertEqual(after.count, before.count + 1, "The return key did not add exactly one character: \(after)")
+        XCTAssertEqual(lines(after), lines(before) + 1, "The return key did not start a new line: \(after)")
         XCTAssertFalse(keyboard.descendants(matching: .any).matching(identifier: "undo-button").firstMatch.exists, "Undo is still offered after return")
 
         // While recording, delete and return make room for cancel and the waveform.
