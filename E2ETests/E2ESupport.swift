@@ -137,7 +137,8 @@ class E2ECase: XCTestCase {
         // XCUITest can only tap in a keyboard process it saw start, so each test starts the host afresh.
         reminders.terminate()
         reminders.activate()
-        let field = reminders.textFields["Quick Entry Title Field"].firstMatch
+        // The simulator names the title field; a real iPhone only labels it.
+        let field = reminders.textFields.matching(NSPredicate(format: "identifier == 'Quick Entry Title Field' OR label == 'Title' OR label == '标题'")).firstMatch
         for _ in 0..<6 where !field.exists {
             for label in ["Continue", "Not Now", "New Reminder", "继续", "以后", "新提醒事项"] where reminders.buttons[label].firstMatch.exists {
                 reminders.buttons[label].firstMatch.tap()

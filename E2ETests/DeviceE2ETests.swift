@@ -130,7 +130,7 @@ final class DeviceE2ETests: E2ECase {
             app.buttons["Allow"].firstMatch.tap()
             let alert = E2E.springboard.alerts.firstMatch
             if alert.waitForExistence(timeout: 5) {
-                let byIdentifier = alert.buttons["kTCCServiceMicrophone-allow-button"]
+                let byIdentifier = alert.buttons["kTCCServiceMicrophone-allow-button"].firstMatch
                 // The allowing button is the last one, in every language.
                 (byIdentifier.exists ? byIdentifier : alert.buttons.element(boundBy: alert.buttons.count - 1)).tap()
             }
@@ -174,6 +174,7 @@ final class DeviceE2ETests: E2ECase {
             let alert = settings.alerts.firstMatch
             if alert.waitForExistence(timeout: 5) { alert.buttons.element(boundBy: alert.buttons.count - 1).tap() }
         }
-        sleep(1)
+        sleep(2)
+        E2E.note("keyboard switches after setup: \((0..<switches.count).map { "\(switches.element(boundBy: $0).label)=\(switches.element(boundBy: $0).stringValue)" })")
     }
 }

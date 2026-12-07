@@ -10,6 +10,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 DEVICE="${1:-${BW_E2E_DEVICE:-}}"
+[ $# -gt 0 ] && shift   # what follows the device goes to xcodebuild
 [ -n "$DEVICE" ] || { echo "usage: scripts/e2e-device.sh <device UDID or name>   (see: xcrun devicectl list devices)"; exit 2; }
 BUNDLE=com.peterliu.wisper
 GROUP=group.com.peterliu.wisper

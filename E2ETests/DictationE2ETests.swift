@@ -217,10 +217,11 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(dictateBlind(in: safari, field: address))
 
         reminders.activate()
-        // Known, not understood: in the simulator Reminders comes back with the cursor in the field and
-        // no BetterWisper strip on screen, so there is nothing to tap. The extension is told it appeared,
-        // with a window and the right size; the system keyboard does come back in the same journey; and
-        // the build before this test existed behaves the same. To be settled on a real iPhone.
+        // A limit of the simulator, not of the app: here Reminders comes back with the cursor in the
+        // field and no BetterWisper strip on screen, so there is nothing to tap. On a real iPhone the
+        // keyboard does come back (checked by hand on 2026-12-06: one app, a second app, back to the
+        // first, dictating in each). The simulator runs every app's keyboard in one process, which a
+        // real iPhone does not.
         XCTExpectFailure("In the simulator, no keyboard is on screen after returning to the first app", strict: false)
         assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning(from: true)))
     }

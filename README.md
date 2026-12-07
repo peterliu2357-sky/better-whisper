@@ -45,7 +45,7 @@ scripts/e2e-device.sh <device UDID>              # the journey on a real iPhone,
 
 By default the app hears a recording of one sentence (`AppTests/mixed.wav`) in place of the microphone samples, through a hook that exists only in Debug builds; the audio engine and everything after it run as usual. Evidence lands in `build/e2e/`: the test log, the tests' notes, UI hierarchy dumps and `events.log`, the log the app and the keyboard both write.
 
-The simulator never suspends a background app and has no memory or background-GPU limits, so these tests cannot stand in for a real iPhone. `scripts/e2e-device.sh` runs the same journey on one; it needs Developer Mode, Enable UI Automation, and an Apple account in Xcode to sign the test runner.
+The simulator never suspends a background app and has no memory or background-GPU limits, so these tests cannot stand in for a real iPhone. `scripts/e2e-device.sh` runs the same journey on one; it needs Developer Mode, Enable UI Automation, and an Apple account in Xcode to sign the test runner. On a real iPhone the script cannot yet turn on Allow Full Access by itself: it taps the switch and the alert, Settings then shows the switch on, and the keyboard is still told it has no Full Access. Until that is understood, add the keyboard and turn Full Access on by hand, then run it with `BW_E2E_KEEP=1`. It has not yet completed a dictation on a real iPhone.
 
 ## Status
 
