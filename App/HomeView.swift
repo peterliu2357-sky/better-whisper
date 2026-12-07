@@ -53,7 +53,7 @@ struct HomeView: View {
                 } header: {
                     Text("Dictation session")
                 } footer: {
-                    Text("While the session is on, the keyboard can record from any app. Choose how long it stays on after your last dictation. Staying on longer uses more battery, and iOS shows the microphone indicator the whole time.")
+                    Text("To turn the session on without looking for the app, add the shortcut \"Start dictation session\" to the Action Button or Back Tap. While the session is on, the keyboard can record from any app. Choose how long it stays on after your last dictation. Staying on longer uses more battery, and iOS shows the microphone indicator the whole time.")
                 }
 
                 Section("Language") {

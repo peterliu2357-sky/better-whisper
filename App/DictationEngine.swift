@@ -71,6 +71,7 @@ final class DictationEngine: ObservableObject {
         // The last dictation outlives the app being closed, so that it can still be copied.
         lastResult = store.status.lastResult
         lastText = lastResult?.text ?? ""
+        Self.current = self
         commandObserver = DarwinNotifier(name: SharedConfig.commandNotification) { [weak self] in
             MainActor.assumeIsolated { self?.handleCommand() }
         }
@@ -176,6 +177,16 @@ final class DictationEngine: ObservableObject {
         housekeeping = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.keepHouse() }
         }
+        publish()
+    }
+
+    /// The engine of the running app, for the shortcut, which iOS runs outside any view.
+    private(set) static weak var current: DictationEngine?
+
+    /// The shortcut or its link brought the app to the front to turn the session on.
+    func turnOnFromShortcut() async {
+        store.log(.app, "shortcut: turn the session on")
+        await wake()
         publish()
     }
 

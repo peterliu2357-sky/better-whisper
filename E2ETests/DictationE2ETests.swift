@@ -551,6 +551,32 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(turnOn.waitForExistence(timeout: 5), "Turn off did not end the session")
     }
 
+    /// One step turns the session on from outside the app: the shortcut for the Action Button,
+    /// Back Tap or Siri, and the link it shares with a Shortcuts "Open URL" action.
+    func testSessionTurnsOnFromAShortcut() {
+        app.terminate()
+        app.launch()
+        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
+        if turnOff.waitForExistence(timeout: 5) { turnOff.tap() }
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off to begin with")
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 1)
+
+        XCUIDevice.shared.system.open(SessionLink.turnOn)
+        let open = E2E.springboard.buttons["Open"].firstMatch
+        if open.waitForExistence(timeout: 3) { open.tap() }
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), "The link did not open BetterWisper")
+        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session is not on after the shortcut's link")
+
+        // With the session on, the keyboard records without opening the app.
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        let before = fieldText(field)
+        XCTAssertFalse(startRecording(in: reminders), "The record tap opened BetterWisper although the shortcut had turned the session on")
+        speak()
+        assertIsTheSentence(stopAndCollect(from: field, before: before).text)
+    }
+
     /// One tap takes back the whole last dictation, and only while that is certain to be safe.
     func testUndoRemovesTheLastDictation() {
         let (reminders, field) = focusRemindersField()
