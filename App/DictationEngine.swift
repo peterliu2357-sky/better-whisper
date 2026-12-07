@@ -57,6 +57,7 @@ final class DictationEngine: ObservableObject {
     private var previewTask: Task<Void, Never>?
     private var lastResult: DictationResult?
     private var acknowledgedCommandID: UUID?
+    private var recordingBegan: Date?
     /// When the session was last turned on or dictated into. The setting counts from here.
     @Published private(set) var lastUse = Date.distantPast
     /// When the session turns itself off; nil while it is off or set to stay on.
@@ -232,6 +233,7 @@ final class DictationEngine: ObservableObject {
         meter.reset()
         levels = AudioLevels()
         capture.begin()
+        recordingBegan = Date()
         state = .recording
         store.log(.app, "recording")
         publish()
@@ -346,6 +348,13 @@ final class DictationEngine: ObservableObject {
         // command unanswered makes the keyboard open the app, which is the only way to start.
         guard state != .asleep else {
             store.log(.app, "command \(command.kind.rawValue) while session off, left for the keyboard to open the app")
+            return
+        }
+        // A stop or cancel ends the recording it was sent for. One left over from an earlier dictation
+        // must not end a recording that began after it.
+        if command.kind != .start, state == .recording, let recordingBegan, command.issuedAt < recordingBegan {
+            acknowledgedCommandID = command.id
+            store.log(.app, "command \(command.kind.rawValue) is older than this recording, ignored")
             return
         }
         acknowledgedCommandID = command.id
