@@ -138,10 +138,14 @@ class E2ECase: XCTestCase {
     }
 
     /// The reminder title being typed into, after coming back to Reminders without restarting it.
-    func remindersFieldAfterReturning() -> XCUIElement {
+    func remindersFieldAfterReturning(from other: Bool = false) -> XCUIElement {
         let focused = E2E.reminders.textFields.matching(NSPredicate(format: "hasKeyboardFocus == true")).firstMatch
-        if !focused.waitForExistence(timeout: 3) {
-            E2E.reminders.textFields["Quick Entry Title Field"].firstMatch.tap()
+        // Coming back from another app, Reminders keeps the cursor in the title but shows no keyboard
+        // until the user taps the field, so tap it as they would.
+        if other || !focused.waitForExistence(timeout: 3) {
+            Thread.sleep(forTimeInterval: 1)
+            let field = other && focused.exists ? focused : E2E.reminders.textFields["Quick Entry Title Field"].firstMatch
+            field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         }
         XCTAssertTrue(focused.waitForExistence(timeout: 5), "No reminder title has the keyboard")
         return focused
@@ -169,30 +173,68 @@ class E2ECase: XCTestCase {
     /// that iOS has put to sleep, and waits a minute finding that out.
     func showStrip(in host: XCUIApplication, knownHidden: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
         if !knownHidden, recordButton.waitForExistence(timeout: 3) { rememberRecordPoint(); return }
-        let globe = host.buttons.matching(NSPredicate(format: "label IN {'Next keyboard', '下一个键盘'}")).firstMatch
-        XCTAssertTrue(globe.waitForExistence(timeout: 5), "No globe key on the keyboard", file: file, line: line)
-        // The simulator sometimes reports the system keyboard's frames at a third of their size.
-        let scale = host.frame.width / max(host.keyboards.firstMatch.frame.width, 1)
-        let frame = globe.frame
-        host.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: frame.midX * scale, dy: frame.midY * scale))
-            .press(forDuration: 1.3)
-        let entry = host.staticTexts["BetterWisper"].firstMatch
-        XCTAssertTrue(entry.waitForExistence(timeout: 5), "BetterWisper is not in the globe key's keyboard list", file: file, line: line)
-        entry.tap()
+        chooseBetterWisperFromGlobe(in: host, file: file, line: line)
         XCTAssertTrue(recordButton.waitForExistence(timeout: 8), "The BetterWisper strip did not appear", file: file, line: line)
         rememberRecordPoint()
+    }
+
+    /// Where the globe key and BetterWisper's entry in its list were, the last time they could be read.
+    static var globePoint: CGPoint?
+    static var globeEntryPoint: CGPoint?
+
+    /// Long-presses the system keyboard's globe key and picks BetterWisper. Reads the screen when
+    /// XCUITest can, and otherwise goes by where things were the last time.
+    func chooseBetterWisperFromGlobe(in host: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let origin = host.coordinate(withNormalizedOffset: .zero)
+        let globe = host.buttons.matching(NSPredicate(format: "label IN {'Next keyboard', '下一个键盘'}")).firstMatch
+        if globe.waitForExistence(timeout: 5) {
+            // The simulator sometimes reports the system keyboard's frames at a third of their size.
+            let scale = host.frame.width / max(host.keyboards.firstMatch.frame.width, 1)
+            Self.globePoint = CGPoint(x: globe.frame.midX * scale, y: globe.frame.midY * scale)
+        }
+        guard let globePoint = Self.globePoint else {
+            XCTFail("No globe key on the keyboard", file: file, line: line)
+            return
+        }
+        origin.withOffset(CGVector(dx: globePoint.x, dy: globePoint.y)).press(forDuration: 1.3)
+        let entry = host.staticTexts["BetterWisper"].firstMatch
+        if entry.waitForExistence(timeout: 5) {
+            let frame = entry.frame
+            if frame.minY > 200 { Self.globeEntryPoint = CGPoint(x: frame.midX, y: frame.midY) }
+            E2E.note("globe at \(globePoint), BetterWisper entry at \(frame)")
+            entry.tap()
+        } else if let point = Self.globeEntryPoint {
+            E2E.note("globe list unreadable, tapping where BetterWisper was: \(point)")
+            origin.withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+        } else {
+            XCTFail("BetterWisper is not in the globe key's keyboard list", file: file, line: line)
+        }
+    }
+
+    /// The strip's own switch-keyboard button, by screen position, then back with the globe key.
+    func switchToSystemKeyboardAndBack(in host: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        guard let point = Self.switchPoint else {
+            XCTFail("The switch-keyboard button's position is not known yet", file: file, line: line)
+            return
+        }
+        host.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+        Thread.sleep(forTimeInterval: 2)
+        chooseBetterWisperFromGlobe(in: host, file: file, line: line)
+        Thread.sleep(forTimeInterval: 2)
     }
 
     // MARK: Without looking at the keyboard
 
     /// Where the record button is on screen. The strip sits in the same place in every app.
     static var recordPoint: CGPoint?
+    static var switchPoint: CGPoint?
 
     private func rememberRecordPoint() {
         let frame = recordButton.frame
         // A frame near the top-left corner is the simulator's scaled-down report, not the real place.
         if frame.minY > 200 { Self.recordPoint = CGPoint(x: frame.maxX - 26, y: frame.midY) }
+        let switcher = keyboard.buttons["Switch keyboard"].firstMatch.frame
+        if switcher.minY > 200 { Self.switchPoint = CGPoint(x: switcher.midX, y: switcher.midY) }
     }
 
     /// A full dictation driven by screen position alone, for when another app's sleeping keyboard
@@ -203,6 +245,8 @@ class E2ECase: XCTestCase {
             return ""
         }
         let button = host.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
+        // A keyboard that has just come back on screen needs a moment before it takes taps.
+        Thread.sleep(forTimeInterval: 2)
         let before = fieldText(field)
         button.tap()
         Thread.sleep(forTimeInterval: 1.0)
@@ -214,6 +258,32 @@ class E2ECase: XCTestCase {
         let added = String(now.dropFirst(now.hasPrefix(before) ? before.count : 0))
         E2E.note("dictated blind in \(host.label): \"\(added)\"")
         return added
+    }
+
+    /// How much of the record button is white right now, from 0 to 1, read off the screen itself.
+    /// The waveform's bars are the only white thing in the red button, so this is what the user sees of it.
+    func whiteShareOfRecordButton(file: StaticString = #filePath, line: UInt = #line) -> Double {
+        guard let point = Self.recordPoint, let image = XCUIScreen.main.screenshot().image.cgImage else {
+            XCTFail("Cannot look at the record button", file: file, line: line)
+            return 0
+        }
+        let scale = CGFloat(image.width) / XCUIScreen.main.screenshot().image.size.width
+        // The button while recording is 92 points wide; `recordPoint` is 26 points in from its right edge.
+        let area = CGRect(x: (point.x - 60) * scale, y: (point.y - 16) * scale, width: 80 * scale, height: 32 * scale)
+        guard let crop = image.cropping(to: area) else { return 0 }
+        let width = crop.width, height = crop.height
+        var pixels = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return 0 }
+        context.draw(crop, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var white = 0, red = 0
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            let (r, g, b) = (pixels[i], pixels[i + 1], pixels[i + 2])
+            if r > 225, g > 225, b > 225 { white += 1 } else if r > 200, g < 110, b < 110 { red += 1 }
+        }
+        E2E.note("record button on screen: \(white) white and \(red) red of \(width * height) pixels")
+        XCTAssertGreaterThan(red, width * height / 3, "The record button is not the red recording button", file: file, line: line)
+        return Double(white) / Double(width * height)
     }
 
     // MARK: Dictation steps

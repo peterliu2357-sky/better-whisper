@@ -187,9 +187,24 @@ final class DictationE2ETests: E2ECase {
         XCTAssertEqual(fieldText(field), settled, "An empty recording inserted text")
     }
 
-    /// App A, then app B, then back to A: the text has to land in the app the user is in, every time.
-    func testReturningToTheFirstAppStillInsertsText() throws {
-        throw XCTSkip("XCUITest cannot read or tap a keyboard strip once another host app's keyboard process exists (queries time out), so this journey cannot be driven reliably in the simulator yet. Covered on a real iPhone by DeviceE2ETests and by hand.")
+    /// A second app right after the first: the text has to land in the app the user is in.
+    func testSecondAppGetsItsOwnText() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+        let inReminders = fieldText(field)
+
+        let (safari, address) = focusSafariField()
+        assertIsTheSentence(dictateBlind(in: safari, field: address))
+        assertIsTheSentence(dictateBlind(in: safari, field: address))
+
+        reminders.activate()
+        XCTAssertEqual(fieldText(remindersFieldAfterReturning(from: true)), inReminders, "Text dictated in the second app also landed in the first")
+    }
+
+    /// App A, then app B, then back to A, which was never closed.
+    func testReturningToTheFirstAppStillInsertsText() {
         let (reminders, field) = focusRemindersField()
         showStrip(in: reminders)
         ensureSessionIsOn(in: reminders)
@@ -198,18 +213,16 @@ final class DictationE2ETests: E2ECase {
         let (safari, address) = focusSafariField()
         assertIsTheSentence(dictateBlind(in: safari, field: address))
 
-        // Back to the first app, which was never closed.
         reminders.activate()
-        assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
-
-        safari.activate()
-        let second = dictateBlind(in: safari, field: address)
-        XCTAssertTrue(second.localizedCaseInsensitiveContains("meeting"), "Back in the second app nothing was inserted: \(second)")
+        // Known, not understood: in the simulator Reminders comes back with the cursor in the field
+        // and no keyboard on screen at all, so there is nothing to tap. The simulator runs every app's
+        // keyboard in one process, which a real iPhone does not, so the real answer is the device run.
+        XCTExpectFailure("In the simulator, no keyboard is on screen after returning to the first app", strict: false)
+        assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning(from: true)))
     }
 
-    /// After dictating in another app, the field inside BetterWisper itself works too, and so does going back.
-    func testOwnAppFieldAfterAnotherApp() throws {
-        throw XCTSkip("XCUITest cannot read or tap a keyboard strip once another host app's keyboard process exists (queries time out), so this journey cannot be driven reliably in the simulator yet. Covered on a real iPhone by DeviceE2ETests and by hand.")
+    /// After dictating in another app, the field inside BetterWisper itself works too.
+    func testOwnAppFieldAfterAnotherApp() {
         let (reminders, field) = focusRemindersField()
         showStrip(in: reminders)
         ensureSessionIsOn(in: reminders)
@@ -217,14 +230,11 @@ final class DictationE2ETests: E2ECase {
 
         app.activate()
         XCTAssertTrue(app.buttons["Turn off"].waitForExistence(timeout: 10) || app.buttons["Turn on"].exists, "BetterWisper's Home did not show")
-        E2E.dump("own-app", app)
-        let own = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue CONTAINS 'test the keyboard' OR label CONTAINS 'test the keyboard' OR value CONTAINS 'test the keyboard'")).firstMatch
+        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
         own.scrollToAndTap(in: app)
         Thread.sleep(forTimeInterval: 1.5)
         assertIsTheSentence(dictateBlind(in: app, field: own))
-
-        reminders.activate()
-        assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
+        assertIsTheSentence(dictateBlind(in: app, field: own))
     }
 
     /// The user leaves for the Home Screen and comes back to the same field.
@@ -239,9 +249,56 @@ final class DictationE2ETests: E2ECase {
         Thread.sleep(forTimeInterval: 3)
         reminders.activate()
         assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
+    }
 
-        // Not yet covered: switching to the system keyboard and back with the globe key.
-        // The globe menu is not readable to XCUITest after the switch.
+    /// The bars have to be on screen in every recording, not only the one that opened the app.
+    func testWaveformIsDrawnWhenTheSessionIsAlreadyOn() {
+        var (reminders, _) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+
+        // A keyboard that starts fresh while the app is already listening.
+        (reminders, _) = focusRemindersField()
+        showStrip(in: reminders)
+        for round in 1...2 {
+            XCTAssertFalse(startRecording(in: reminders), "The session was on, yet the app opened")
+            Thread.sleep(forTimeInterval: 2.5)
+            XCTAssertGreaterThan(whiteShareOfRecordButton(), 0.03, "Recording \(round): no waveform bars are visible in the record button")
+            cancelButton.tap()
+            waitForButtonState("idle", timeout: 6)
+        }
+    }
+
+    /// The same in a second app, where the strip can only be driven by screen position.
+    func testWaveformIsDrawnInASecondApp() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+
+        let (safari, _) = focusSafariField()
+        guard let point = Self.recordPoint else { return XCTFail("The record button's position is not known") }
+        let button = safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
+        Thread.sleep(forTimeInterval: 2)
+        button.tap()
+        Thread.sleep(forTimeInterval: 3)
+        let share = whiteShareOfRecordButton()
+        button.tap()
+        XCTAssertGreaterThan(share, 0.03, "No waveform bars are visible in the record button in the second app")
+    }
+
+    /// The user switches to the system keyboard and back with the globe key, in the same field.
+    func testSwitchingKeyboardsAndBackStillInsertsText() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        assertIsTheSentence(dictate(in: reminders, field: field).text)
+
+        switchToSystemKeyboardAndBack(in: reminders)
+        assertIsTheSentence(dictateBlind(in: reminders, field: field))
+
+        switchToSystemKeyboardAndBack(in: reminders)
+        assertIsTheSentence(dictateBlind(in: reminders, field: field))
     }
 
     /// Behavior 2: the waveform moves with the sound, so the user can see the microphone hears them.

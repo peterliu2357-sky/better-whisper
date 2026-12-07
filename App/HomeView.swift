@@ -61,6 +61,7 @@ struct HomeView: View {
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                     TextField("Or test the keyboard here", text: $scratch, axis: .vertical)
+                        .accessibilityIdentifier("scratch-field")
                 }
             }
             .navigationTitle("BetterWisper")

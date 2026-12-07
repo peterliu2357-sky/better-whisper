@@ -23,34 +23,53 @@ public struct WaveformView: View {
     private static let minimumHeight: CGFloat = 3
 
     public var body: some View {
-        TimelineView(.animation) { timeline in
-            Canvas { context, size in
-                let position = motion.advance(to: levels, at: timeline.date)
-                let newest = levels.total
-                // One extra bar on the left, sliding out under the edge.
-                for slot in 0...barCount {
-                    let index = newest - slot
-                    guard index > 0 else { break }
-                    let age = position - Double(index)
-                    guard age > -1 else { continue }
-                    // Still arriving: a bar grows to its height over the time it takes to slide in.
-                    let arrival = CGFloat(min(1, max(0, age + 1)))
-                    let x = size.width - CGFloat(age + 1) * Self.pitch
-                    guard x > -Self.pitch else { break }
-                    let height = Self.minimumHeight + (size.height - Self.minimumHeight) * CGFloat(value(of: index)) * arrival
-                    let rect = CGRect(x: x, y: (size.height - height) / 2, width: Self.barWidth, height: height)
-                    // Fade out at the left edge instead of popping off.
-                    let fade = Double(min(1, max(0, x / Self.pitch + 1)))
-                    context.opacity = fade
-                    context.fill(Path(roundedRect: rect, cornerRadius: Self.barWidth / 2), with: .foreground)
+        let width = CGFloat(barCount) * Self.pitch
+        let height: CGFloat = 22
+        return TimelineView(.animation) { timeline in
+            let position = motion.advance(to: levels, at: timeline.date)
+            ZStack {
+                ForEach(bars(at: position, width: width, height: height)) { bar in
+                    Capsule()
+                        .frame(width: Self.barWidth, height: bar.height)
+                        .opacity(bar.opacity)
+                        .position(x: bar.x + Self.barWidth / 2, y: height / 2)
                 }
             }
+            .frame(width: width, height: height)
         }
         .frame(width: CGFloat(barCount) * Self.pitch, height: 22)
         .accessibilityElement()
         .accessibilityIdentifier("waveform")
         .accessibilityLabel("Microphone level")
         .accessibilityValue(String(format: "%.2f", levels.peak))
+    }
+
+    private struct Bar: Identifiable {
+        let id: Int
+        let x: CGFloat
+        let height: CGFloat
+        let opacity: Double
+    }
+
+    /// The bars on screen when the row is at `position`, newest on the right.
+    private func bars(at position: Double, width: CGFloat, height: CGFloat) -> [Bar] {
+        var bars: [Bar] = []
+        let newest = levels.total
+        // One extra bar on the left, sliding out under the edge.
+        for slot in 0...barCount {
+            let index = newest - slot
+            guard index > 0 else { break }
+            let age = position - Double(index)
+            guard age > -1 else { continue }
+            // Still arriving: a bar grows to its height over the time it takes to slide in.
+            let arrival = CGFloat(min(1, max(0, age + 1)))
+            let x = width - CGFloat(age + 1) * Self.pitch
+            guard x > -Self.pitch else { break }
+            let barHeight = Self.minimumHeight + (height - Self.minimumHeight) * CGFloat(value(of: index)) * arrival
+            // Fade out at the left edge instead of popping off.
+            bars.append(Bar(id: index, x: x, height: barHeight, opacity: Double(min(1, max(0, x / Self.pitch + 1)))))
+        }
+        return bars
     }
 
     /// The loudness of the bar with this running number, 1 being the recording's first.
