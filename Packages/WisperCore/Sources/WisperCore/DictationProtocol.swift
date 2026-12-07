@@ -19,11 +19,23 @@ public struct DictationResult: Codable, Equatable, Sendable {
     public let id: UUID
     public let text: String
     public let createdAt: Date
+    /// False for a dictation made in the app's own Try it: it stays in the app, no keyboard types it.
+    public let isForKeyboard: Bool
 
-    public init(id: UUID = UUID(), text: String, createdAt: Date) {
+    public init(id: UUID = UUID(), text: String, createdAt: Date, isForKeyboard: Bool = true) {
         self.id = id
         self.text = text
         self.createdAt = createdAt
+        self.isForKeyboard = isForKeyboard
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        text = try values.decode(String.self, forKey: .text)
+        createdAt = try values.decode(Date.self, forKey: .createdAt)
+        // A result written before this field existed was for the keyboard.
+        isForKeyboard = try values.decodeIfPresent(Bool.self, forKey: .isForKeyboard) ?? true
     }
 }
 
@@ -186,7 +198,7 @@ extension DictationResult {
 
     /// A result nobody collected for minutes would land in the wrong text field.
     public func isInsertable(now: Date) -> Bool {
-        !text.isEmpty && now.timeIntervalSince(createdAt) < Self.maxInsertAge
+        isForKeyboard && !text.isEmpty && now.timeIntervalSince(createdAt) < Self.maxInsertAge
     }
 }
 

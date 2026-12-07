@@ -61,6 +61,9 @@ final class DictationEngine: ObservableObject {
     private var lastResult: DictationResult?
     private var acknowledgedCommandID: UUID?
     private var recordingBegan: Date?
+    /// Whether a keyboard asked for the recording in progress, by starting it or by stopping it.
+    /// Only then does a keyboard type the result; one made in Try it stays in the app.
+    private var recordingIsForKeyboard = false
     /// When the session was last turned on or dictated into. The setting counts from here.
     @Published private(set) var lastUse = Date.distantPast
     /// When the session turns itself off; nil while it is off or set to stay on.
@@ -199,7 +202,7 @@ final class DictationEngine: ObservableObject {
         await wake()
         // That command is being served now. Answering it again a second later would start a second recording.
         if let command = store.command, command.kind == .start { acknowledgedCommandID = command.id }
-        startRecording()
+        startRecording(forKeyboard: true)
         publish()
     }
 
@@ -229,11 +232,12 @@ final class DictationEngine: ObservableObject {
         publish()
     }
 
-    func startRecording() {
+    func startRecording(forKeyboard: Bool) {
         guard state == .warm else {
             store.log(.app, "start ignored in state \(state)")
             return
         }
+        recordingIsForKeyboard = forKeyboard
         // Recording does not need the model. After a cold start the model can take a while to load,
         // and the user is already talking: record now, transcribe once the model is there.
         if modelState != .ready {
@@ -268,7 +272,8 @@ final class DictationEngine: ObservableObject {
         state = .transcribing
         store.log(.app, "stopped with \(samples.count) samples")
         publish()
-        Task { await finish(samples) }
+        let forKeyboard = recordingIsForKeyboard
+        Task { await finish(samples, forKeyboard: forKeyboard) }
     }
 
     func cancelRecording() {
@@ -280,7 +285,7 @@ final class DictationEngine: ObservableObject {
         publish()
     }
 
-    private func finish(_ samples: [Float]) async {
+    private func finish(_ samples: [Float], forKeyboard: Bool) async {
         defer {
             partialText = ""
             if state == .transcribing { state = .warm }
@@ -318,8 +323,8 @@ final class DictationEngine: ObservableObject {
             }
             lastDiagnostics = detail
             lastText = text
-            lastResult = DictationResult(text: text, createdAt: Date())
-            store.log(.app, "result \(text.count) characters: \(detail)")
+            lastResult = DictationResult(text: text, createdAt: Date(), isForKeyboard: forKeyboard)
+            store.log(.app, "result \(text.count) characters\(forKeyboard ? "" : ", kept in the app"): \(detail)")
         } catch {
             report(error.localizedDescription, detail: audio)
         }
@@ -393,8 +398,11 @@ final class DictationEngine: ObservableObject {
         acknowledgedCommandID = command.id
         store.log(.app, "command \(command.kind.rawValue)")
         switch command.kind {
-        case .start: startRecording()
-        case .stop: stopRecording()
+        case .start: startRecording(forKeyboard: true)
+        case .stop:
+            // A recording begun in Try it and ended from a keyboard is wanted where that keyboard is.
+            recordingIsForKeyboard = true
+            stopRecording()
         case .cancel: cancelRecording()
         }
         publish()

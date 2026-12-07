@@ -109,6 +109,8 @@ final class DictationProtocolTests: XCTestCase {
 
     func testOldResultIsDroppedNotInserted() {
         let store = makeStore()
+        store.status = DictationStatus(lastResult: DictationResult(text: "tried in the app", createdAt: now, isForKeyboard: false))
+        XCTAssertNil(store.takeResult(now: now), "A dictation made in the app's Try it was handed to a keyboard")
         store.status = DictationStatus(lastResult: DictationResult(text: "late", createdAt: now))
         XCTAssertNil(store.takeResult(now: now.addingTimeInterval(600)))
         XCTAssertNil(store.takeResult(now: now))
