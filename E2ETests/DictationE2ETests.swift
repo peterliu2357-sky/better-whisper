@@ -346,6 +346,38 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(last.label)
     }
 
+    /// What was dictated in the app's own Try it stays in the app: a keyboard that comes up in another
+    /// app afterwards did not ask for it and must not type it.
+    func testTryItResultIsNotTypedByAKeyboardLater() {
+        app.terminate()
+        app.launch()
+        let record = app.buttons["Record"].firstMatch
+        let ready = Date().addingTimeInterval(90)
+        while !(record.exists && record.isEnabled), Date() < ready {
+            if !record.exists { app.swipeUp(velocity: .slow) }
+            usleep(500_000)
+        }
+        app.swipeUp()
+        Thread.sleep(forTimeInterval: 1)
+        record.scrollToAndTap(in: app, timeout: 15)
+        let stop = app.buttons["Stop"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 15), "Recording did not start")
+        Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
+        stop.tap()
+        let last = app.staticTexts["last-text"].firstMatch
+        let deadline = Date().addingTimeInterval(30)
+        while !last.exists, Date() < deadline { usleep(300_000) }
+        XCTAssertTrue(last.exists, "The dictation in the app gave no text")
+        assertIsTheSentence(last.label)
+
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        Thread.sleep(forTimeInterval: 4)
+        let typed = fieldText(field)
+        E2E.note("after a dictation in the app, the field in Reminders holds: \"\(typed)\"")
+        XCTAssertEqual(typed, "", "The keyboard typed what was dictated in the app's Try it")
+    }
+
     /// A dictation longer than the 30 s Whisper hears at a time arrives whole, last words included.
     func testLongDictationKeepsItsLastWords() throws {
         try XCTSkipIf(E2E.audioMode != "file", "Needs the recorded long dictation")

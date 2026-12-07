@@ -103,7 +103,7 @@ struct HomeView: View {
         } else {
             Task {
                 await engine.wake()
-                engine.startRecording()
+                engine.startRecording(forKeyboard: false)
             }
         }
     }
