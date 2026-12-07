@@ -286,6 +286,8 @@ final class DictationE2ETests: E2ECase {
             swipes += 1
         }
         XCTAssertTrue(result.exists, "The words recorded in the app did not come out")
+    }
+
     /// The last dictation can be copied from the app with one tap, also after the app was closed:
     /// the way to get the words back when they did not land where they were meant to.
     func testLastDictationCanBeCopied() {
@@ -317,7 +319,9 @@ final class DictationE2ETests: E2ECase {
 
     /// Dictating in the app itself: when it is done the text and its Copy button are where the user is looking.
     func testTryItShowsItsResultWhereTheUserIsLooking() {
-        app.activate()
+        // From a fresh start: the session is off, so starting and ending the recording change the most rows.
+        app.terminate()
+        app.launch()
         let record = app.buttons["Record"].firstMatch
         // Record is greyed out until the speech model is loaded.
         let ready = Date().addingTimeInterval(90)
