@@ -571,7 +571,6 @@ final class DictationE2ETests: E2ECase {
         let lines = { (text: String) in text.filter { $0 == "\n" }.count }
         XCTAssertEqual(after.count, before.count + 1, "The return key did not add exactly one character: \(after)")
         XCTAssertEqual(lines(after), lines(before) + 1, "The return key did not start a new line: \(after)")
-        XCTAssertFalse(keyboard.descendants(matching: .any).matching(identifier: "undo-button").firstMatch.exists, "Undo is still offered after return")
 
         // While recording, delete and return make room for cancel and the waveform.
         startRecording(in: app)
@@ -736,29 +735,40 @@ final class DictationE2ETests: E2ECase {
         XCTAssertEqual(status.stringValue, "", "The Live Activity stayed after the session was turned off")
     }
 
-    /// One tap takes back the whole last dictation, and only while that is certain to be safe.
-    func testUndoRemovesTheLastDictation() {
+    /// After a dictation the bar is what it was before it: no Undo (cancel covers a dictation gone wrong,
+    /// the delete key covers edits), and its keys all there, on screen and apart from each other.
+    func testNoUndoAfterADictation() {
         let (reminders, field) = focusRemindersField()
         showStrip(in: reminders)
         ensureSessionIsOn(in: reminders)
         assertIsTheSentence(dictate(in: reminders, field: field).text)
-        let first = fieldText(field)
-        assertIsTheSentence(dictate(in: reminders, field: field).text)
-        XCTAssertGreaterThan(fieldText(field).count, first.count)
+        Thread.sleep(forTimeInterval: 1.5)
 
         let undo = keyboard.descendants(matching: .any).matching(identifier: "undo-button").firstMatch
-        XCTAssertTrue(undo.waitForExistence(timeout: 3), "No Undo after a dictation")
-        undo.tap()
-        Thread.sleep(forTimeInterval: 0.8)
-        XCTAssertEqual(fieldText(field), first, "Undo did not take back exactly the last dictation")
-        XCTAssertFalse(undo.exists, "Undo stayed after it was used")
+        XCTAssertFalse(undo.exists, "Undo is offered after a dictation")
+        XCTAssertFalse(statusText.localizedCaseInsensitiveContains("undo"), "The bar still speaks of Undo: \(statusText)")
 
-        // After the user edits the text themselves, Undo would delete the wrong characters, so it goes away.
-        assertIsTheSentence(dictate(in: reminders, field: field).text)
-        XCTAssertTrue(undo.waitForExistence(timeout: 3), "No Undo after the next dictation")
+        let screen = E2E.springboard.frame
+        var keys: [(name: String, frame: CGRect)] = []
+        for name in ["record-button", "delete-button", "return-button"] {
+            let key = keyboard.descendants(matching: .any).matching(identifier: name).firstMatch
+            XCTAssertTrue(key.exists && key.isHittable, "\(name) is not on the bar after a dictation")
+            XCTAssertTrue(screen.contains(key.frame), "\(name) is partly off screen: \(key.frame)")
+            XCTAssertGreaterThanOrEqual(min(key.frame.width, key.frame.height), 30, "\(name) is too small to tap: \(key.frame)")
+            keys.append((name, key.frame))
+        }
+        for (index, one) in keys.enumerated() {
+            for other in keys[(index + 1)...] {
+                XCTAssertFalse(one.frame.intersects(other.frame), "\(one.name) and \(other.name) overlap")
+            }
+        }
+        E2E.note("bar after a dictation: " + keys.map { "\($0.name) \($0.frame)" }.joined(separator: ", "))
+
+        // The delete key still edits what was dictated.
+        let before = fieldText(field)
         keyboard.descendants(matching: .any).matching(identifier: "delete-button").firstMatch.tap()
-        Thread.sleep(forTimeInterval: 0.8)
-        XCTAssertFalse(undo.exists, "Undo is still offered after a character was deleted")
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(fieldText(field), String(before.dropLast()), "Delete did not remove one character after a dictation")
     }
 
     /// The bars have to be on screen in every recording, not only the one that opened the app.
