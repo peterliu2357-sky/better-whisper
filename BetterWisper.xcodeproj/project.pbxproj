@@ -32,6 +32,7 @@
 		903E9AA87B9BC34D0C8213F5 /* SessionActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18163EB11F7FDF419E179A9B /* SessionActivity.swift */; };
 		B58D64D3B5EADFE2FCE234D4 /* DictationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDEC714F5CA7126C88D83699 /* DictationEngine.swift */; };
 		B7F981EE7903F34FEA2ADA21 /* ExceptionCatcher.m in Sources */ = {isa = PBXBuildFile; fileRef = 25EE82D03A1EEDEB27B2F009 /* ExceptionCatcher.m */; };
+		B83DD0CBAC26166C7BF07201 /* KeysView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E0C81AB0B25DC0D6154ECAD /* KeysView.swift */; };
 		BCC6AB3ACB0B1EA109253F49 /* DictationE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */; };
 		C31C74A33E7ECB737611313C /* SessionActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18163EB11F7FDF419E179A9B /* SessionActivity.swift */; };
 		DE75E9929ED75BCE5FCB2DE6 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F488A94EBF8AF004C9EEC595 /* HomeView.swift */; };
@@ -114,6 +115,7 @@
 		80B3405E04AC11B5F3AE8CCB /* AudioCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCapture.swift; sourceTree = "<group>"; };
 		8606299639A03D9A6D559845 /* WisperCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WisperCore; path = Packages/WisperCore; sourceTree = SOURCE_ROOT; };
 		988DEC42EEEFDF0CFEA9ACB9 /* english.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = english.wav; sourceTree = "<group>"; };
+		9E0C81AB0B25DC0D6154ECAD /* KeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysView.swift; sourceTree = "<group>"; };
 		A538F4E161D8B0252717CE36 /* BetterWisperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetterWisperApp.swift; sourceTree = "<group>"; };
 		A93BE0032279BBAC2CC61EAF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardModel.swift; sourceTree = "<group>"; };
@@ -209,6 +211,7 @@
 				B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */,
 				3528FC3BA688F4F37BBD18F1 /* KeyboardStripView.swift */,
 				25A7C8E054A443854559B012 /* KeyboardViewController.swift */,
+				9E0C81AB0B25DC0D6154ECAD /* KeysView.swift */,
 			);
 			path = Keyboard;
 			sourceTree = "<group>";
@@ -482,6 +485,7 @@
 				4BE44602633F5A656E406917 /* KeyboardModel.swift in Sources */,
 				183170D0C9304128ED9F4273 /* KeyboardStripView.swift in Sources */,
 				3FAE93F62D715EC22BF83973 /* KeyboardViewController.swift in Sources */,
+				B83DD0CBAC26166C7BF07201 /* KeysView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -1,9 +1,27 @@
+import Combine
 import SwiftUI
 import UIKit
 import WisperCore
 
+/// The keyboard's own view. iOS only plays the key click for an input view that asks for it.
+final class KeyboardInputView: UIInputView, UIInputViewAudioFeedback {
+    var enableInputClicksWhenVisible: Bool { true }
+}
+
 final class KeyboardViewController: UIInputViewController {
     private let model = KeyboardModel()
+    private let keys = KeysView()
+    private var heightConstraint: NSLayoutConstraint?
+    private var keysHeightConstraint: NSLayoutConstraint?
+    private var watching: Set<AnyCancellable> = []
+    private var keysAreShown = false
+    private static let barHeight: CGFloat = 64
+
+    override func loadView() {
+        let view = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
+        view.allowsSelfSizing = true
+        inputView = view
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -20,14 +38,72 @@ final class KeyboardViewController: UIInputViewController {
         host.view.translatesAutoresizingMaskIntoConstraints = false
         addChild(host)
         view.addSubview(host.view)
+        keys.translatesAutoresizingMaskIntoConstraints = false
+        keys.isHidden = true
+        view.addSubview(keys)
+        let height = view.heightAnchor.constraint(equalToConstant: Self.barHeight)
+        // iOS adds its own height for a moment while the keyboard comes up; ours gives way instead of fighting it.
+        height.priority = .init(999)
+        let keysHeight = keys.heightAnchor.constraint(equalToConstant: 0)
         NSLayoutConstraint.activate([
             host.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             host.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             host.view.topAnchor.constraint(equalTo: view.topAnchor),
-            host.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            view.heightAnchor.constraint(equalToConstant: 64),
+            host.view.heightAnchor.constraint(equalToConstant: Self.barHeight),
+            keys.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            keys.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            keys.topAnchor.constraint(equalTo: host.view.bottomAnchor),
+            keysHeight,
+            height,
         ])
+        heightConstraint = height
+        keysHeightConstraint = keysHeight
         host.didMove(toParent: self)
+
+        keys.onKeyDown = { UIDevice.current.playInputClick() }
+        keys.onTap = { [weak self] action in self?.model.keyTapped(action) }
+        keys.onDeleteDown = { [weak self] in self?.model.deletePressed() }
+        keys.onDeleteUp = { [weak self] in
+            self?.model.deleteReleased()
+            // The field reports its new text a moment after the last delete.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self?.model.fieldChanged() }
+        }
+        model.$isExpanded.removeDuplicates().sink { [weak self] expanded in self?.showKeys(expanded) }.store(in: &watching)
+        model.$typing.combineLatest(model.$returnKey, model.$returnIsEnabled).sink { [weak self] typing, returnKey, enabled in
+            self?.keys.update(typing: typing, returnKey: returnKey, returnIsEnabled: enabled)
+        }.store(in: &watching)
+    }
+
+    /// The keyboard grows by the keys, or shrinks back to the bar.
+    private func showKeys(_ expanded: Bool) {
+        // Not read from the model: it announces a change before it has made it.
+        keysAreShown = expanded
+        let keysHeight = expanded ? KeysView.height(isLandscape: isLandscape) : 0
+        guard keysHeightConstraint?.constant != keysHeight || keys.isHidden == expanded else { return }
+        if expanded { keys.isHidden = false }
+        keysHeightConstraint?.constant = keysHeight
+        heightConstraint?.constant = Self.barHeight + keysHeight
+        guard view.window != nil else {
+            keys.isHidden = !expanded
+            return
+        }
+        UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .curveEaseInOut]) {
+            self.view.superview?.layoutIfNeeded()
+            self.view.layoutIfNeeded()
+        } completion: { _ in
+            self.keys.isHidden = !self.keysAreShown
+        }
+    }
+
+    private var isLandscape: Bool {
+        let screen = (view.window?.screen ?? UIScreen.main).bounds
+        return screen.width > screen.height
+    }
+
+    override func viewWillLayoutSubviews() {
+        super.viewWillLayoutSubviews()
+        // Turning the phone changes how tall the keys are.
+        if keysAreShown { showKeys(true) }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -40,17 +116,28 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
-        readReturnKey()
+        readField()
     }
 
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
-        readReturnKey()
+        readField()
     }
 
-    /// The field says what its return key means, and whether it is off while the field is empty.
-    private func readReturnKey() {
+    /// The field says what its return key means and whether it is off while the field is empty,
+    /// where it wants capitals, and whether it is for numbers.
+    private func readField() {
         let proxy = textDocumentProxy
+        switch proxy.autocapitalizationType ?? .sentences {
+        case .none: model.capitalization = .none
+        case .words: model.capitalization = .words
+        case .allCharacters: model.capitalization = .allCharacters
+        default: model.capitalization = .sentences
+        }
+        switch proxy.keyboardType ?? .default {
+        case .numberPad, .decimalPad, .phonePad, .numbersAndPunctuation, .asciiCapableNumberPad: model.fieldWantsNumbers = true
+        default: model.fieldWantsNumbers = false
+        }
         let key: ReturnKey
         switch proxy.returnKeyType ?? .default {
         case .search, .google, .yahoo: key = .search
@@ -64,6 +151,7 @@ final class KeyboardViewController: UIInputViewController {
         let enabled = !(proxy.enablesReturnKeyAutomatically ?? false) || proxy.hasText
         if model.returnKey != key { model.returnKey = key }
         if model.returnIsEnabled != enabled { model.returnIsEnabled = enabled }
+        model.fieldChanged()
     }
 
     override func viewDidDisappear(_ animated: Bool) {

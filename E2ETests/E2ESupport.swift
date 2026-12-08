@@ -113,6 +113,44 @@ class E2ECase: XCTestCase {
     var waveform: XCUIElement { keyboard.descendants(matching: .any)["waveform"].firstMatch }
     var transcribingIndicator: XCUIElement { keyboard.descendants(matching: .any)["transcribing-indicator"].firstMatch }
 
+    // MARK: Keys
+
+    func key(_ id: String) -> XCUIElement {
+        keyboard.descendants(matching: .any).matching(identifier: "key-\(id)").firstMatch
+    }
+    var expandButton: XCUIElement { keyboard.buttons["expand-button"].firstMatch }
+
+    /// Shows or hides the keys under the bar, if they are not that way already.
+    func showKeys(_ shown: Bool, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(expandButton.waitForExistence(timeout: 5), "The bar has no button for the keys", file: file, line: line)
+        if (expandButton.stringValue == "expanded") != shown { expandButton.tap() }
+        let deadline = Date().addingTimeInterval(5)
+        while key("space").exists != shown, Date() < deadline { usleep(200_000) }
+        XCTAssertEqual(key("space").exists, shown, shown ? "The keys did not appear" : "The keys did not go away", file: file, line: line)
+        // The keyboard changes height with an animation; a tap during it lands on the wrong key.
+        Thread.sleep(forTimeInterval: 0.5)
+    }
+
+    /// Types on the keys the way a person would: shift for a capital, the number keys for digits and punctuation.
+    func typeOnKeys(_ text: String, file: StaticString = #filePath, line: UInt = #line) {
+        for character in text {
+            if character == " " {
+                key("space").tap()
+            } else if character.isLetter {
+                if !key("q").exists { key("layer-letters").tap() }
+                let shift = key("shift")
+                if character.isUppercase, shift.stringValue == "off" { shift.tap() }
+                if character.isLowercase, shift.stringValue == "once" { shift.tap() }
+                key(String(character).lowercased()).tap()
+            } else {
+                if !key("1").exists { key("layer-numbers").tap() }
+                let wanted = key(String(character))
+                XCTAssertTrue(wanted.exists, "No key for \(character)", file: file, line: line)
+                wanted.tap()
+            }
+        }
+    }
+
     /// idle, recording or processing.
     var buttonState: String {
         let button = recordButton

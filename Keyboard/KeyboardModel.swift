@@ -48,6 +48,17 @@ final class KeyboardModel: ObservableObject {
     /// False when the app wants return disabled while its field is empty.
     @Published var returnIsEnabled = true
 
+    /// Whether the keys are shown under the bar. Kept in shared storage, so it is the same in every app.
+    @Published private(set) var isExpanded = false
+    /// The layer and shift state of the keys.
+    @Published private(set) var typing = Typing()
+    /// What the field asks for: capitals at the start of sentences, of words, always or never.
+    var capitalization = Capitalization.sentences
+    /// A field for numbers starts on the number keys.
+    var fieldWantsNumbers = false {
+        didSet { if fieldWantsNumbers != oldValue { typing = Typing(startingLayer: fieldWantsNumbers ? .numbers : .letters) } }
+    }
+
     var insertText: (String) -> Void = { _ in }
     var deleteBackward: () -> Void = {}
     /// The text before the cursor, as far as the app being typed into shares it.
@@ -77,6 +88,8 @@ final class KeyboardModel: ObservableObject {
         loggedBeingInactive = false
         store.log(.keyboard, "appeared (keyboard \(instanceID.uuidString.prefix(4)))")
         self.store = store
+        let expanded = store.keyboardIsExpanded
+        if isExpanded != expanded { isExpanded = expanded }
         beginPolling()
         refresh()
     }
@@ -153,6 +166,40 @@ final class KeyboardModel: ObservableObject {
         deleteRepeat?.invalidate()
         deleteRepeat = nil
         deleteHeldSince = nil
+    }
+
+    // MARK: Keys
+
+    /// Shows or hides the keys. It stays that way, here and in every other app, until tapped again.
+    func toggleExpanded() {
+        isExpanded.toggle()
+        store?.keyboardIsExpanded = isExpanded
+        store?.log(.keyboard, isExpanded ? "keys shown" : "keys hidden")
+        if isExpanded { fieldChanged() }
+    }
+
+    /// A key was tapped. Delete is not among them: it has its own press and release, to repeat while held.
+    func keyTapped(_ action: KeyAction) {
+        if case .returnKey = action {
+            guard returnIsEnabled else { return }
+            _ = typing.tap(action, before: textBeforeCursor(), capitalization: capitalization, now: Date())
+            store?.log(.keyboard, "key return (\(returnKey.rawValue))")
+            insertText("\n")
+            return
+        }
+        for edit in typing.tap(action, before: textBeforeCursor(), capitalization: capitalization, now: Date()) {
+            switch edit {
+            case .insert(let text): insertText(text)
+            case .delete(let count): for _ in 0..<count { deleteBackward() }
+            }
+        }
+    }
+
+    /// The text or the cursor changed, or another field got the keyboard: the next letter may need a capital.
+    func fieldChanged() {
+        var next = typing
+        next.textChanged(before: textBeforeCursor(), capitalization: capitalization)
+        if next != typing { typing = next }
     }
 
     func recordTapped() {

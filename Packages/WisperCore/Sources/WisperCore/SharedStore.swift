@@ -18,6 +18,7 @@ public struct SharedStore: Sendable {
         static let heartbeat = "heartbeat.json"
         static let levels = "levels.json"
         static let activeKeyboard = "active-keyboard.json"
+        static let keyboardExpanded = "keyboard-expanded.json"
     }
 
     public init(directory: URL) {
@@ -56,6 +57,13 @@ public struct SharedStore: Sendable {
     public var keepAlive: KeepAlive {
         get { read(File.keepAlive) ?? .oneHour }
         nonmutating set { write(newValue, File.keepAlive) }
+    }
+
+    /// Whether the keyboard shows its keys under the dictation bar. The user's choice: it holds in
+    /// every app and across restarts of the keyboard until they change it.
+    public var keyboardIsExpanded: Bool {
+        get { read(File.keyboardExpanded) ?? false }
+        nonmutating set { write(newValue, File.keyboardExpanded) }
     }
 
     /// Languages this user has dictated in, as Whisper names them ("zh", "en", "es").
