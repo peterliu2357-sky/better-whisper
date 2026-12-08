@@ -735,6 +735,113 @@ final class DictationE2ETests: E2ECase {
         XCTAssertEqual(status.stringValue, "", "The Live Activity stayed after the session was turned off")
     }
 
+    /// The keys under the bar: an English keyboard for the words that are quicker typed than said.
+    func testKeysTypeASentence() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        addTeardownBlock { [self] in
+            // Every other test meets the bar alone.
+            if expandButton.exists, expandButton.stringValue == "expanded" { expandButton.tap() }
+        }
+        let barHeight = keyboard.otherElements["dictation-status"].firstMatch.frame.minY
+        showKeys(true)
+        E2E.note("bar top without keys \(barHeight), with keys \(statusArea.frame.minY)")
+        XCTAssertLessThan(statusArea.frame.minY, barHeight - 100, "The keyboard did not grow for the keys")
+        XCTAssertTrue(recordButton.exists && recordButton.isHittable, "With the keys shown, the record button is gone")
+        XCTAssertFalse(keyboard.descendants(matching: .any).matching(identifier: "delete-button").firstMatch.exists, "With the keys shown, the bar still has its own delete key")
+
+        // Every key of the letters is on screen and wide enough for a finger.
+        let screen = E2E.springboard.frame
+        for id in ["q", "p", "a", "l", "shift", "z", "m", "delete", "layer-numbers", "space", "return"] {
+            let frame = key(id).frame
+            XCTAssertTrue(screen.contains(frame), "Key \(id) is partly off screen: \(frame)")
+            XCTAssertGreaterThanOrEqual(frame.width, 26, "Key \(id) is too narrow: \(frame)")
+            XCTAssertGreaterThanOrEqual(frame.height, 30, "Key \(id) is too low: \(frame)")
+        }
+        XCTAssertLessThan(key("q").frame.maxX, key("w").frame.minX + 1, "q and w overlap")
+
+        // A sentence starts with a capital by itself; the rest is lower case.
+        XCTAssertEqual(key("shift").stringValue, "once", "An empty field does not start with a capital")
+        key("h").tap(); key("i").tap()
+        XCTAssertEqual(fieldText(field), "Hi")
+        typeOnKeys(" there 42.")
+        key("space").tap()
+        XCTAssertTrue(key("q").waitForExistence(timeout: 2), "Space after the full stop did not bring the letters back")
+        key("o").tap(); key("k").tap()
+        XCTAssertEqual(fieldText(field), "Hi there 42. Ok")
+
+        // Shift for one capital, twice for capitals until it is tapped again.
+        typeOnKeys(" aB ")
+        XCTAssertEqual(fieldText(field), "Hi there 42. Ok aB ")
+        key("shift").doubleTap()
+        XCTAssertEqual(key("shift").stringValue, "locked", "A double tap on shift did not lock capitals")
+        key("u").tap(); key("s").tap(); key("a").tap()
+        key("shift").tap()
+        XCTAssertEqual(key("shift").stringValue, "off")
+        XCTAssertEqual(fieldText(field), "Hi there 42. Ok aB USA")
+
+        // Delete takes one character; two quick spaces end the sentence.
+        key("delete").tap()
+        Thread.sleep(forTimeInterval: 0.4)
+        XCTAssertEqual(fieldText(field), "Hi there 42. Ok aB US")
+        key("space").doubleTap()
+        Thread.sleep(forTimeInterval: 0.4)
+        XCTAssertEqual(fieldText(field), "Hi there 42. Ok aB US. ")
+        XCTAssertEqual(key("shift").stringValue, "once", "No capital after the full stop")
+
+        // The other symbols.
+        key("layer-numbers").tap()
+        key("layer-symbols").tap()
+        key("#").tap(); key("+").tap()
+        key("layer-letters").tap()
+        Thread.sleep(forTimeInterval: 0.4)
+        XCTAssertEqual(fieldText(field), "Hi there 42. Ok aB US. #+")
+
+        showKeys(false)
+        XCTAssertEqual(statusArea.frame.minY, barHeight, accuracy: 2, "Without the keys the bar is not where it was")
+        XCTAssertTrue(keyboard.descendants(matching: .any).matching(identifier: "delete-button").firstMatch.waitForExistence(timeout: 3), "Without the keys the bar's delete key did not come back")
+    }
+
+    /// Keys or no keys is the user's choice. It holds in the next app, and dictation works either way.
+    func testKeysStayAsTheUserLeftThem() {
+        let (reminders, _) = focusRemindersField()
+        showStrip(in: reminders)
+        addTeardownBlock { [self] in
+            if expandButton.exists, expandButton.stringValue == "expanded" { expandButton.tap() }
+        }
+        showKeys(true)
+
+        // Another app, another keyboard process: the keys are there without asking again.
+        app.activate()
+        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        own.scrollToAndTap(in: app, timeout: 15)
+        showStrip(in: app)
+        XCTAssertTrue(key("space").waitForExistence(timeout: 5), "In the next app the keys were hidden again")
+
+        // Dictating with the keys shown.
+        ensureSessionIsOn(in: app)
+        assertIsTheSentence(dictate(in: app, field: own).text)
+
+        // The return key of the keys.
+        let before = fieldText(own)
+        let lines = { (text: String) in text.filter { $0 == "\n" }.count }
+        XCTAssertEqual(key("return").stringValue, "return")
+        key("return").tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        XCTAssertEqual(lines(fieldText(own)), lines(before) + 1, "The return key of the keys did not start a new line")
+        key("x").tap()
+        Thread.sleep(forTimeInterval: 0.4)
+        XCTAssertEqual(fieldText(own).count, before.count + 2, "A key typed after return did not add exactly one character")
+
+        // Hidden here, hidden there.
+        showKeys(false)
+        let (again, _) = focusRemindersField()
+        showStrip(in: again)
+        XCTAssertTrue(expandButton.waitForExistence(timeout: 5))
+        XCTAssertEqual(expandButton.stringValue, "collapsed", "Back in the first app the keys were shown again")
+        XCTAssertFalse(key("space").exists, "Back in the first app the keys were shown again")
+    }
+
     /// After a dictation the bar is what it was before it: no Undo (cancel covers a dictation gone wrong,
     /// the delete key covers edits), and its keys all there, on screen and apart from each other.
     func testNoUndoAfterADictation() {

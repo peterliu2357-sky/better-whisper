@@ -1,7 +1,7 @@
 import SwiftUI
 import WisperCore
 
-/// One row: switch keyboard, preview, record.
+/// The dictation bar: switch keyboard, show or hide the keys, preview, record.
 struct KeyboardStripView: View {
     @ObservedObject var model: KeyboardModel
     let switchKeyboard: () -> Void
@@ -21,19 +21,31 @@ struct KeyboardStripView: View {
     var body: some View {
         HStack(spacing: 10) {
             Button(action: switchKeyboard) {
-                Image(systemName: "keyboard")
+                Image(systemName: "globe")
                     .font(.system(size: 20))
-                    .frame(width: 44, height: 44)
+                    .frame(width: 40, height: 44)
                     .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
             }
             .accessibilityLabel("Switch keyboard")
+
+            // Keys or no keys is the user's to choose; it stays as they left it, in every app.
+            Button(action: model.toggleExpanded) {
+                Image(systemName: model.isExpanded ? "keyboard.chevron.compact.down" : "keyboard")
+                    .font(.system(size: 18))
+                    .frame(width: 40, height: 44)
+                    .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
+            }
+            .accessibilityIdentifier("expand-button")
+            .accessibilityLabel(model.isExpanded ? "Hide keys" : "Show keys")
+            .accessibilityValue(model.isExpanded ? "expanded" : "collapsed")
 
             preview
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("dictation-status")
 
-            if !isListening {
+            // With the keys shown, delete and return are among them.
+            if !isListening, !model.isExpanded {
                 // Not a Button: it has to know when the finger goes down and when it lifts, to repeat while held.
                 Image(systemName: "delete.left")
                     .font(.system(size: 18))
