@@ -136,21 +136,7 @@ struct KeyboardStripView: View {
         case .needsFullAccess:
             hint("Turn on Allow Full Access in Settings → General → Keyboard → Keyboards → BetterWisper")
         case .ready(let text):
-            if model.canUndo {
-                HStack(spacing: 8) {
-                    hint("Inserted")
-                    Button(action: model.undoTapped) {
-                        Label("Undo", systemImage: "arrow.uturn.backward")
-                            .font(.callout.weight(.medium))
-                            .padding(.horizontal, 12)
-                            .frame(height: 34)
-                            .background(.thinMaterial, in: Capsule())
-                    }
-                    .accessibilityIdentifier("undo-button")
-                }
-            } else {
-                hint(text)
-            }
+            hint(text)
         case .sending(let text):
             hint(text)
         case .openingApp:

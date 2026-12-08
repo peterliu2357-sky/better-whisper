@@ -104,7 +104,7 @@ final class DeviceE2ETests: E2ECase {
         switchToSystemKeyboardAndBack(in: reminders)
         blindRound("after switching to the system keyboard and back", in: reminders, field: third)
 
-        // The delete key and Undo, on whatever text is there now.
+        // The delete key, on whatever text is there now.
         let full = fieldText(third)
         let delete = keyboard.descendants(matching: .any).matching(identifier: "delete-button").firstMatch
         if delete.waitForExistence(timeout: 5) {
