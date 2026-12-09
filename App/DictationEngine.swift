@@ -99,10 +99,10 @@ final class DictationEngine: ObservableObject {
             center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.sleep(because: "media services reset") }
             },
-            center.addObserver(forName: .AVAudioEngineConfigurationChange, object: capture.engineForNotifications, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.recoverFromRouteChange() }
-            },
         ]
+        capture.onConfigurationChange = { [weak self] in
+            MainActor.assumeIsolated { self?.recoverFromRouteChange() }
+        }
         capture.onAudioTick = { [store] in store.heartbeat = Date() }
         capture.onTrouble = { [store] note in store.log(.app, note) }
         capture.onLevel = { [store, meter] rms in

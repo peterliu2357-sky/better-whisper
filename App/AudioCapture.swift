@@ -5,18 +5,35 @@ import WisperCore
 final class AudioCapture: @unchecked Sendable {
     static let sampleRate: Double = 16_000
 
-    private let engine = AVAudioEngine()
+    /// A new one for every start. An engine keeps the hardware format it first saw, and one made
+    /// before another app changed the route or the sample rate can refuse to start on the new one.
+    private var engine = AVAudioEngine()
+    private var configurationObserver: NSObjectProtocol?
     private let lock = NSLock()
     private var samples: [Float] = []
     private var isCollecting = false
     private var lastTick = Date.distantPast
 
-    #if DEBUG
     init() {
+        #if DEBUG
         // Read at launch, so that a test's choice of recording holds from the first moment.
         _ = Self.testSamples
+        #endif
+        configurationObserver = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main) { [weak self] note in
+            // Only the engine in use counts: one that was replaced may still say goodbye.
+            guard let self, (note.object as AnyObject?) === self.currentEngine else { return }
+            self.onConfigurationChange?()
+        }
     }
-    #endif
+
+    deinit {
+        if let configurationObserver { NotificationCenter.default.removeObserver(configurationObserver) }
+    }
+
+    private var currentEngine: AVAudioEngine { lock.withLock { engine } }
+
+    /// Called on the main thread when iOS stopped the engine because the route or its format changed.
+    var onConfigurationChange: (() -> Void)?
 
     /// Called from the audio thread about twice a second while the engine delivers audio.
     /// It is the proof that the session is alive: a background app's main thread is throttled.
@@ -43,11 +60,12 @@ final class AudioCapture: @unchecked Sendable {
                 do {
                     try installTapAndStart()
                     return
-                } catch CaptureError.microphoneNotReady(let reason) where attempt < Self.startAttempts {
-                    onTrouble?("microphone not ready (attempt \(attempt)): \(reason)")
+                } catch let error as CaptureError where error.isWorthRetrying && attempt < Self.startAttempts {
+                    onTrouble?("microphone not ready (attempt \(attempt)): \(error.failureReason ?? "") [\(Self.describe(session))]")
                     attempt += 1
                     Thread.sleep(forTimeInterval: 0.3)
                 } catch {
+                    onTrouble?("microphone did not start: \((error as? CaptureError)?.failureReason ?? "\(error)") [\(Self.describe(session))]")
                     try? session.setActive(false, options: .notifyOthersOnDeactivation)
                     throw error
                 }
@@ -56,14 +74,30 @@ final class AudioCapture: @unchecked Sendable {
     }
     private static let startAttempts = 3
 
+    /// The route and rates at the moment of trouble, for the diagnostics log. Kinds of ports only:
+    /// their names can be a person's.
+    private static func describe(_ session: AVAudioSession) -> String {
+        let route = session.currentRoute
+        let inputs = route.inputs.map(\.portType.rawValue).joined(separator: "+")
+        let outputs = route.outputs.map(\.portType.rawValue).joined(separator: "+")
+        return "in \(inputs) out \(outputs) rate \(Int(session.sampleRate)) other audio \(session.isOtherAudioPlaying)"
+    }
+
+    /// Lets go of the engine in use and makes the next one.
+    private func replaceEngine() {
+        let old = engine
+        try? BWExceptionCatcher.perform {
+            old.inputNode.removeTap(onBus: 0)
+            old.stop()
+        }
+        let new = AVAudioEngine()
+        lock.withLock { engine = new }
+    }
+
     /// Brings the engine back after iOS stopped it for a route change, such as headphones connecting.
     /// The session stays as it is: reconfiguring it from the background fails.
     func restartEngine() throws {
         try engineLock.withLock {
-            try? BWExceptionCatcher.perform {
-                engine.inputNode.removeTap(onBus: 0)
-                engine.stop()
-            }
             try installTapAndStart()
         }
     }
@@ -78,6 +112,8 @@ final class AudioCapture: @unchecked Sendable {
         let conversion = Conversion(to: outputFormat)
         var hasInput = false
         var startError: Error?
+        replaceEngine()
+        let engine = engine
         do {
             try BWExceptionCatcher.perform {
                 let input = engine.inputNode
@@ -95,7 +131,12 @@ final class AudioCapture: @unchecked Sendable {
                     self?.append(buffer, conversion: conversion)
                 }
                 engine.prepare()
-                do { try engine.start() } catch { startError = error }
+                do {
+                    #if DEBUG
+                    try Self.throwTestStartFault()
+                    #endif
+                    try engine.start()
+                } catch { startError = error }
             }
         } catch {
             throw CaptureError.microphoneNotReady(error.localizedDescription)
@@ -103,7 +144,8 @@ final class AudioCapture: @unchecked Sendable {
         guard hasInput else { throw CaptureError.microphoneNotReady("the microphone has no format yet") }
         if let startError {
             try? BWExceptionCatcher.perform { engine.inputNode.removeTap(onBus: 0) }
-            throw startError
+            let error = startError as NSError
+            throw CaptureError.engineDidNotStart("\(error.domain) \(error.code)")
         }
     }
 
@@ -147,9 +189,6 @@ final class AudioCapture: @unchecked Sendable {
         _ = end()
     }
 
-    /// The engine whose configuration changes the owner should watch.
-    var engineForNotifications: AVAudioEngine { engine }
-
     func begin() {
         lock.withLock {
             samples.removeAll(keepingCapacity: true)
@@ -169,6 +208,16 @@ final class AudioCapture: @unchecked Sendable {
         guard testTapFaultsLeft > 0 else { return }
         testTapFaultsLeft -= 1
         NSException(name: .internalInconsistencyException, reason: "required condition is false: format.sampleRate == hwFormat.sampleRate (test)").raise()
+    }
+
+    /// On an iPhone, the engine can refuse to start with a Core Audio error (-10868, format not supported)
+    /// while another app's audio has the hardware in a state the engine did not expect. The simulator
+    /// never does: `BW_TEST_START_FAULTS` is how many starts fail that way before one succeeds.
+    private static var testStartFaultsLeft = Int(ProcessInfo.processInfo.environment["BW_TEST_START_FAULTS"] ?? "") ?? 0
+    private static func throwTestStartFault() throws {
+        guard testStartFaultsLeft > 0 else { return }
+        testStartFaultsLeft -= 1
+        throw NSError(domain: "com.apple.coreaudio.avfaudio", code: -10868)
     }
 
     /// End-to-end tests replace what the microphone hears with a recording, so the same sentence
@@ -248,17 +297,30 @@ final class AudioCapture: @unchecked Sendable {
         case unsupportedInputFormat
         /// With what AVAudioEngine said, for the diagnostics log.
         case microphoneNotReady(String)
+        /// The engine refused to start, with Core Audio's error, for the diagnostics log.
+        case engineDidNotStart(String)
+
+        /// Both pass by themselves when iOS has finished reconfiguring audio.
+        var isWorthRetrying: Bool {
+            switch self {
+            case .microphoneNotReady, .engineDidNotStart: true
+            case .unsupportedInputFormat: false
+            }
+        }
 
         var errorDescription: String? {
             switch self {
             case .unsupportedInputFormat: "The microphone format is not supported."
             case .microphoneNotReady: "The microphone was not ready. Try again."
+            case .engineDidNotStart: "The microphone could not start. If another app is playing or recording audio, pause it and try again."
             }
         }
 
         var failureReason: String? {
-            if case .microphoneNotReady(let reason) = self { return reason }
-            return nil
+            switch self {
+            case .microphoneNotReady(let reason), .engineDidNotStart(let reason): return reason
+            case .unsupportedInputFormat: return nil
+            }
         }
     }
 }
