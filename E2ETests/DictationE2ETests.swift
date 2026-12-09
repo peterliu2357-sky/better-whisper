@@ -703,6 +703,43 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(turnOn.exists, "The session shows as on although the microphone never started")
     }
 
+    /// On an iPhone the microphone engine can refuse to start with a Core Audio error (-10868) while
+    /// another app is playing audio. The user saw that raw error and the session stayed off. A moment
+    /// later the engine usually starts, so the session must turn on by itself; when it never starts,
+    /// the message must be a sentence a person can act on, without error codes.
+    func testMicrophoneThatCannotStartIsRetriedAndExplained() {
+        addTeardownBlock { [app] in
+            app.terminate()
+            app.launchEnvironment["BW_TEST_START_FAULTS"] = nil
+            app.launch()
+            _ = app.wait(for: .runningForeground, timeout: 10)
+        }
+        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
+        let rawError = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'avfaudio' OR label CONTAINS '10868' OR label CONTAINS[c] 'operation couldn'")).firstMatch
+
+        // Refused once: the user notices nothing.
+        app.terminate()
+        app.launchEnvironment["BW_TEST_START_FAULTS"] = "1"
+        app.launch()
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off after a launch")
+        turnOn.tap()
+        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on after the engine refused to start once")
+        XCTAssertFalse(rawError.exists, "A raw error is shown: \(rawError.label)")
+
+        // Refused every time: a sentence that says what to do, and no error code.
+        app.terminate()
+        app.launchEnvironment["BW_TEST_START_FAULTS"] = "1000"
+        app.launch()
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off after a launch")
+        turnOn.tap()
+        let message = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'microphone could not start'")).firstMatch
+        XCTAssertTrue(message.waitForExistence(timeout: 15), "No message says that the microphone could not start")
+        XCTAssertTrue(message.label.localizedCaseInsensitiveContains("another app"), "The message does not say what to do: \(message.label)")
+        XCTAssertFalse(rawError.exists, "A raw error is shown: \(rawError.label)")
+        XCTAssertTrue(turnOn.exists, "The session shows as on although the microphone never started")
+        XCTAssertEqual(app.state, .runningForeground, "BetterWisper is gone after the microphone could not start")
+    }
+
     /// While the session is on, iOS shows it as a Live Activity (Lock Screen, Dynamic Island), and
     /// takes it away when the session is turned off.
     func testSessionShowsAsALiveActivityWhileItIsOn() {
