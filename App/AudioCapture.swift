@@ -51,7 +51,7 @@ final class AudioCapture: @unchecked Sendable {
         try engineLock.withLock {
             guard !engine.isRunning else { return }
             let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker, .allowBluetoothHFP])
+            try session.setCategory(.playAndRecord, mode: .default, options: Self.sessionOptions)
             try session.setActive(true)
             // Activating the session makes iOS reconfigure audio, and for that moment the microphone
             // can refuse a tap. It is ready a moment later.
@@ -73,6 +73,15 @@ final class AudioCapture: @unchecked Sendable {
         }
     }
     private static let startAttempts = 3
+
+    /// Turning the session on must not change what the user hears from another app.
+    /// - `mixWithOthers`: their music keeps playing.
+    /// - `defaultToSpeaker`: on the phone itself it stays on the speaker instead of the earpiece.
+    /// - `allowBluetoothA2DP`, `allowAirPlay`: it stays on their headphones or AirPlay speaker, in full quality.
+    /// Not `allowBluetoothHFP`: the hands-free profile is what gives a headset's microphone, and it plays
+    /// music in telephone quality for as long as the session is on. With Bluetooth headphones the
+    /// phone's own microphone listens instead.
+    static let sessionOptions: AVAudioSession.CategoryOptions = [.mixWithOthers, .defaultToSpeaker, .allowBluetoothA2DP, .allowAirPlay]
 
     /// The route and rates at the moment of trouble, for the diagnostics log. Kinds of ports only:
     /// their names can be a person's.
