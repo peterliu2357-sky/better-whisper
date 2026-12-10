@@ -549,6 +549,58 @@ final class DictationE2ETests: E2ECase {
         XCTAssertFalse(focused.exists, "After the return key the address field still has the keyboard: nothing was submitted")
     }
 
+    /// The message fields of some chat apps ask for a send key that is off while the field is empty,
+    /// and never tell the keyboard that their text changed. After a dictation there the send key
+    /// stayed grey, and the message could not be sent without leaving the field and coming back.
+    func testReturnKeyWakesUpInAFieldThatTellsNothing() {
+        addTeardownBlock { [self] in
+            if expandButton.exists, expandButton.stringValue == "expanded" { expandButton.tap() }
+            app.terminate()
+            app.launchEnvironment["BW_TEST_QUIET_FIELD"] = nil
+            app.launch()
+            _ = app.wait(for: .runningForeground, timeout: 10)
+        }
+        app.terminate()
+        app.launchEnvironment["BW_TEST_QUIET_FIELD"] = "1"
+        app.launch()
+        // The session is turned on here, so that no record tap has to relaunch the app without the field.
+        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
+        if !turnOff.waitForExistence(timeout: 5) { turnOn.tap() }
+        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
+
+        let quiet = app.descendants(matching: .any).matching(identifier: "quiet-field").firstMatch
+        quiet.scrollToAndTap(in: app, timeout: 15)
+        showStrip(in: app)
+        showKeys(false)
+        let send = keyboard.buttons["return-button"].firstMatch
+        XCTAssertTrue(send.waitForExistence(timeout: 5), "No return key on the bar")
+        XCTAssertEqual(send.stringValue, "send")
+        XCTAssertFalse(send.isEnabled, "The send key is on although the field is empty")
+
+        // A dictation arrives: the message can be sent at once.
+        assertIsTheSentence(dictate(in: app, field: quiet).text)
+        let awake = Date().addingTimeInterval(2)
+        while !send.isEnabled, Date() < awake { usleep(100_000) }
+        XCTAssertTrue(send.isEnabled, "The send key is still off after a dictation was typed into the field")
+        send.tap()
+        Thread.sleep(forTimeInterval: 0.8)
+        XCTAssertEqual(fieldText(quiet), "", "The send key did not send")
+        XCTAssertFalse(send.isEnabled, "The send key is on although the message is gone")
+
+        // The same on the keys: a letter turns it on, deleting the letter turns it off.
+        showKeys(true)
+        let keySend = key("return")
+        XCTAssertFalse(keySend.isEnabled, "The keys' send key is on although the field is empty")
+        key("h").tap()
+        let typed = Date().addingTimeInterval(2)
+        while !keySend.isEnabled, Date() < typed { usleep(100_000) }
+        XCTAssertTrue(keySend.isEnabled, "The keys' send key is still off after a letter was typed")
+        key("delete").tap()
+        let deleted = Date().addingTimeInterval(2)
+        while keySend.isEnabled, Date() < deleted { usleep(100_000) }
+        XCTAssertFalse(keySend.isEnabled, "The keys' send key is still on after the only letter was deleted")
+    }
+
     /// In a field of several lines the return key starts a new line, and says so.
     func testReturnKeyStartsANewLine() {
         app.activate()

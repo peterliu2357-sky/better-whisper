@@ -16,6 +16,7 @@
 		3DCE27AF3D0D471864EE0D5A /* WisperCore in Frameworks */ = {isa = PBXBuildFile; productRef = A81BF5DAE1AE98BC3A2DBF55 /* WisperCore */; };
 		3FAE93F62D715EC22BF83973 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25A7C8E054A443854559B012 /* KeyboardViewController.swift */; };
 		416D90EBE2F0D178DCC17C4A /* SessionActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28CADDA0D7667C6C79B5EC29 /* SessionActivityController.swift */; };
+		432969283DDD758CD4A95427 /* QuietField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C2DEABB1A4D5C3BFF2B07FE /* QuietField.swift */; };
 		47565D2A3A10D50108337C46 /* BetterWisperLive.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 75016C23377B2D0951C67049 /* BetterWisperLive.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		4BE44602633F5A656E406917 /* KeyboardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */; };
 		4FAAFECE7BBADD3D215D90E6 /* longer.wav in Resources */ = {isa = PBXBuildFile; fileRef = FD066B0C1A7B0A0A7BDE95F5 /* longer.wav */; };
@@ -115,6 +116,7 @@
 		7F87A465900B503E632CEADC /* SessionLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLiveActivity.swift; sourceTree = "<group>"; };
 		80B3405E04AC11B5F3AE8CCB /* AudioCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCapture.swift; sourceTree = "<group>"; };
 		8606299639A03D9A6D559845 /* WisperCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = WisperCore; path = Packages/WisperCore; sourceTree = SOURCE_ROOT; };
+		8C2DEABB1A4D5C3BFF2B07FE /* QuietField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuietField.swift; sourceTree = "<group>"; };
 		988DEC42EEEFDF0CFEA9ACB9 /* english.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = english.wav; sourceTree = "<group>"; };
 		9E0C81AB0B25DC0D6154ECAD /* KeysView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeysView.swift; sourceTree = "<group>"; };
 		A38D98FCBA721CDD481D4AEF /* AudioSessionOptionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSessionOptionsTests.swift; sourceTree = "<group>"; };
@@ -176,6 +178,7 @@
 				F488A94EBF8AF004C9EEC595 /* HomeView.swift */,
 				A93BE0032279BBAC2CC61EAF /* Info.plist */,
 				CD551A6EE548EB6ECF169E8F /* OnboardingView.swift */,
+				8C2DEABB1A4D5C3BFF2B07FE /* QuietField.swift */,
 				28CADDA0D7667C6C79B5EC29 /* SessionActivityController.swift */,
 				1E5AE40C23EA71736F40049E /* SessionShortcut.swift */,
 				0A4DB1B853B08FF364B5DE06 /* Transcriber.swift */,
@@ -464,6 +467,7 @@
 				B7F981EE7903F34FEA2ADA21 /* ExceptionCatcher.m in Sources */,
 				DE75E9929ED75BCE5FCB2DE6 /* HomeView.swift in Sources */,
 				55461FF12C57A5BC4226FD31 /* OnboardingView.swift in Sources */,
+				432969283DDD758CD4A95427 /* QuietField.swift in Sources */,
 				C31C74A33E7ECB737611313C /* SessionActivity.swift in Sources */,
 				416D90EBE2F0D178DCC17C4A /* SessionActivityController.swift in Sources */,
 				1F248702C420B1E291B214E6 /* SessionShortcut.swift in Sources */,
