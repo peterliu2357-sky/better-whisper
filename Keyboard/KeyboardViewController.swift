@@ -177,6 +177,7 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         // After a delete or a return the field may be empty now. It may also need a moment to know.
+        // A field that reports nothing keeps saying what it said last, so there the key stays on.
         readReturnIsEnabled()
         returnCheck?.cancel()
         let check = DispatchWorkItem { [weak self] in self?.readReturnIsEnabled() }
