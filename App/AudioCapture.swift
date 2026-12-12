@@ -260,10 +260,6 @@ final class AudioCapture: @unchecked Sendable {
     }
     #endif
 
-    func snapshot() -> [Float] {
-        lock.withLock { samples }
-    }
-
     func end() -> [Float] {
         lock.withLock {
             isCollecting = false

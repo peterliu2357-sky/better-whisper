@@ -51,7 +51,7 @@ final class TranscriberTests: XCTestCase {
         XCTAssertFalse(text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }, "English came out as Chinese: \(text)")
     }
 
-    /// The live preview and the final pass can ask for a transcription at the same moment.
+    /// Two dictations can ask for a transcription at the same moment: one is stopped while the last is still being written.
     func testOverlappingTranscriptionsBothSucceed() async throws {
         let samples = try loadSamples(named: "mixed")
         let transcriber = Transcriber()

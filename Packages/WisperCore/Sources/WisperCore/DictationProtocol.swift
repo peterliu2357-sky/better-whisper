@@ -41,7 +41,6 @@ public struct DictationResult: Codable, Equatable, Sendable {
 
 public struct DictationStatus: Codable, Equatable, Sendable {
     public var phase: DictationPhase
-    public var partialText: String
     public var lastResult: DictationResult?
     public var errorMessage: String?
     /// The newest command the app has received. The keyboard waits for its own command to show up here.
@@ -51,14 +50,12 @@ public struct DictationStatus: Codable, Equatable, Sendable {
 
     public init(
         phase: DictationPhase = .idle,
-        partialText: String = "",
         lastResult: DictationResult? = nil,
         errorMessage: String? = nil,
         acknowledgedCommandID: UUID? = nil,
         modelIsLoading: Bool? = nil
     ) {
         self.phase = phase
-        self.partialText = partialText
         self.lastResult = lastResult
         self.errorMessage = errorMessage
         self.acknowledgedCommandID = acknowledgedCommandID

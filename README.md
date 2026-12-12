@@ -4,7 +4,7 @@ An on-device dictation keyboard for iPhone, built for speech that mixes Chinese 
 
 ## What it does
 
-- **Keyboard:** one row with a switch-keyboard button, a live preview and a record button.
+- **Keyboard:** one row with a switch-keyboard button, the state of the dictation and a record button.
 - **Transcription:** Whisper large-v3 turbo through [WhisperKit](https://github.com/argmaxinc/argmax-oss-swift), fully on the phone. There is no language to choose: each dictation is transcribed in the language it was spoken in. In Chinese, English words stay English and the characters come out Simplified (the rules are in `LanguageRules`).
 - **Cleanup:** hesitation sounds such as 嗯, 呃, um and uh are removed. Your wording is not changed.
 

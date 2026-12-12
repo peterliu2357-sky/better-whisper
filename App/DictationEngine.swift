@@ -24,7 +24,6 @@ final class DictationEngine: ObservableObject {
 
     @Published private(set) var state: State = .asleep
     @Published private(set) var modelState: ModelState = .notLoaded
-    @Published private(set) var partialText = ""
     @Published private(set) var lastText = ""
     @Published private(set) var errorMessage: String?
     @Published private(set) var levels = AudioLevels()
@@ -45,7 +44,6 @@ final class DictationEngine: ObservableObject {
     }()
     private static let minimumSamples = Int(AudioCapture.sampleRate * 0.3)
     private static let silencePeak: Float = 0.01
-    private static let maximumPreviewSamples = Int(AudioCapture.sampleRate * 30)
 
     private let store = SharedStore.appGroup
     private let capture = AudioCapture()
@@ -57,7 +55,6 @@ final class DictationEngine: ObservableObject {
     private var commandObserver: DarwinNotifier?
     private var housekeeping: Timer?
     private var audioObservers: [NSObjectProtocol] = []
-    private var previewTask: Task<Void, Never>?
     private var lastResult: DictationResult?
     private var acknowledgedCommandID: UUID?
     private var recordingBegan: Date?
@@ -222,14 +219,12 @@ final class DictationEngine: ObservableObject {
 
     func sleep(because reason: String = "turned off") {
         guard state != .asleep else { return }
-        previewTask?.cancel()
         housekeeping?.invalidate()
         housekeeping = nil
         capture.stopEngine()
         store.heartbeat = nil
         state = .asleep
         store.log(.app, "session off: \(reason)")
-        partialText = ""
         publish()
     }
 
@@ -252,7 +247,6 @@ final class DictationEngine: ObservableObject {
             Task { await loadModel() }
         }
         errorMessage = nil
-        partialText = ""
         meter.reset()
         levels = AudioLevels()
         capture.begin()
@@ -260,7 +254,6 @@ final class DictationEngine: ObservableObject {
         state = .recording
         store.log(.app, "recording")
         publish()
-        previewTask = Task { [weak self] in await self?.runPreviewLoop() }
     }
 
     func stopRecording() {
@@ -269,7 +262,6 @@ final class DictationEngine: ObservableObject {
             return
         }
         let samples = capture.end()
-        previewTask?.cancel()
         state = .transcribing
         store.log(.app, "stopped with \(samples.count) samples")
         publish()
@@ -280,15 +272,12 @@ final class DictationEngine: ObservableObject {
     func cancelRecording() {
         guard state == .recording else { return }
         _ = capture.end()
-        previewTask?.cancel()
-        partialText = ""
         state = .warm
         publish()
     }
 
     private func finish(_ samples: [Float], forKeyboard: Bool) async {
         defer {
-            partialText = ""
             if state == .transcribing { state = .warm }
             extendWarmTime()
             publish()
@@ -358,19 +347,6 @@ final class DictationEngine: ObservableObject {
         }
         #endif
         return LanguageRules.codes(fromPreferredLanguages: Locale.preferredLanguages).union(store.spokenLanguages)
-    }
-
-    /// Re-transcribes the audio so far, as fast as the model allows, for the live preview.
-    private func runPreviewLoop() async {
-        while !Task.isCancelled, state == .recording {
-            try? await Task.sleep(for: .milliseconds(700))
-            let samples = capture.snapshot()
-            guard samples.count >= Self.minimumSamples, samples.count <= Self.maximumPreviewSamples else { continue }
-            guard let text = try? await transcriber.transcribe(samples, known: knownLanguages).text else { continue }
-            guard !Task.isCancelled, state == .recording else { return }
-            partialText = FillerCleaner.clean(text)
-            publish()
-        }
     }
 
     /// Runs on the keyboard's signal and again every second, so a dropped signal only costs a second.
@@ -460,7 +436,6 @@ final class DictationEngine: ObservableObject {
         }
         store.status = DictationStatus(
             phase: phase,
-            partialText: partialText,
             lastResult: lastResult,
             errorMessage: errorMessage,
             acknowledgedCommandID: acknowledgedCommandID,

@@ -72,8 +72,8 @@ struct HomeView: View {
                         if engine.state == .recording {
                             WaveformView(levels: engine.levels).foregroundStyle(.red)
                         }
-                        Text(previewText).foregroundStyle(engine.state == .recording ? .secondary : .primary)
-                            .accessibilityIdentifier(showsLastText ? "last-text" : "preview-text")
+                        Text(tryItText).foregroundStyle(engine.state == .recording ? .secondary : .primary)
+                            .accessibilityIdentifier(showsLastText ? "last-text" : "try-it-text")
                         if !engine.lastDiagnostics.isEmpty {
                             Text("Last dictation: \(engine.lastDiagnostics)")
                                 .font(.footnote).foregroundStyle(.secondary)
@@ -116,9 +116,9 @@ struct HomeView: View {
         (engine.state == .asleep || engine.state == .warm) && !engine.lastText.isEmpty
     }
 
-    private var previewText: String {
+    private var tryItText: String {
         switch engine.state {
-        case .recording: return engine.partialText.isEmpty ? "Listening…" : engine.partialText
+        case .recording: return "Listening…"
         case .transcribing: return "Transcribing…"
         case .asleep, .warm: return engine.lastText.isEmpty ? "Your words appear here." : engine.lastText
         }

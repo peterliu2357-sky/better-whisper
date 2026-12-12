@@ -1,7 +1,7 @@
 import SwiftUI
 import WisperCore
 
-/// The dictation bar: switch keyboard, show or hide the keys, preview, record.
+/// The dictation bar: switch keyboard, show or hide the keys, what is going on, record.
 struct KeyboardStripView: View {
     @ObservedObject var model: KeyboardModel
     let switchKeyboard: () -> Void
@@ -14,7 +14,7 @@ struct KeyboardStripView: View {
         case sending(String)
         case openingApp
         case ready(String)
-        case listening(String)
+        case listening
         case transcribing
     }
 
@@ -39,7 +39,7 @@ struct KeyboardStripView: View {
             .accessibilityLabel(model.isExpanded ? "Hide keys" : "Show keys")
             .accessibilityValue(model.isExpanded ? "expanded" : "collapsed")
 
-            preview
+            message
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("dictation-status")
@@ -120,14 +120,14 @@ struct KeyboardStripView: View {
         .tint(.primary)
     }
 
-    @ViewBuilder private var preview: some View {
+    @ViewBuilder private var message: some View {
         switch display {
-        case .listening(let partial):
-            Text(partial.isEmpty ? (modelIsLoading ? "Listening… The speech model is still loading, keep talking." : "Listening…") : partial)
+        case .listening:
+            // No guess at the words while they are spoken: they come once, when the recording is stopped.
+            Text(modelIsLoading ? "Listening… The speech model is still loading, keep talking." : "Listening…")
                 .font(.callout)
-                .foregroundStyle(partial.isEmpty ? .secondary : .primary)
+                .foregroundStyle(.secondary)
                 .lineLimit(2)
-                .truncationMode(.head)
         case .transcribing:
             // Shown from the instant stop is tapped, with a running clock, so a slow model never looks like a dead one.
             TimelineView(.periodic(from: .now, by: 0.5)) { context in
@@ -201,7 +201,7 @@ struct KeyboardStripView: View {
         if model.isOpeningApp { return .openingApp }
         guard model.isAppListening else { return .ready("Tap to dictate. BetterWisper opens the first time.") }
         switch model.status.phase {
-        case .recording: return .listening(model.status.partialText)
+        case .recording: return .listening
         case .transcribing: return .transcribing
         case .idle:
             if let message = model.status.errorMessage { return .problem(message) }
