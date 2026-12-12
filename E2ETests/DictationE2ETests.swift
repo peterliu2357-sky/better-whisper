@@ -288,6 +288,33 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(result.exists, "The words recorded in the app did not come out")
     }
 
+    /// While recording, the bar shows that it listens, not a guess at the words: the guesses were
+    /// often wrong and made the bar stutter. The words come once, when the recording is stopped.
+    func testNoWordsAreShownWhileRecording() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+
+        let before = fieldText(field)
+        startRecording(in: reminders)
+        var seen: Set<String> = []
+        let deadline = Date().addingTimeInterval(E2E.speechSeconds + 5)
+        while Date() < deadline {
+            seen.insert(statusText)
+            usleep(250_000)
+        }
+        E2E.note("the bar while recording said: \(seen.sorted())")
+        XCTAssertEqual(buttonState, "recording", "The recording ended by itself")
+        for text in seen {
+            XCTAssertFalse(text.localizedCaseInsensitiveContains("meeting") || text.containsChinese, "The bar showed words while recording: \(text)")
+        }
+        XCTAssertTrue(seen.contains { $0.contains("Listening") }, "The bar never said it was listening: \(seen.sorted())")
+
+        let result = stopAndCollect(from: field, before: before)
+        E2E.note("no preview: stopToText=\(String(format: "%.1f", result.seconds))s")
+        assertIsTheSentence(result.text)
+    }
+
     /// The last dictation can be copied from the app with one tap, also after the app was closed:
     /// the way to get the words back when they did not land where they were meant to.
     func testLastDictationCanBeCopied() {
