@@ -91,6 +91,9 @@ struct HomeView: View {
                     .accessibilityIdentifier("copy-last-button")
                     TextField("Or test the keyboard here", text: $scratch, axis: .vertical)
                         .accessibilityIdentifier("scratch-field")
+                    #if DEBUG
+                    if QuietField.isWanted { QuietField().frame(height: 44) }
+                    #endif
                 }
             }
             .navigationTitle("BetterWisper")

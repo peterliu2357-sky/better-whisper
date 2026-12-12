@@ -15,6 +15,7 @@ final class KeyboardViewController: UIInputViewController {
     private var keysHeightConstraint: NSLayoutConstraint?
     private var watching: Set<AnyCancellable> = []
     private var keysAreShown = false
+    private var returnCheck: DispatchWorkItem?
     private static let barHeight: CGFloat = 64
 
     override func loadView() {
@@ -25,9 +26,15 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        model.insertText = { [weak self] text in self?.textDocumentProxy.insertText(text) }
+        model.insertText = { [weak self] text in
+            self?.textDocumentProxy.insertText(text)
+            self?.keyboardEdited(inserted: text)
+        }
         model.openApp = { [weak self] in self?.openContainingApp() }
-        model.deleteBackward = { [weak self] in self?.textDocumentProxy.deleteBackward() }
+        model.deleteBackward = { [weak self] in
+            self?.textDocumentProxy.deleteBackward()
+            self?.keyboardEdited(inserted: nil)
+        }
         model.textBeforeCursor = { [weak self] in self?.textDocumentProxy.documentContextBeforeInput }
         let haptic = UIImpactFeedbackGenerator(style: .light)
         model.tick = { haptic.impactOccurred() }
@@ -148,10 +155,34 @@ final class KeyboardViewController: UIInputViewController {
         case .join: key = .join
         default: key = .newline
         }
-        let enabled = !(proxy.enablesReturnKeyAutomatically ?? false) || proxy.hasText
         if model.returnKey != key { model.returnKey = key }
-        if model.returnIsEnabled != enabled { model.returnIsEnabled = enabled }
+        readReturnIsEnabled()
         model.fieldChanged()
+    }
+
+    /// A field can ask for a return key that is off while it is empty.
+    private func readReturnIsEnabled() {
+        let proxy = textDocumentProxy
+        let enabled = !(proxy.enablesReturnKeyAutomatically ?? false) || proxy.hasText
+        if model.returnIsEnabled != enabled { model.returnIsEnabled = enabled }
+    }
+
+    /// The keyboard itself typed or deleted. Not every field reports that back (the message fields of
+    /// some chat apps never call `textDidChange`), so the return key is brought up to date here.
+    private func keyboardEdited(inserted: String?) {
+        if let inserted, inserted != "\n", !inserted.isEmpty {
+            // Text went in, so the field is not empty, whatever it says at this instant.
+            // Should that ever be wrong, a return key that is on does no harm; one that is off blocks the user.
+            if !model.returnIsEnabled { model.returnIsEnabled = true }
+            return
+        }
+        // After a delete or a return the field may be empty now. It may also need a moment to know.
+        // A field that reports nothing keeps saying what it said last, so there the key stays on.
+        readReturnIsEnabled()
+        returnCheck?.cancel()
+        let check = DispatchWorkItem { [weak self] in self?.readReturnIsEnabled() }
+        returnCheck = check
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: check)
     }
 
     override func viewDidDisappear(_ animated: Bool) {
