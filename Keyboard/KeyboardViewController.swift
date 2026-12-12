@@ -85,7 +85,7 @@ final class KeyboardViewController: UIInputViewController {
     private func showKeys(_ expanded: Bool) {
         // Not read from the model: it announces a change before it has made it.
         keysAreShown = expanded
-        let keysHeight = expanded ? KeysView.height(isLandscape: isLandscape) : 0
+        let keysHeight = expanded ? KeysView.height(screen: (view.window?.screen ?? UIScreen.main).bounds.size) : 0
         guard keysHeightConstraint?.constant != keysHeight || keys.isHidden == expanded else { return }
         if expanded { keys.isHidden = false }
         keysHeightConstraint?.constant = keysHeight
@@ -100,11 +100,6 @@ final class KeyboardViewController: UIInputViewController {
         } completion: { _ in
             self.keys.isHidden = !self.keysAreShown
         }
-    }
-
-    private var isLandscape: Bool {
-        let screen = (view.window?.screen ?? UIScreen.main).bounds
-        return screen.width > screen.height
     }
 
     override func viewWillLayoutSubviews() {

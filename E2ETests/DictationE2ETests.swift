@@ -920,6 +920,74 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(keyboard.descendants(matching: .any).matching(identifier: "delete-button").firstMatch.waitForExistence(timeout: 3), "Without the keys the bar's delete key did not come back")
     }
 
+    /// The keys are where and as large as the system keyboard's, so that a thumb finds them where
+    /// it is used to. A picture of each keyboard is kept with the evidence.
+    func testKeysSitWhereTheSystemKeyboardsDo() {
+        let (reminders, _) = focusRemindersField()
+        showStrip(in: reminders)
+        addTeardownBlock { [self] in
+            if expandButton.exists, expandButton.stringValue == "expanded" { expandButton.tap() }
+        }
+        showKeys(true)
+        let ids = ["q", "p", "a", "l", "z", "m", "shift", "delete", "space", "return"]
+        let screen = E2E.springboard.frame
+        var ours: [String: CGRect] = [:]
+        // The simulator sometimes reports a keyboard's frames at a third of their size, near the top-left corner.
+        func onScreen(_ frame: CGRect) -> CGRect {
+            frame.minY > 200 ? frame : CGRect(x: frame.minX * 3, y: frame.minY * 3, width: frame.width * 3, height: frame.height * 3)
+        }
+        for id in ids { ours[id] = onScreen(key(id).frame) }
+        let switchKey = keyboard.buttons["Switch keyboard"].firstMatch
+        XCTAssertTrue(switchKey.exists, "The bar has no switch-keyboard button")
+        let switchFrame = onScreen(switchKey.frame)
+        let switchPoint = CGPoint(x: switchFrame.midX, y: switchFrame.midY)
+        picture("ours")
+
+        reminders.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: switchPoint.x, dy: switchPoint.y)).tap()
+        let globe = reminders.buttons.matching(NSPredicate(format: "label IN {'Next keyboard', '下一个键盘'}")).firstMatch
+        XCTAssertTrue(globe.waitForExistence(timeout: 8), "The system keyboard did not come up")
+        Thread.sleep(forTimeInterval: 1)
+        let scale = reminders.frame.width / max(reminders.keyboards.firstMatch.frame.width, 1)
+        func system(_ label: String) -> CGRect {
+            let element = reminders.keyboards.descendants(matching: .any).matching(NSPredicate(format: "label ==[c] %@ OR identifier ==[c] %@", label, label)).firstMatch
+            let frame = element.exists ? element.frame : .zero
+            return CGRect(x: frame.minX * scale, y: frame.minY * scale, width: frame.width * scale, height: frame.height * scale)
+        }
+        var theirs: [String: CGRect] = [:]
+        for id in ids { theirs[id] = system(id) }
+        picture("system")
+        E2E.dump("system-keyboard", reminders)
+        for id in ids { E2E.note("key \(id): ours \(ours[id]!) system \(theirs[id]!)") }
+
+        // On this iPhone iOS starts a keyboard's own view a few points in from the screen's edges, and
+        // nothing of it is found outside that: the keys at the edges are compared by their inner side.
+        let inset = 8.0
+        for id in ["q", "p", "a", "l", "z", "m", "shift", "delete", "return"] {
+            let (mine, its) = (ours[id]!, theirs[id]!)
+            XCTAssertGreaterThan(its.width, 0, "The system keyboard has no \(id) key to compare with")
+            XCTAssertEqual(mine.height, its.height, accuracy: 1.5, "Key \(id) is not as high as the system keyboard's")
+            XCTAssertEqual(mine.minY, its.minY, accuracy: 2, "Key \(id) is not as far down the screen as the system keyboard's")
+            if its.minX < inset {
+                XCTAssertEqual(mine.maxX, its.maxX, accuracy: 2, "Key \(id) does not end where the system keyboard's does")
+            } else if its.maxX > screen.width - inset {
+                XCTAssertEqual(mine.minX, its.minX, accuracy: 2, "Key \(id) does not start where the system keyboard's does")
+            } else {
+                XCTAssertEqual(mine.width, its.width, accuracy: 1.5, "Key \(id) is not as wide as the system keyboard's")
+                XCTAssertEqual(mine.minX, its.minX, accuracy: 2, "Key \(id) is not where the system keyboard has it")
+            }
+        }
+        XCTAssertEqual(ours["a"]!.minY - ours["q"]!.minY, theirs["a"]!.minY - theirs["q"]!.minY, accuracy: 1.5, "The rows are not as far apart as the system keyboard's")
+        XCTAssertEqual(ours["z"]!.minY - ours["a"]!.minY, theirs["z"]!.minY - theirs["a"]!.minY, accuracy: 1.5, "The rows are not as far apart as the system keyboard's")
+
+        // Leave BetterWisper's keyboard up, as every other test expects to find it.
+        chooseBetterWisperFromGlobe(in: reminders)
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 8), "BetterWisper's keyboard did not come back")
+    }
+
+    private func picture(_ name: String) {
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/keys-\(name).png"))
+    }
+
     /// Keys or no keys is the user's choice. It holds in the next app, and dictation works either way.
     func testKeysStayAsTheUserLeftThem() {
         let (reminders, _) = focusRemindersField()
