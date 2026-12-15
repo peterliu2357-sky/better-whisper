@@ -27,7 +27,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         model.insertText = { [weak self] text in
-            self?.textDocumentProxy.insertText(text)
+            TypingProbe.measure("insert") { self?.textDocumentProxy.insertText(text) }
             self?.keyboardEdited(inserted: text)
         }
         model.openApp = { [weak self] in self?.openContainingApp() }
@@ -35,7 +35,7 @@ final class KeyboardViewController: UIInputViewController {
             self?.textDocumentProxy.deleteBackward()
             self?.keyboardEdited(inserted: nil)
         }
-        model.textBeforeCursor = { [weak self] in self?.textDocumentProxy.documentContextBeforeInput }
+        model.textBeforeCursor = { [weak self] in TypingProbe.measure("context") { self?.textDocumentProxy.documentContextBeforeInput } }
         let haptic = UIImpactFeedbackGenerator(style: .light)
         model.tick = { haptic.impactOccurred() }
 
@@ -68,22 +68,17 @@ final class KeyboardViewController: UIInputViewController {
         host.didMove(toParent: self)
 
         keys.onKeyDown = { UIDevice.current.playInputClick() }
-        keys.onTap = { [weak self] action in self?.model.keyTapped(action) }
-        keys.onDeleteDown = { [weak self] in self?.model.deletePressed() }
         keys.onDeleteUp = { [weak self] in
             self?.model.deleteReleased()
             // The field reports its new text a moment after the last delete.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self?.model.fieldChanged() }
         }
-        model.$isExpanded.removeDuplicates().sink { [weak self] expanded in self?.showKeys(expanded) }.store(in: &watching)
-        model.$typing.combineLatest(model.$returnKey, model.$returnIsEnabled).sink { [weak self] typing, returnKey, enabled in
-            self?.keys.update(typing: typing, returnKey: returnKey, returnIsEnabled: enabled)
-        }.store(in: &watching)
+        model.expansionChanged = { [weak self] expanded in self?.showKeys(expanded) }
+        connect(keys, to: model).store(in: &watching)
     }
 
     /// The keyboard grows by the keys, or shrinks back to the bar.
     private func showKeys(_ expanded: Bool) {
-        // Not read from the model: it announces a change before it has made it.
         keysAreShown = expanded
         let keysHeight = expanded ? KeysView.height(screen: (view.window?.screen ?? UIScreen.main).bounds.size) : 0
         guard keysHeightConstraint?.constant != keysHeight || keys.isHidden == expanded else { return }
@@ -99,6 +94,7 @@ final class KeyboardViewController: UIInputViewController {
             self.view.layoutIfNeeded()
         } completion: { _ in
             self.keys.isHidden = !self.keysAreShown
+            self.prepareKeys()
         }
     }
 
@@ -116,9 +112,27 @@ final class KeyboardViewController: UIInputViewController {
         // iOS calls textDidChange once the field is there.
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // iOS holds back touches near the edges of the screen for its own gestures, and a lift until no tap or
+        // pan can come of it. On a keyboard that is a wait for every key out there, and letters out of order.
+        for recognizer in view.window?.gestureRecognizers ?? [] {
+            recognizer.delaysTouchesBegan = false
+            recognizer.delaysTouchesEnded = false
+        }
+        // The other layers are made while nobody is typing yet.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in self?.prepareKeys() }
+    }
+
+    /// Only for a user who has the keys open: the bar alone should stay as light as it is.
+    private func prepareKeys() {
+        guard keysAreShown else { return }
+        keys.prepareLayers()
+    }
+
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
-        readField()
+        TypingProbe.measure("readField") { readField() }
     }
 
     override func selectionDidChange(_ textInput: UITextInput?) {

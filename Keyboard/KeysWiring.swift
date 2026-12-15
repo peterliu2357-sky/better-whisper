@@ -1,0 +1,17 @@
+import Combine
+
+/// The keys show what the model says, and the model hears what the keys type.
+@MainActor
+func connect(_ keys: KeysView, to model: KeyboardModel) -> AnyCancellable {
+    keys.onTap = { [weak model] action in model?.keyTapped(action) }
+    keys.onDeleteDown = { [weak model] in model?.deletePressed() }
+    model.typingChanged = { [weak model, weak keys] in
+        guard let model else { return }
+        TypingProbe.measure("update") { keys?.update(typing: model.typing, returnKey: model.returnKey, returnIsEnabled: model.returnIsEnabled) }
+    }
+    // Announced before the model has changed, so the values come from the announcement.
+    return model.$returnKey.combineLatest(model.$returnIsEnabled).sink { [weak model, weak keys] returnKey, enabled in
+        guard let model else { return }
+        keys?.update(typing: model.typing, returnKey: returnKey, returnIsEnabled: enabled)
+    }
+}

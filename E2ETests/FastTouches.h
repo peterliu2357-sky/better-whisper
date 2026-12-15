@@ -1,0 +1,20 @@
+#import <Foundation/Foundation.h>
+#import <CoreGraphics/CoreGraphics.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+/// One finger: where it goes down, when, and when it lifts, in seconds from the start.
+@interface FastTouch : NSObject
+@property (nonatomic) CGPoint point;
+@property (nonatomic) NSTimeInterval down;
+@property (nonatomic) NSTimeInterval up;
+- (instancetype)initWithPoint:(CGPoint)point down:(NSTimeInterval)down up:(NSTimeInterval)up;
+@end
+
+/// Plays touches that overlap, as two thumbs make them. XCUITest's public taps wait for the app to be
+/// idle between them, so they can neither overlap nor be fast. Test code only.
+@interface FastTouches : NSObject
++ (BOOL)play:(NSArray<FastTouch *> *)touches error:(NSError **)error;
+@end
+
+NS_ASSUME_NONNULL_END

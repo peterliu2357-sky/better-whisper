@@ -71,7 +71,7 @@ STATUS=$?
 
 # Evidence: the event log the app and the keyboard both write.
 GROUP=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" groups 2>/dev/null | awk '{print $2}' | head -1)
-[ -n "$GROUP" ] && cp "$GROUP/Dictation/events.log" "$OUT/events.log" 2>/dev/null
+[ -n "$GROUP" ] && cp "$GROUP/Dictation/events.log" "$GROUP/Dictation/typing-probe.log" "$OUT/" 2>/dev/null
 
 grep -E "Test Case .*(passed|failed)|error:|XCTAssert|\*\* TEST" "$OUT/xcodebuild.log"
 

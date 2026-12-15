@@ -1,4 +1,5 @@
 import Foundation
+import QuartzCore
 import WisperCore
 
 /// What the field's return key means. Apps choose it; the strip shows it so the user knows what a tap will do.
@@ -49,14 +50,26 @@ final class KeyboardModel: ObservableObject {
     @Published var returnIsEnabled = true
 
     /// Whether the keys are shown under the bar. Kept in shared storage, so it is the same in every app.
-    @Published private(set) var isExpanded = false
-    /// The layer and shift state of the keys.
-    @Published private(set) var typing = Typing()
+    @Published private(set) var isExpanded = false {
+        didSet { if isExpanded != oldValue { expansionChanged(isExpanded) } }
+    }
+    /// The keys came or went. Called once the change is made: laying out the keyboard during the announcement
+    /// would draw the bar as it was, and leave it so.
+    var expansionChanged: (Bool) -> Void = { _ in }
+    /// The layer and shift state of the keys. Not published: the dictation bar does not depend on it,
+    /// and would draw itself again for every letter.
+    private(set) var typing = Typing() {
+        didSet { if typing.layer != oldValue.layer || typing.shift != oldValue.shift { typingChanged() } }
+    }
+    /// The keys have to look different now.
+    var typingChanged: () -> Void = {}
     /// What the field asks for: capitals at the start of sentences, of words, always or never.
-    var capitalization = Capitalization.sentences
+    var capitalization = Capitalization.sentences {
+        didSet { if capitalization != oldValue { settledFor = nil } }
+    }
     /// A field for numbers starts on the number keys.
     var fieldWantsNumbers = false {
-        didSet { if fieldWantsNumbers != oldValue { typing = Typing(startingLayer: fieldWantsNumbers ? .numbers : .letters) } }
+        didSet { if fieldWantsNumbers != oldValue { settledFor = nil; typing = Typing(startingLayer: fieldWantsNumbers ? .numbers : .letters) } }
     }
 
     var insertText: (String) -> Void = { _ in }
@@ -72,8 +85,16 @@ final class KeyboardModel: ObservableObject {
     private var loggedBeingInactive = false
     private var store: SharedStore?
     private var statusObserver: DarwinNotifier?
-    private var poll: Timer?
+    private var poll: StatusWatch?
     private var levelPoll: Timer?
+    /// The text before the cursor as these keys have left it. The app being typed into hears of every key
+    /// a moment later and reports back later still, so while someone types, what it says is old.
+    private var typed: (text: String, at: CFTimeInterval)?
+    private var recheckIsDue = false
+    /// The text shift was last settled for. Until the text is another one, shift is how the user wants it.
+    private var settledFor: String?
+    /// The app has caught up after this long without a key.
+    private static let settling: CFTimeInterval = 0.4
     /// Set when a stop or cancel went unanswered: until the app's heartbeat moves again, its last
     /// status is not to be believed, and the next tap starts over instead of sending another stop.
     private var presumedDeadSince: Date?
@@ -95,18 +116,30 @@ final class KeyboardModel: ObservableObject {
     }
 
     private func beginPolling() {
-        poll?.invalidate()
-        levelPoll?.invalidate()
+        poll?.stop()
         statusObserver = DarwinNotifier(name: SharedConfig.statusNotification) { [weak self] in
             MainActor.assumeIsolated { self?.refresh() }
         }
         // The heartbeat goes stale silently when iOS suspends the app, and a signal can be dropped, so also poll.
-        poll = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refresh() }
+        // It looks from a thread of its own, and comes to this one, where the keys are, only with news.
+        guard let store else { return }
+        poll = StatusWatch(store: store, keyboard: instanceID) { [weak self] in
+            MainActor.assumeIsolated {
+                // It may have been on its way when the keyboard went off screen.
+                guard let self, self.poll != nil else { return }
+                TypingProbe.measure("poll") { self.refresh() }
+            }
         }
-        levelPoll = Timer.scheduledTimer(withTimeInterval: 0.03, repeats: true) { [weak self] _ in
+    }
+
+    /// The waveform is drawn while recording, and only then is there anything to read for it.
+    private func pollLevels(_ wanted: Bool) {
+        guard wanted != (levelPoll != nil) else { return }
+        levelPoll?.invalidate()
+        levelPoll = wanted ? Timer.scheduledTimer(withTimeInterval: 0.03, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshLevels() }
-        }
+        } : nil
+        if !wanted { refreshLevels() }
     }
 
     /// A tap proves this keyboard is the one on screen, whatever iOS did or did not tell it about
@@ -125,10 +158,9 @@ final class KeyboardModel: ObservableObject {
 
     func stop() {
         statusObserver = nil
-        poll?.invalidate()
+        poll?.stop()
         poll = nil
-        levelPoll?.invalidate()
-        levelPoll = nil
+        pollLevels(false)
         pending = nil
         deleteReleased()
     }
@@ -139,7 +171,7 @@ final class KeyboardModel: ObservableObject {
     func deletePressed() {
         guard deleteRepeat == nil else { return }
         tick()
-        deleteBackward()
+        delete(1)
         let began = Date()
         deleteHeldSince = began
         deleteRepeat = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
@@ -148,8 +180,8 @@ final class KeyboardModel: ObservableObject {
                 let held = Date().timeIntervalSince(since)
                 guard held >= 0.4 else { return }
                 // After two seconds, whole words at a time.
-                let count = held < 2 ? 1 : max(1, wordLength(before: self.textBeforeCursor() ?? ""))
-                for _ in 0..<count { self.deleteBackward() }
+                let count = held < 2 ? 1 : max(1, wordLength(before: self.before ?? ""))
+                self.delete(count)
             }
         }
     }
@@ -158,14 +190,17 @@ final class KeyboardModel: ObservableObject {
     func returnTapped() {
         guard returnIsEnabled else { return }
         tick()
+        insert("\n")
         store?.log(.keyboard, "tap return (\(returnKey.rawValue))")
-        insertText("\n")
     }
 
     func deleteReleased() {
+        guard deleteRepeat != nil else { return }
         deleteRepeat?.invalidate()
         deleteRepeat = nil
         deleteHeldSince = nil
+        // Deleting back to the start of a sentence brings the capital back.
+        if let typed { settleShift(for: typed.text) }
     }
 
     // MARK: Keys
@@ -179,27 +214,81 @@ final class KeyboardModel: ObservableObject {
     }
 
     /// A key was tapped. Delete is not among them: it has its own press and release, to repeat while held.
+    /// The text goes out first; the keys and the log come after it.
     func keyTapped(_ action: KeyAction) {
-        if case .returnKey = action {
-            guard returnIsEnabled else { return }
-            _ = typing.tap(action, before: textBeforeCursor(), capitalization: capitalization, now: Date())
-            store?.log(.keyboard, "key return (\(returnKey.rawValue))")
-            insertText("\n")
-            return
-        }
-        for edit in typing.tap(action, before: textBeforeCursor(), capitalization: capitalization, now: Date()) {
+        if case .returnKey = action, !returnIsEnabled { return }
+        var next = typing
+        let edits = next.tap(action, before: before, capitalization: capitalization, now: Date())
+        for edit in edits {
             switch edit {
-            case .insert(let text): insertText(text)
-            case .delete(let count): for _ in 0..<count { deleteBackward() }
+            case .insert(let text): insert(text)
+            case .delete(let count): delete(count)
             }
         }
+        if case .returnKey = action { insert("\n") }
+        typing = next
+        if case .returnKey = action { store?.log(.keyboard, "key return (\(returnKey.rawValue))") }
     }
 
     /// The text or the cursor changed, or another field got the keyboard: the next letter may need a capital.
     func fieldChanged() {
+        if let typed {
+            let quiet = CACurrentMediaTime() - typed.at
+            guard quiet >= Self.settling else {
+                // Most likely this is the app reporting a key from a moment ago. Look once the typing pauses.
+                guard !recheckIsDue else { return }
+                recheckIsDue = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + Self.settling - quiet + 0.01) { [weak self] in
+                    self?.recheckIsDue = false
+                    self?.fieldChanged()
+                }
+                return
+            }
+            self.typed = nil
+        }
+        let before = textBeforeCursor()
+        guard !isSettled(for: before ?? "") else { return }
+        settleShift(for: before)
+    }
+
+    private func settleShift(for before: String?) {
+        settledFor = before ?? ""
         var next = typing
-        next.textChanged(before: textBeforeCursor(), capitalization: capitalization)
+        next.textChanged(before: before, capitalization: capitalization)
         if next != typing { typing = next }
+    }
+
+    /// The app may tell less of the text than these keys remember, or more.
+    private func isSettled(for text: String) -> Bool {
+        guard let settledFor else { return false }
+        let length = min(settledFor.count, text.count)
+        return length == 0 ? settledFor.count == text.count : settledFor.suffix(length) == text.suffix(length)
+    }
+
+    /// The text before the cursor: from these keys while they are being used, otherwise from the app.
+    private var before: String? {
+        // When these keys have deleted all they knew of, the app knows what comes before it.
+        if let typed, !typed.text.isEmpty, CACurrentMediaTime() - typed.at < Self.settling { return typed.text }
+        return textBeforeCursor()
+    }
+
+    private func insert(_ text: String) {
+        let before = before ?? ""
+        insertText(text)
+        // The end of it is all that the rules look at.
+        remember(String((before + text).suffix(200)))
+    }
+
+    private func delete(_ count: Int) {
+        let before = before
+        for _ in 0..<count { deleteBackward() }
+        // Where the app does not tell its text, there is nothing to take a character from.
+        if let before { remember(String(before.dropLast(count))) } else { typed = nil }
+    }
+
+    private func remember(_ text: String) {
+        typed = (text, CACurrentMediaTime())
+        settledFor = text
     }
 
     func recordTapped() {
@@ -230,24 +319,31 @@ final class KeyboardModel: ObservableObject {
         let command = DictationCommand(kind: kind, issuedAt: now)
         store.command = command
         pending = PendingCommand(command: command, appWasListening: appWasListening)
+        poll?.isBusy = true
         DarwinNotifier.post(SharedConfig.commandNotification)
     }
 
     private func refresh() {
         guard let store else { return }
         let now = Date()
-        status = store.status
+        // Only what is different is announced: the bar draws itself again each time.
+        let latest = store.status
+        if status != latest { status = latest }
+        pollLevels(status.phase == .recording)
         if let since = presumedDeadSince, let heartbeat = store.heartbeat, heartbeat > since {
             // It was only stalled. What it says counts again.
             store.log(.keyboard, "the app is answering again")
             presumedDeadSince = nil
             notice = nil
         }
-        isAppListening = store.isAppListening(now: now) && presumedDeadSince == nil
+        let listening = store.isAppListening(now: now) && presumedDeadSince == nil
+        if isAppListening != listening { isAppListening = listening }
         if status.phase == .transcribing, stoppedAt == nil { stoppedAt = now }
-        if status.phase != .transcribing, pending?.command.kind != .stop { stoppedAt = nil }
-        if isAppListening { isOpeningApp = false }
+        if status.phase != .transcribing, pending?.command.kind != .stop, stoppedAt != nil { stoppedAt = nil }
+        if isAppListening, isOpeningApp { isOpeningApp = false }
         followUp(on: store, now: now)
+        // Something is under way that also moves on with the time, not only with news from the app.
+        poll?.isBusy = pending != nil || presumedDeadSince != nil || status.phase != .idle
         guard store.activeKeyboardID == instanceID else {
             // Another keyboard appeared after this one: the user is typing somewhere else now.
             if !loggedBeingInactive {
@@ -259,6 +355,8 @@ final class KeyboardModel: ObservableObject {
         if let result = store.takeResult(now: now) {
             store.log(.keyboard, "insert \(result.text.count) characters (keyboard \(instanceID.uuidString.prefix(4)))")
             insertText(result.text)
+            typed = nil
+            settledFor = nil
         }
     }
 

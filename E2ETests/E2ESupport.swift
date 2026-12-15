@@ -253,6 +253,11 @@ class E2ECase: XCTestCase {
     /// Long-presses the system keyboard's globe key and picks BetterWisper. Reads the screen when
     /// XCUITest can, and otherwise goes by where things were the last time.
     func chooseBetterWisperFromGlobe(in host: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        chooseFromGlobe("BetterWisper", in: host, file: file, line: line)
+    }
+
+    /// `name` as the globe key's list has it.
+    func chooseFromGlobe(_ name: String, in host: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
         let origin = host.coordinate(withNormalizedOffset: .zero)
         let globe = host.buttons.matching(NSPredicate(format: "label IN {'Next keyboard', '下一个键盘'}")).firstMatch
         if globe.waitForExistence(timeout: 5) {
@@ -265,17 +270,17 @@ class E2ECase: XCTestCase {
             return
         }
         origin.withOffset(CGVector(dx: globePoint.x, dy: globePoint.y)).press(forDuration: 1.3)
-        let entry = host.staticTexts["BetterWisper"].firstMatch
+        let entry = host.staticTexts[name].firstMatch
         if entry.waitForExistence(timeout: 5) {
             let frame = entry.frame
-            if frame.minY > 200 { Self.globeEntryPoint = CGPoint(x: frame.midX, y: frame.midY) }
-            E2E.note("globe at \(globePoint), BetterWisper entry at \(frame)")
+            if frame.minY > 200, name == "BetterWisper" { Self.globeEntryPoint = CGPoint(x: frame.midX, y: frame.midY) }
+            E2E.note("globe at \(globePoint), \(name) entry at \(frame)")
             entry.tap()
-        } else if let point = Self.globeEntryPoint {
+        } else if name == "BetterWisper", let point = Self.globeEntryPoint {
             E2E.note("globe list unreadable, tapping where BetterWisper was: \(point)")
             origin.withOffset(CGVector(dx: point.x, dy: point.y)).tap()
         } else {
-            XCTFail("BetterWisper is not in the globe key's keyboard list", file: file, line: line)
+            XCTFail("\(name) is not in the globe key's keyboard list", file: file, line: line)
         }
     }
 
