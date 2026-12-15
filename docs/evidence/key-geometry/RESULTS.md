@@ -1,0 +1,108 @@
+# Are our keys the same size and in the same place as the system keyboard's?
+
+Measured 15 December 2026 on the iPhone Duo simulator (iOS 27.2), BetterWisper 1.0 (10) against the system English (US) keyboard. Nothing in the product was changed. The tools are in `bench/key-geometry`.
+
+**Short answer: no, not 100%.**
+
+1. Phone closed and upright, the letters are drawn within about 0.5 pt of the system's. In the other three ways of holding the phone, and for `. , ? ! '` in all four, keys are off by up to 16 pt.
+2. What a tap types differs even where the drawing matches. The system keyboard moves the borders between keys depending on what was just typed. Ours never move. This is the most likely reason for typing wrong letters on ours and not on the system's.
+3. Our borders between rows sit lower than the system's. The space bar is the worst: it begins about 7 pt lower, so a thumb that lands a little high types a letter instead of a space.
+
+## 1. Where the keys are drawn
+
+Read from screenshots. Distance of our key's centre from the system's, worst key in each group, and the difference in size. Every key on every layer is in [frames.md](frames.md).
+
+| How the phone is held | Letters: centre | Letters: size | `. , ? ! '`: centre | Row distance, system / ours |
+|---|---|---|---|---|
+| Closed, upright | 0.5 pt | same | 3.5 pt | 56 / 56 |
+| Closed, sideways | 15.8 pt across, 2.3 pt up or down | inner keys 3 pt wider, Q and P 11 pt narrower, 2 pt lower | 15.7 pt | 42.3 / 40 |
+| Open, upright | 7.5 pt across, 7.3 pt up or down | 2 pt wider | 9.8 pt | 59.8 / 56 |
+| Open, sideways | 0.3 pt | 1 pt narrower | 6.7 pt | 51.7 / 51.8 |
+
+- The earlier test `testKeysSitWhereTheSystemKeyboardsDo` covers only closed and upright, only ten keys, and none of the 123 layer. That is why the rest went unnoticed.
+- The keys for open and upright were never measured before; ours are the closed phone's, stretched.
+- Closed and sideways we use the open phone's proportions, which do not fit.
+- The bottom row differs on purpose: the system has 123, globe, emoji, space, dictation, return. Ours has 123, space, return, so our space bar is about 137 pt wider on the closed phone and its middle is 23 pt further left.
+- Height of the system keyboard without its prediction bar: 245 pt closed upright, 185 closed sideways, 253 open upright, 219 open sideways. Our keys are 224, 164, 224 and 207 pt plus the 64 pt bar.
+
+## 2. What a tap types
+
+Closed, upright. About 3,000 taps one point apart along every row and nine columns, and 2,262 taps six points apart over all letters, on each keyboard. Each tap went into an empty field with autocorrect, prediction and capitals off.
+
+![Hit areas: the system keyboard above, ours below](hit-areas.png)
+
+Top: system. Bottom: ours. One colour per key; the outlines are the drawn keys.
+
+**Between keys in a row**, where the typed letter changes (x, in points):
+
+| | q/w | w/e | e/r | r/t | t/y | y/u | u/i | i/o | o/p |
+|---|---|---|---|---|---|---|---|---|---|
+| Middle of the gap | 49 | 95 | 141 | 187 | 233 | 279 | 325 | 371 | 417 |
+| Ours | 49 | 96 | 141 | 187 | 233 | 279 | 325 | 370 | 417 |
+| System, empty field | 46 | 87-92 | 148 | 194 | 225 | 271 | 324 | 362 | 424 |
+
+Even in an empty field the system makes some keys larger: e and o gain 10 to 16 pt, t loses 15.
+
+**Between rows** (y, in points):
+
+| | Row 1 / 2 | Row 2 / 3 | Row 3 / space |
+|---|---|---|---|
+| Middle of the gap | 476.5 | 532.5 | 588.5 |
+| Ours | 481 | 537 | 593 |
+| System, empty field | 457 to 484, mostly near 476 | 526 to 546, mostly near 534 | 583 to 589 |
+
+We took our borders from the frames the system reports to assistive technology. Those are not the borders it types by.
+
+**At the edges.** The system types from the very edge of the screen and from at least 6 pt above the first row. On the closed phone iOS gives our keyboard 452 of the 466 pt: 7 pt on each side typed nothing on ours. An extension cannot change that.
+
+## 3. The borders move with the text
+
+Two or more letters were typed, then one tap near a border. Letters on the left of the line won up to the given distance from the middle between the two keys. Steps of 3 pt, so each value is good to 1.5 pt.
+
+| Border | After | Border moved | After | Border moved |
+|---|---|---|---|---|
+| e / r | `th` | +4.5 to +7.5 (e larger) | `fo` | -7.5 (r larger) |
+| w / e | `th` | -7.5 (e larger) | `ho` | +7.5 (w larger) |
+| u / i | `q` | +7.5 (u larger) | `th` | -7.5 (i larger) |
+| y / u | `q` | -7.5 (u larger) | `the` | +7.5 (y larger) |
+| o / p | `t` | +7.5 (o larger) | `hel` | -7.5 (p larger) |
+| a / s | `th` | +7.5 (a larger) | `i` | -7.5 (s larger) |
+| n / m | `a` | +7.5 (n larger) | `fro` | -4.5 to -7.5 (m larger) |
+| e / d (up and down) | `th` | +13.5 (e larger) | `an` | -7.5 to -10.5 (d larger) |
+
+- The same tap can therefore type either letter within a band of about 15 pt sideways and 21 to 24 pt up and down. A key is 40 pt wide.
+- It is not autocorrect: the result is the same with autocorrect switched off, and the letter is already right when it appears.
+- There is a limit. Sideways no border moved more than 7.5 pt, so a tap within about 15 pt of a key's centre always typed that key.
+- g / h after `n` moved by different amounts in the two runs, and g / b gave no usable result, because h wins at the point where the three keys meet.
+
+## 4. How each keyboard decides
+
+| | System | Ours |
+|---|---|---|
+| Which row | depends on place and text | the nearest row (`KeysView.key(at:)`) |
+| Which key | depends on place and text | the cell the finger is in, fixed |
+| Down or up | the key under the finger when it lifts | the same |
+| Finger slips 4 to 18 pt into the next key | types the next key | the same |
+| Place used | not visible from outside | the plain touch location; no correction, no prediction |
+
+The slip test is the same on both, so it does not explain the wrong letters.
+
+## 5. What to do
+
+| | Change | Gain | Risk | Size | How to test |
+|---|---|---|---|---|---|
+| a | Borders between rows 5 pt higher, space 7 pt higher | fewer letters typed instead of a space | very low | S | tap columns, compare with the table above |
+| b | Right sizes for the three other ways of holding the phone, and for `. , ? ! '` | keys where the thumb expects them | low | S to M | this audit as an E2E test in all four |
+| c | Borders that follow the text: letter statistics for English, built into the keyboard, at most 7.5 pt sideways and about 12 pt up or down | the largest one for wrong letters | medium: names, codes and Chinese pinyin could suffer; the limit and an off state where the field is for codes keep it safe | M | the prefix test of section 3, plus a test that a tap within 15 pt of a centre always types that key |
+| d | A fixed shift per key for how thumbs land | unknown | low | S | only from real typing on a phone |
+| e | Autocorrect | large, but a different thing: it repairs words afterwards | medium | L | see PARITY.md |
+
+Order: a and b together, then c, then e. Leave d until there is data from a phone. c needs only a small table and the text our keyboard already remembers, so it costs no request to the app for each key.
+
+## What this does not show
+
+- It is the simulator. Taps are exact points; a thumb is a blurred patch and iOS may treat it differently on a phone. The 13 Pro Max was not connected, so nothing was checked on a real device.
+- The system keyboard learns from its user. Peter's phone will have different borders from a simulator that has hardly been used. These runs also taught the simulator a few nonsense words.
+- Hit areas and moving borders were measured closed and upright only; in the other three states only the drawn keys were.
+- How the system decides is inferred from what it typed.
+- One correction to the fast typing tests of 1.0 (10): the tool that plays the touches leaves out pauses, so the runs labelled 8 to 20 keys a second were really about 12 to 30. The result, nothing lost, stands.

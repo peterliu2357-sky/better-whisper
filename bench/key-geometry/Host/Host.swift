@@ -1,0 +1,80 @@
+import SwiftUI
+import UIKit
+
+/// A field that writes down everything a keyboard does to it. It exists only to measure keyboards.
+@main struct KeyBenchHost: App {
+    var body: some Scene { WindowGroup { Field().frame(height: 60).padding(.top, 40).frame(maxHeight: .infinity, alignment: .top) } }
+}
+
+private let env = ProcessInfo.processInfo.environment
+
+struct Field: UIViewRepresentable {
+    func makeUIView(context: Context) -> LoggedField { LoggedField() }
+    func updateUIView(_ view: LoggedField, context: Context) {}
+}
+
+final class LoggedField: UITextView, UITextViewDelegate {
+    private let log = FileHandle(forWritingAtPath: env["BENCH_LOG"] ?? "/dev/null")
+    /// After this long without a change the field is emptied. 0: at once.
+    private let idle = Double(env["BENCH_IDLE"] ?? "0") ?? 0
+    private var clearing: DispatchWorkItem?
+
+    init() {
+        super.init(frame: .zero, textContainer: nil)
+        accessibilityIdentifier = "bench-field"
+        backgroundColor = .secondarySystemBackground
+        delegate = self
+        autocapitalizationType = .none
+        let assisted = env["BENCH_ASSISTED"] == "1"
+        if let n = Int(env["BENCH_CAPITALS"] ?? "") { autocapitalizationType = UITextAutocapitalizationType(rawValue: n)! }
+        if let n = Int(env["BENCH_TYPE"] ?? "") { keyboardType = UIKeyboardType(rawValue: n)! }
+        if let n = Int(env["BENCH_RETURN"] ?? "") { returnKeyType = UIReturnKeyType(rawValue: n)! }
+        if let n = Int(env["BENCH_LOOK"] ?? "") { keyboardAppearance = UIKeyboardAppearance(rawValue: n)! }
+        if env["BENCH_AUTO_RETURN"] == "1" { enablesReturnKeyAutomatically = true }
+        if env["BENCH_SECURE"] == "1" { isSecureTextEntry = true }
+        autocorrectionType = assisted ? .yes : .no
+        spellCheckingType = assisted ? .yes : .no
+        inlinePredictionType = assisted ? .yes : .no
+        // As a field that says nothing about itself, for seeing what the keyboard does by default.
+        if env["BENCH_PLAIN"] == "1" {
+            autocorrectionType = .default; spellCheckingType = .default; inlinePredictionType = .default
+        } else {
+            smartQuotesType = .no; smartDashesType = .no; smartInsertDeleteType = .no
+        }
+        if let text = env["BENCH_TEXT"] { self.text = text }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            self.write("modes", UITextInputMode.activeInputModes.map { $0.value(forKey: "identifier") as? String ?? "?" }.joined(separator: " "))
+            self.becomeFirstResponder()
+        }
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    /// Brings up the keyboard asked for, whichever was used last.
+    override var textInputMode: UITextInputMode? {
+        let wanted = env["BENCH_KEYBOARD"] ?? "en_US"
+        return UITextInputMode.activeInputModes.first { ($0.value(forKey: "identifier") as? String)?.hasPrefix(wanted) == true } ?? super.textInputMode
+    }
+
+    private func write(_ kind: String, _ text: String) {
+        let row: [String: Any] = ["t": ProcessInfo.processInfo.systemUptime, "kind": kind, "text": text]
+        log?.seekToEndOfFile()
+        log?.write(try! JSONSerialization.data(withJSONObject: row) + Data("\n".utf8))
+    }
+
+    override func deleteBackward() { write("delete", ""); super.deleteBackward() }
+
+    func textView(_ view: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+        if !text.isEmpty { write("insert", text) }
+        return true
+    }
+
+    func textViewDidChangeSelection(_ view: UITextView) { if env["BENCH_KEEP"] == "1" { write("cursor", "\(selectedRange.location)+\(selectedRange.length)") } }
+
+    func textViewDidChange(_ view: UITextView) {
+        if env["BENCH_KEEP"] == "1" { write("text", text); return }
+        clearing?.cancel()
+        let work = DispatchWorkItem { [weak self] in if self?.text.isEmpty == false { self?.text = "" } }
+        clearing = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + idle, execute: work)
+    }
+}

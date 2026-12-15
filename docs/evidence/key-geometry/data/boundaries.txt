@@ -1,0 +1,91 @@
+sw-sys: 3028 taps, 48 of 55 batches complete, worst placing 0.18, silent 197
+row1 q 46 w / w 87 e / e 91 w / w 92 e / e 148 r / r 194 t / t 225 y / y 271 u / u 324 i / i 362 o / o 424 p /
+row2 a 76 s / s 77 a / a 79 s / s 117 d / d 165 f / f 216 g / g 248 h / h 254 g / g 255 h / h 303 j / j 342 k / k 388 l / l 391 k / k 392 l /
+row3 - 69 z / z 111 x / x 161 c / c 216 v / v 248 b / b 300 n / n 301 b / b 310 n / n 339 m / m 400 del / del 401 m / m 402 del / del 403 m / m 404 del / del 405 m / m 406 del / del 407 m / m 408 del /
+column q q 474 a / a 536 - /
+column t 5 479 ( / ( 537 ? / ? 583   /
+column p p 470 l / l 529 del / del 530 l / l 531 del / del 532 l / l 533 del / del 534 l / l 535 del / del 591 
+ /
+column a w 457 a / a 461 q / q 462 a / a 463 q / q 467 a / a 537 - /
+column g 6 479 ) / ) 488 ( / ( 491 ) / ) 494 ( / ( 495 ) / ) 513 ( / ( 516 ) / ) 517 ( / ( 528 ) / ) 529 ? / ? 586   /
+column l p 417 o / o 477 l / l 538 del / del 539 l / l 540 del / del 541 l / l 542 del / del 543 l / l 544 del / del 545 l / l 546 del /
+column z w 417 e / e 474 s / s 475 e / e 484 s / s 543 z / z 593 - /
+column b u 484 h / h 526 b / b 589   /
+column m i 426 o / o 427 i / i 461 o / o 462 i / i 463 o / o 464 i / i 482 o / o 483 k / k 530 m /
+sw-our: 3028 taps, 38 of 55 batches complete, worst placing 0.24, silent 282
+row1 - 7 q / q 49 w / w 96 e / e 141 r / r 187 t / t 233 y / y 279 u / u 325 i / i 370 o / o 417 p / p 459 - /
+row2 - 7 a / a 72 s / s 118 d / d 164 f / f 210 g / g 256 h / h 302 j / j 348 k / k 393 l / l 459 - /
+row3 - 68 z / z 118 x / x 164 c / c 210 v / v 256 b / b 302 n / n 348 m / m 398 del / del 458 - /
+column q - 422 q / q 481 a / a 537 - /
+column t - 422 5 / 5 481 ( / ( 537 ? / ? 593   /
+column p - 422 p / p 481 l / l 537 del / del 592 - / - 593 
+ /
+column a - 422 q / q 481 a / a 537 - /
+column g - 422 5 / 5 481 ( / ( 537 ? / ? 593   /
+column l - 422 p / p 481 l / l 537 del / del 589 - /
+column z - 422 w / w 481 s / s 537 z / z 593   /   594 .  / .  595   /
+column b - 422 u / u 481 h / h 537 b / b 593   /   594 .  / .  595   /
+column m - 422 o / o 481 k / k 537 m / m 593   /   595 .  / .  596   /
+
+Context, autocorrect on
+e|r after 'th'   eeeeeeeerrrrr  boundary +4.5 pt from the middle
+e|r after 'fo'   eeeerrrrrrrrr  boundary -7.5 pt from the middle
+e|r after ''     eeeeeerrrrrrr  boundary -1.5 pt from the middle
+w|e after 'th'   wwwweeeeeeeee  boundary -7.5 pt from the middle
+w|e after 'ho'   wwwwwwwwweeee  boundary +7.5 pt from the middle
+w|e after ''     wwwwwwwweeeee  boundary +4.5 pt from the middle
+u|i after 'q'    uuuuuuuuuiiii  boundary +7.5 pt from the middle
+u|i after 'th'   uuuuiiiiiiiii  boundary -7.5 pt from the middle
+u|i after ''     uuuuuu???????  boundary -1.5 pt from the middle
+y|u after 'q'    yyyyuuuuuuuuu  boundary -7.5 pt from the middle
+y|u after 'the'  yyyyyyyyyuuuu  boundary +7.5 pt from the middle
+y|u after ''     yyyyyyuuuuuuu  boundary -1.5 pt from the middle
+g|h after 't'    gggghhhhhhhhh  boundary -7.5 pt from the middle
+g|h after 'n'    ggggghhhhhhhh  boundary -4.5 pt from the middle
+g|h after ''     gggg?hhhhhhhh  boundary -7.5 pt from the middle
+o|p after 't'    ooooooooopppp  boundary +7.5 pt from the middle
+o|p after 'hel'  ooooppppppppp  boundary -7.5 pt from the middle
+o|p after ''     oooooo????ppp  boundary -1.5 pt from the middle
+a|s after 'th'   aaaaaaaaassss  boundary +7.5 pt from the middle
+a|s after 'i'    aaaasssssssss  boundary -7.5 pt from the middle
+a|s after ''     aaaaaaa??????  boundary +1.5 pt from the middle
+n|m after 'a'    nnnnnnnnnmmmm  boundary +7.5 pt from the middle
+n|m after 'fro'  nnnnmmmmmmmmm  boundary -7.5 pt from the middle
+n|m after ''     nnnnnn???mmmm  boundary -1.5 pt from the middle
+e|d after 'th'   eeeeeeeeeeedd  boundary +13.5 pt from the middle
+e|d after 'an'   eeedddddddddd  boundary -10.5 pt from the middle
+e|d after ''     eeeeeeedddddd  boundary +1.5 pt from the middle
+g|b after 'n'    ggggggbbbbbbb  boundary -1.5 pt from the middle
+g|b after 'a'    gggggggbbbbbb  boundary +1.5 pt from the middle
+g|b after ''     hhhhhhhhh??bb  boundary -19.5 pt from the middle
+Context, autocorrect off
+e|r after 'th'   eeeeeeeeerrrr  boundary +7.5 pt from the middle
+e|r after 'fo'   eeeerrrrrrrrr  boundary -7.5 pt from the middle
+e|r after ''     eeeeeerrrrrrr  boundary -1.5 pt from the middle
+w|e after 'th'   wwwweeeeeeeee  boundary -7.5 pt from the middle
+w|e after 'ho'   wwwwwwwwweeee  boundary +7.5 pt from the middle
+w|e after ''     wwwwwwwweeeee  boundary +4.5 pt from the middle
+u|i after 'q'    uuuuuuuuuiiii  boundary +7.5 pt from the middle
+u|i after 'th'   uuuuiiiiiiiii  boundary -7.5 pt from the middle
+u|i after ''     uuuuuuiiiiiii  boundary -1.5 pt from the middle
+y|u after 'q'    yyyyuuuuuuuuu  boundary -7.5 pt from the middle
+y|u after 'the'  yyyyyyyyyuuuu  boundary +7.5 pt from the middle
+y|u after ''     yyyyyyuuuuuuu  boundary -1.5 pt from the middle
+g|h after 't'    gggghhhhhhhhh  boundary -7.5 pt from the middle
+g|h after 'n'    ggggggghhhhhh  boundary +1.5 pt from the middle
+g|h after ''     gggggghhhhhhh  boundary -1.5 pt from the middle
+o|p after 't'    ooooooooopppp  boundary +7.5 pt from the middle
+o|p after 'hel'  ooooppppppppp  boundary -7.5 pt from the middle
+o|p after ''     ooooooppppppp  boundary -1.5 pt from the middle
+a|s after 'th'   aaaaaaaaassss  boundary +7.5 pt from the middle
+a|s after 'i'    aaaasssssssss  boundary -7.5 pt from the middle
+a|s after ''     aaaaaaassssss  boundary +1.5 pt from the middle
+n|m after 'a'    nnnnnnnnnmmmm  boundary +7.5 pt from the middle
+n|m after 'fro'  nnnnnmmmmmmmm  boundary -4.5 pt from the middle
+n|m after ''     nnnnnnmmmmmmm  boundary -1.5 pt from the middle
+e|d after 'th'   eeeeeeeeeeedd  boundary +13.5 pt from the middle
+e|d after 'an'   eeeeddddddddd  boundary -7.5 pt from the middle
+e|d after ''     eeeeeeedddddd  boundary +1.5 pt from the middle
+g|b after 'n'    ggggggbbbbbbb  boundary -1.5 pt from the middle
+g|b after 'a'    gggggggbbbbbb  boundary +1.5 pt from the middle
+g|b after ''     hhhhhhhhhbbbb  boundary -19.5 pt from the middle

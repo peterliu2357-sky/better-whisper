@@ -1,0 +1,182 @@
+accent-choice
+    slide to an accent             'ê' | 't'
+popup
+    g                              'g' | 'g'
+    q                              'gq' | 'gq'
+    p                              'gqp' | 'gqp'
+    space                          'gqp ' | 'gqp '
+    delete                         'gqp' | 'gqp'
+    return                         'gqp\n' | 'gqp\n'
+    shift                          'gqp\n' | 'gqp\n'
+    123                            'gqp\n' | 'gqp\n'
+    5                              'gqp\n5' | 'gqp\n5'
+slide-keys
+    f slid to h                    'fb' | 'h'
+    g slid off the top             'fb guy' | 'hy'
+    g slid to space                'fb guy b' | 'hyv'
+shift-slide
+    shift slid to a                'A' | ''
+    b                              'Ab' | 'B'
+shift-double
+    shift twice                    '' | ''
+    abc                            'ABC' | 'ABC'
+    shift                          'ABC' | 'ABC'
+    d                              'ABCd' | 'ABCd'
+shift-single
+    shift                          '' | ''
+    ab                             'Ab' | 'Ab'
+    shift again                    'Ab' | 'Ab'
+    and once more                  'Ab' | 'Ab'
+    c                              'Abc' | 'Abc'
+number-slide
+    123 slid to 5                  '5' | ''
+    then the t key                 '5t' | '5'
+number-space
+    123                            '' | ''
+    5                              '5' | '5'
+    space                          '5 ' | '5 '
+    then the t key                 '5 t' | '5 t'
+number-apostrophe
+    123                            '' | ''
+    apostrophe                     "'" | "'"
+    then the t key                 "'t" | "'5"
+number-comma
+    123                            '' | ''
+    comma                          ',' | ','
+    then the t key                 ',5' | ',5'
+number-period
+    123                            '' | ''
+    period                         '.' | '.'
+    then the t key                 '.5' | '.5'
+number-question
+    123                            '' | ''
+    question                       '?' | '?'
+    then the t key                 '?5' | '?5'
+number-quote
+    123                            '' | ''
+    quote                          '"' | '"'
+    then the t key                 '"5' | '"5'
+number-slash
+    123                            '' | ''
+    slash                          '/' | '/'
+    then the t key                 '/5' | '/5'
+number-at
+    123                            '' | ''
+    at                             '@' | '@'
+    then the t key                 '@5' | '@5'
+number-return
+    123                            '' | ''
+    return                         '\n' | '\n'
+    then the t key                 '\n5' | '\nt'
+double-space
+    hi and two fast spaces         'hi. ' | 'hi. '
+    a                              'hi. a' | 'hi. a'
+double-space-slow
+    hi                             'hi ' | 'hi '
+    wait                           'hi ' | 'hi '
+                                   'hi  ' | 'hi  '
+capitals-sentence
+    hi                             'Hi' | 'Hi'
+    123                            'Hi' | 'Hi'
+    . and space                    'Hi. ' | 'Hi. '
+    a                              'Hi. A' | 'Hi. A'
+    return                         'Hi. A\n' | 'Hi. A\n'
+    b                              'Hi. A\nB' | 'Hi. A\nB'
+capitals-words
+    ab c                           'Ab C' | 'Ab C'
+capitals-all
+    ab c                           'AB C' | 'AB C'
+smart-quotes
+    123                            '' | ''
+    quote                          '“' | '"'
+    a or its number                '“-' | '"/'
+    123 again                      '“-' | '"/'
+    quote 2                        '“-l' | '"/l'
+    two dashes                     '“-laa' | '"/laa'
+autocorrect
+    teh                            'the ' | 'teh '
+    delete after the correction    'the' | 'teh'
+    helo wrld                      'the help world ' | 'tehhelo wrld '
+contraction
+    dont im                        'don’t I’m ' | 'dont im '
+prediction-bar
+    i wan                          'I wan' | 'I wan'
+replacement
+    omw                            'On my way! ' | 'omw '
+swipe
+    swipe hello                    'hello' | 'o'
+    swipe world                    'hello world' | 'od'
+    delete once                    'hello ' | 'o'
+swipe-unassisted
+    swipe hello                    'hello' | 'o'
+trackpad
+    hold space and move left       'one two three four' | 'one two three four '
+    x                              'xone two three four' | 'one two three four x'
+delete-hold-1
+    held 1 s                       ' dolor sit amet lorem ipsum dolor sit ' (319) | 'sum dolor sit amet lorem ipsum dolor s' (316)
+delete-hold-4
+    held 5 s                       'orem ipsum dolor sit amet lorem ipsum ' (228) | 'amet lorem ipsum dolor sit amet lorem ' (141)
+delete-slide
+    delete slid left               'one two three fou' | 'one two three fo'
+shift-delete
+    shift                          'one two' | 'one two'
+    delete                         'one tw' | 'one tw'
+type-0
+    look                           '' | ''
+type-1
+    look                           '' | ...
+type-2
+    look                           '' | ...
+type-3
+    look                           '' | ...
+type-4
+    look                           '' | ...
+type-5
+    look                           '' | ...
+type-6
+    look                           '' | ...
+type-7
+    look                           '' | ...
+type-8
+    look                           '' | ...
+type-9
+    look                           '' | ...
+type-10
+    look                           '' | ...
+type-11
+    look                           '' | ...
+return-0
+    look                           '' | ...
+return-1
+    look                           '' | ...
+return-2
+    look                           '' | ...
+return-3
+    look                           '' | ...
+return-4
+    look                           '' | ...
+return-5
+    look                           '' | ...
+return-6
+    look                           '' | ...
+return-7
+    look                           '' | ...
+return-8
+    look                           '' | ...
+return-9
+    look                           '' | ...
+return-10
+    look                           '' | ...
+return-11
+    look                           '' | ...
+return-auto
+    look                           '' | ...
+    a                              'a' | ...
+secure
+    look                           '' | ...
+    ab                             '••' | ...
+dark
+    g                              'g' | ...
+    space                          'g ' | ...
+rollover
+    the quick brown fox            'the quick brown fox' | ...
