@@ -12,10 +12,19 @@ final class KeysView: UIView {
     /// A finger went down on a key: the moment for the click.
     var onKeyDown: () -> Void = {}
 
-    private var rows: [[KeyboardKey]] = []
-    private var keyViews: [String: KeyView] = [:]
-    /// Where each key takes touches: its cell of the grid, gaps included.
-    private var slots: [[(key: KeyboardKey, frame: CGRect)]] = []
+    /// The keys of one layer. They are made once and then only shown and hidden: making thirty views
+    /// while someone is typing takes longer than the next finger does to come down.
+    private final class Plane {
+        var rows: [[KeyboardKey]] = []
+        var keyViews: [String: KeyView] = [:]
+        /// Where each key takes touches: its cell of the grid, gaps included.
+        var slots: [[(key: KeyboardKey, frame: CGRect)]] = []
+        /// The size of the view and the width of the screen the slots are for.
+        var arrangedFor: [CGFloat] = []
+    }
+
+    private var planes: [KeyboardLayer: Plane] = [:]
+    private var layerShown: KeyboardLayer?
     private var touches: [UITouch: Held] = [:]
     private var shift = ShiftState.off
     private var returnKey = ReturnKey.newline
@@ -24,6 +33,8 @@ final class KeysView: UIView {
 
     private struct Held {
         var key: KeyboardKey
+        /// The key as drawn. Its layer may be gone by the time the finger lifts.
+        var view: KeyView?
         /// Shift, the layer keys and delete act when the finger goes down, not when it lifts.
         var hasActed: Bool
     }
@@ -37,7 +48,9 @@ final class KeysView: UIView {
         super.init(frame: frame)
         isMultipleTouchEnabled = true
         isExclusiveTouch = false
-        backgroundColor = .clear
+        // iOS gives a keyboard no touches where it has drawn nothing at all, so with a clear background every
+        // finger that lands between two keys is lost. This cannot be seen, and counts as drawn.
+        backgroundColor = UIColor(white: 1, alpha: 0.005)
         // The keys are the elements; the view itself is only where they are.
         isAccessibilityElement = false
         bubble.isHidden = true
@@ -48,43 +61,80 @@ final class KeysView: UIView {
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
     func update(typing: Typing, returnKey: ReturnKey, returnIsEnabled: Bool) {
-        let next = KeyboardLayout.rows(layer: typing.layer, shift: typing.shift)
+        let layerChanged = layerShown != typing.layer
+        let shiftChanged = shift != typing.shift
+        let returnChanged = self.returnKey != returnKey || self.returnIsEnabled != returnIsEnabled
+        guard layerChanged || shiftChanged || returnChanged else { return }
         shift = typing.shift
         self.returnKey = returnKey
         self.returnIsEnabled = returnIsEnabled
-        if next.map({ $0.map(\.id) }) != rows.map({ $0.map(\.id) }) {
-            // Another layer: other keys.
-            keyViews.values.forEach { $0.removeFromSuperview() }
-            keyViews = [:]
-            for key in next.joined() {
-                let view = KeyView(key: key)
-                view.activate = { [weak self] in self?.activate(key) }
-                keyViews[key.id] = view
-                insertSubview(view, belowSubview: bubble)
-            }
-            touches = [:]
+        let plane = plane(typing.layer)
+        if layerChanged {
+            // Fingers that are down keep their key: it was typed on the layer they landed on.
+            if let layerShown { planes[layerShown]?.keyViews.values.forEach { $0.isHidden = true } }
+            layerShown = typing.layer
             bubble.isHidden = true
-            setNeedsLayout()
+            plane.keyViews.values.forEach { $0.isHidden = false }
         }
-        rows = next
-        for key in next.joined() {
-            keyViews[key.id]?.show(key, shift: shift, returnKey: returnKey, returnIsEnabled: returnIsEnabled)
+        refresh(plane)
+        if layerChanged {
+            // Now, not at the next drawing: a finger may come down before that.
+            arrange(plane)
+            accessibilityElements = plane.rows.joined().compactMap { plane.keyViews[$0.id] }
         }
-        accessibilityElements = next.joined().compactMap { keyViews[$0.id] }
+    }
+
+    /// Makes the layers that are not on screen, so that going to one costs nothing while typing.
+    func prepareLayers() {
+        for layer in [KeyboardLayer.letters, .numbers, .symbols] where planes[layer] == nil {
+            let plane = plane(layer)
+            refresh(plane)
+            arrange(plane)
+        }
+    }
+
+    private func plane(_ layer: KeyboardLayer) -> Plane {
+        if let plane = planes[layer] { return plane }
+        let plane = Plane()
+        plane.rows = KeyboardLayout.rows(layer: layer, shift: shift)
+        for key in plane.rows.joined() {
+            let view = KeyView(key: key)
+            view.isHidden = true
+            view.activate = { [weak self] in self?.activate(key) }
+            plane.keyViews[key.id] = view
+            insertSubview(view, belowSubview: bubble)
+        }
+        planes[layer] = plane
+        return plane
+    }
+
+    /// Brings the keys of a layer up to date with shift and the return key. A key that stays the same is left alone.
+    private func refresh(_ plane: Plane) {
+        guard let layer = planes.first(where: { $0.value === plane })?.key else { return }
+        if layer == .letters { plane.rows = KeyboardLayout.rows(layer: layer, shift: shift) }
+        for key in plane.rows.joined() {
+            plane.keyViews[key.id]?.show(KeyFace(key: key, shift: shift, returnKey: returnKey, returnIsEnabled: returnIsEnabled))
+        }
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        guard !rows.isEmpty, bounds.width > 0 else { return }
+        // Another size: every layer is arranged again when it is shown.
+        if let layerShown, let plane = planes[layerShown] { arrange(plane) }
+    }
+
+    private func arrange(_ plane: Plane) {
         // iOS gives a keyboard less than the screen's width on some iPhones: a few points less on the
         // iPhone Duo's outer screen, a sixth less on its inner one. The system keyboard's keys are
         // measured from the screen's edges, so these are too.
         let screen = (window?.screen ?? UIScreen.main).bounds.width
+        guard bounds.width > 0, plane.arrangedFor != [bounds.width, bounds.height, screen] else { return }
+        plane.arrangedFor = [bounds.width, bounds.height, screen]
         let outset = max(0, (screen - bounds.width) / 2)
         let width = bounds.width + 2 * outset
         let metrics = KeyMetrics(width: width, isShort: bounds.height < 180)
-        slots = []
-        for (index, row) in rows.enumerated() {
+        plane.slots = []
+        for (index, row) in plane.rows.enumerated() {
             let y = metrics.top + CGFloat(index) * metrics.pitch
             var line: [(key: KeyboardKey, frame: CGRect)] = []
             for (key, span) in zip(row, metrics.spans(of: row, in: width)) {
@@ -95,21 +145,21 @@ final class KeysView: UIView {
                 // neighbour is its own, and of the gap between the rows what the system keyboard gives it.
                 let cellLeft = max(0, left - metrics.gap / 2), cellRight = min(bounds.width, right + metrics.gap / 2)
                 let slot = CGRect(x: cellLeft, y: y - 1, width: cellRight - cellLeft, height: metrics.pitch)
-                if let view = keyViews[key.id] {
+                if let view = plane.keyViews[key.id] {
                     view.frame = slot
                     view.face.frame = frame.offsetBy(dx: -slot.minX, dy: -slot.minY)
                     view.isShort = metrics.isShort
                 }
                 line.append((key, slot))
             }
-            slots.append(line)
+            plane.slots.append(line)
         }
     }
 
     // MARK: Touches
 
     private func key(at point: CGPoint) -> KeyboardKey? {
-        guard !slots.isEmpty else { return nil }
+        guard let layerShown, let slots = planes[layerShown]?.slots, !slots.isEmpty else { return nil }
         // Above the first row or below the last still means that row: fingers are not precise.
         let line = slots.min { abs($0[0].frame.midY - point.y) < abs($1[0].frame.midY - point.y) }
         // Beside a short row, the nearest key of it.
@@ -121,39 +171,43 @@ final class KeysView: UIView {
     }
 
     override func touchesBegan(_ began: Set<UITouch>, with event: UIEvent?) {
-        for touch in began {
+        // Two fingers reported at once still came down one after the other.
+        for touch in began.count > 1 ? began.sorted(by: { $0.timestamp < $1.timestamp }) : Array(began) {
+            let start = TypingProbe.now()
             // Typing with two thumbs: the next finger is down before the last one is up.
             for earlier in Array(touches.keys) { lift(earlier, types: true) }
             guard let key = key(at: touch.location(in: self)) else { continue }
-            onKeyDown()
-            var held = Held(key: key, hasActed: false)
+            defer { TypingProbe.add("down", key.id, start - touch.timestamp, TypingProbe.now() - start) }
+            var held = Held(key: key, view: keyView(key), hasActed: false)
             switch key.action {
             case .delete:
-                onDeleteDown()
                 held.hasActed = true
+                touches[touch] = held
+                press(held)
+                onDeleteDown()
             case .shift, .layer:
                 // The layer changes under the finger; what it lifts from is no longer this key.
-                touches[touch] = Held(key: key, hasActed: true)
+                held.hasActed = true
+                touches[touch] = held
                 onTap(key.action)
-                continue
             default:
-                break
+                touches[touch] = held
+                press(held)
             }
-            touches[touch] = held
-            press(key, isDown: true)
+            onKeyDown()
         }
     }
 
     override func touchesMoved(_ moved: Set<UITouch>, with event: UIEvent?) {
         for touch in moved {
-            guard let held = touches[touch], !held.hasActed else { continue }
+            guard let held = touches[touch], !held.hasActed, case .character = held.key.action else { continue }
             // Sliding to the neighbour before lifting types the neighbour, as on the system keyboard.
             guard let key = key(at: touch.location(in: self)), key.id != held.key.id else { continue }
             guard case .character = key.action else { continue }
-            guard case .character = held.key.action else { continue }
-            press(held.key, isDown: false)
-            touches[touch] = Held(key: key, hasActed: false)
-            press(key, isDown: true)
+            held.view?.release(now: true)
+            let next = Held(key: key, view: keyView(key), hasActed: false)
+            touches[touch] = next
+            press(next)
         }
     }
 
@@ -167,12 +221,16 @@ final class KeysView: UIView {
 
     private func lift(_ touch: UITouch, types: Bool) {
         guard let held = touches.removeValue(forKey: touch) else { return }
-        press(held.key, isDown: false)
+        let start = TypingProbe.now()
+        defer { TypingProbe.add(types ? "type" : "cancelled", held.key.id, 0, TypingProbe.now() - start) }
+        // The text first, what the keyboard looks like after it.
         if case .delete = held.key.action {
             onDeleteUp()
         } else if types, !held.hasActed {
             onTap(held.key.action)
         }
+        held.view?.release(now: false)
+        bubble.leave()
     }
 
     /// VoiceOver and Switch Control activate a key without touching it.
@@ -185,15 +243,39 @@ final class KeysView: UIView {
         }
     }
 
-    private func press(_ key: KeyboardKey, isDown: Bool) {
-        guard let view = keyViews[key.id] else { return }
-        view.isPressed = isDown
-        guard case .character = key.action, isDown else {
-            if !isDown { bubble.isHidden = true }
+    private func keyView(_ key: KeyboardKey) -> KeyView? {
+        layerShown.flatMap { planes[$0]?.keyViews[key.id] }
+    }
+
+    private func press(_ held: Held) {
+        guard let view = held.view else { return }
+        view.press()
+        guard case .character = held.key.action else {
+            bubble.isHidden = true
             return
         }
         // The finger covers the key, so the letter is shown above it.
         bubble.show(view.shownLabel, above: view.convert(view.face.frame, to: self), in: bounds)
+    }
+}
+
+/// A tap can be over before the screen has been drawn once. What it pressed stays visible this long,
+/// so that the eye gets its answer to every key.
+private let shortestPress: CFTimeInterval = 0.05
+
+/// Everything that decides how a key looks.
+private struct KeyFace: Equatable {
+    let key: KeyboardKey
+    /// Nil where it makes no difference.
+    let shift: ShiftState?
+    let returnKey: ReturnKey?
+    let returnIsEnabled: Bool
+
+    init(key: KeyboardKey, shift: ShiftState, returnKey: ReturnKey, returnIsEnabled: Bool) {
+        self.key = key
+        self.shift = key.action == .shift ? shift : nil
+        self.returnKey = key.action == .returnKey ? returnKey : nil
+        self.returnIsEnabled = key.action == .returnKey ? returnIsEnabled : true
     }
 }
 
@@ -203,22 +285,36 @@ final class KeysView: UIView {
 private final class KeyView: UIView {
     private let label = UILabel()
     private let icon = UIImageView()
-    private var key: KeyboardKey
     var activate: () -> Void = {}
     /// The key as drawn.
     let face = UIView()
     /// The rows are low, as on a phone held sideways: the letters are smaller.
-    var isShort = false { didSet { if isShort != oldValue, let shown { show(shown.key, shift: shown.shift, returnKey: shown.returnKey, returnIsEnabled: shown.enabled) } } }
-    private var shown: (key: KeyboardKey, shift: ShiftState, returnKey: ReturnKey, enabled: Bool)?
+    var isShort = false { didSet { if isShort != oldValue, let shown { draw(shown) } } }
+    private var shown: KeyFace?
     private(set) var shownLabel = ""
     private var isAccent = false
     /// The system keyboard's letters are a little heavier than regular and lighter than medium.
     private static let letterWeight = UIFont.Weight(rawValue: (UIFont.Weight.regular.rawValue + UIFont.Weight.medium.rawValue) / 2)
 
-    var isPressed = false { didSet { paint() } }
+    private var isPressed = false { didSet { if isPressed != oldValue { paint() } } }
+    private var pressedAt: CFTimeInterval = 0
+
+    func press() {
+        pressedAt = CACurrentMediaTime()
+        isPressed = true
+    }
+
+    func release(now: Bool) {
+        let pressed = pressedAt
+        let left = shortestPress - (CACurrentMediaTime() - pressed)
+        guard !now, left > 0 else { isPressed = false; return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + left) { [weak self] in
+            // Unless it was pressed again meanwhile.
+            if let self, self.pressedAt == pressed { self.isPressed = false }
+        }
+    }
 
     init(key: KeyboardKey) {
-        self.key = key
         super.init(frame: .zero)
         isUserInteractionEnabled = false
         // Measured on the system keyboard: a circular corner of 10 points, and no shadow.
@@ -250,9 +346,14 @@ private final class KeyView: UIView {
         return true
     }
 
-    func show(_ key: KeyboardKey, shift: ShiftState, returnKey: ReturnKey, returnIsEnabled: Bool) {
-        self.key = key
-        shown = (key, shift, returnKey, returnIsEnabled)
+    func show(_ next: KeyFace) {
+        guard next != shown else { return }
+        draw(next)
+    }
+
+    private func draw(_ next: KeyFace) {
+        shown = next
+        let key = next.key, shift = next.shift ?? .off, returnKey = next.returnKey ?? .newline, returnIsEnabled = next.returnIsEnabled
         var text: String? = key.label
         var symbol: String?
         var name = key.label
@@ -397,6 +498,7 @@ private final class KeyBubble: UIView {
         layer.shadowOpacity = 0.25
         layer.shadowRadius = 3
         layer.shadowOffset = CGSize(width: 0, height: 1)
+        isHidden = true
         label.textAlignment = .center
         label.font = .systemFont(ofSize: 32, weight: .regular)
         label.textColor = .label
@@ -406,6 +508,20 @@ private final class KeyBubble: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
+    private var shownAt: CFTimeInterval = 0
+
+    /// The finger lifted.
+    func leave() {
+        guard !isHidden else { return }
+        let shown = shownAt
+        let left = shortestPress - (CACurrentMediaTime() - shown)
+        guard left > 0 else { isHidden = true; return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + left) { [weak self] in
+            // Unless it shows another letter by now.
+            if let self, self.shownAt == shown { self.isHidden = true }
+        }
+    }
+
     func show(_ text: String, above key: CGRect, in bounds: CGRect) {
         label.text = text
         let size = CGSize(width: max(key.width * 1.5, 44), height: key.height * 1.25)
@@ -413,6 +529,9 @@ private final class KeyBubble: UIView {
         x = min(max(x, 2), bounds.width - size.width - 2)
         frame = CGRect(x: x, y: key.minY - size.height - 2, width: size.width, height: size.height)
         label.frame = self.bounds
+        // Told its outline, iOS need not work out the shadow from the pixels for every letter.
+        layer.shadowPath = UIBezierPath(roundedRect: self.bounds, cornerRadius: layer.cornerRadius).cgPath
+        shownAt = CACurrentMediaTime()
         isHidden = false
     }
 }

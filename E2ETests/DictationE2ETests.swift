@@ -984,6 +984,144 @@ final class DictationE2ETests: E2ECase {
         XCTAssertTrue(recordButton.waitForExistence(timeout: 8), "BetterWisper's keyboard did not come back")
     }
 
+    /// Two thumbs at 15 keys a second, each finger going down before the one before it has lifted.
+    /// Nothing may be missing, doubled or out of order. The system keyboard is given the same touches.
+    func testKeysTypedFastLoseNothing() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        addTeardownBlock { [self] in
+            if expandButton.exists, expandButton.stringValue == "expanded" { expandButton.tap() }
+        }
+        showKeys(true)
+        let letters = keyPoints("qwertyuiopasdfghjklzxcvbnm".map(String.init) + ["space", "layer-numbers"])
+        let sentence = "the quick brown fox jumps over the lazy dog and all of them run back home again before it rains"
+        var expected = "", wrong: [String] = []
+        for (index, rate) in [8.0, 12, 15, 20].enumerated() {
+            type(sentence + " ", on: letters, perSecond: rate)
+            expected += (index == 0 ? "The" : "the") + sentence.dropFirst(3) + " "
+            let typed = settledText(field, expecting: expected)
+            E2E.note("fast typing at \(rate)/s: \(typed == expected ? "complete" : "WRONG") \(typed.count) of \(expected.count)")
+            if typed != expected { wrong.append("\(rate)/s: \(typed)") }
+            expected = typed
+        }
+        XCTAssertEqual(wrong, [], "Text typed fast is not what was typed")
+    }
+
+    /// From a digit back to letters by way of the space bar, without a pause: the keys change under the fingers.
+    func testKeysTypedFastAcrossLayers() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        addTeardownBlock { [self] in
+            if expandButton.exists, expandButton.stringValue == "expanded" { expandButton.tap() }
+        }
+        showKeys(true)
+        var points = keyPoints("qwertyuiopasdfghjklzxcvbnm".map(String.init) + ["space", "layer-numbers"])
+        key("layer-numbers").tap()
+        XCTAssertTrue(key("5").waitForExistence(timeout: 3))
+        points.merge(keyPoints("1234567890".map(String.init))) { old, _ in old }
+        key("layer-letters").tap()
+        XCTAssertTrue(key("q").waitForExistence(timeout: 3))
+        var expected = "", wrong: [String] = []
+        for index in 0..<4 {
+            play(["m", "e", "e", "t", "space", "a", "t", "space", "layer-numbers", "5", "space", "o", "r", "space", "layer-numbers", "1", "2", "space", "p", "m", "space"], on: points, perSecond: 12)
+            expected += (index == 0 ? "M" : "m") + "eet at 5 or 12 pm "
+            let typed = settledText(field, expecting: expected)
+            E2E.note("layers \(index): \(typed == expected ? "complete" : "WRONG") \"\(typed)\"")
+            if typed != expected { wrong.append(typed) }
+            expected = typed
+        }
+        XCTAssertEqual(wrong, [], "Digits and letters typed fast are not what was typed")
+    }
+
+    /// Fingers land between keys as often as on them.
+    func testKeysTypeWhenTouchedBetween() {
+        let (reminders, field) = focusRemindersField()
+        showStrip(in: reminders)
+        addTeardownBlock { [self] in
+            if expandButton.exists, expandButton.stringValue == "expanded" { expandButton.tap() }
+        }
+        showKeys(true)
+        let frames = keyFrames(["q", "w", "a", "g", "h", "b", "space"])
+        let spots: [(String, CGPoint)] = [
+            ("between q and w", CGPoint(x: frames["q"]!.maxX, y: frames["q"]!.midY)),
+            ("between g and h", CGPoint(x: frames["g"]!.maxX, y: frames["g"]!.midY)),
+            ("between the first two rows", CGPoint(x: frames["g"]!.midX, y: frames["g"]!.minY - 2)),
+            ("between the second and third row", CGPoint(x: frames["b"]!.midX, y: frames["b"]!.minY - 2)),
+            ("between the letters and space", CGPoint(x: frames["space"]!.midX, y: frames["space"]!.minY - 2)),
+            ("beside a", CGPoint(x: frames["a"]!.minX - 6, y: frames["a"]!.midY)),
+        ]
+        var length = 0
+        var silent: [String] = []
+        for (name, point) in [("on g", CGPoint(x: frames["g"]!.midX, y: frames["g"]!.midY))] + spots {
+            FastTouches.playing([FastTouch(point: point, down: 0, up: 0.06)])
+            usleep(700_000)
+            let text = fieldText(field)
+            E2E.note("touch \(name) at \(point): \(text.count - length) character(s)")
+            if text.count != length + 1 { silent.append(name) }
+            length = text.count
+        }
+        XCTAssertEqual(silent, [], "Touches here typed nothing")
+
+        // The same fingers on the system keyboard, to know what they are worth. It may correct words, so its
+        // text is only noted.
+        let places = keyPoints("qwertyuiopasdfghjklzxcvbnm".map(String.init) + ["space"])
+        let switchFrame = keyboard.buttons["Switch keyboard"].firstMatch.frame
+        let shrunk = switchFrame.minY < 200 ? 3.0 : 1
+        reminders.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: switchFrame.midX * shrunk, dy: switchFrame.midY * shrunk)).tap()
+        let globe = reminders.buttons.matching(NSPredicate(format: "label IN {'Next keyboard', '下一个键盘'}")).firstMatch
+        XCTAssertTrue(globe.waitForExistence(timeout: 8), "The system keyboard did not come up")
+        chooseFromGlobe("English (US)", in: reminders)
+        Thread.sleep(forTimeInterval: 1)
+        for (name, point) in spots {
+            let before = fieldText(field).count
+            FastTouches.playing([FastTouch(point: point, down: 0, up: 0.06)])
+            usleep(700_000)
+            E2E.note("system keyboard, touch \(name): \(fieldText(field).count - before) character(s)")
+        }
+        for rate in [12.0, 20] {
+            let before = fieldText(field).count
+            type(" the quick brown fox jumps over the lazy dog ", on: places, perSecond: rate)
+            sleep(1)
+            E2E.note("system keyboard at \(rate)/s: \"\(fieldText(field).dropFirst(before))\"")
+        }
+        chooseBetterWisperFromGlobe(in: reminders)
+        XCTAssertTrue(recordButton.waitForExistence(timeout: 8), "BetterWisper's keyboard did not come back")
+    }
+
+    /// The middle of keys on the screen.
+    private func keyPoints(_ ids: [String]) -> [String: CGPoint] {
+        keyFrames(ids).mapValues { CGPoint(x: $0.midX, y: $0.midY) }
+    }
+
+    private func keyFrames(_ ids: [String]) -> [String: CGRect] {
+        Dictionary(uniqueKeysWithValues: ids.map { id in
+            let frame = key(id).frame
+            // The simulator sometimes reports a keyboard's frames at a third of their size, near the top-left corner.
+            return (id, frame.minY > 200 ? frame : CGRect(x: frame.minX * 3, y: frame.minY * 3, width: frame.width * 3, height: frame.height * 3))
+        })
+    }
+
+    private func type(_ text: String, on points: [String: CGPoint], perSecond: Double) {
+        play(text.map { $0 == " " ? "space" : String($0) }, on: points, perSecond: perSecond)
+    }
+
+    /// One finger after the other, without a pause.
+    private func play(_ ids: [String], on points: [String: CGPoint], perSecond: Double) {
+        let beat = 1 / perSecond
+        let touches = ids.enumerated().map { index, id in
+            let down = Double(index) * beat
+            return FastTouch(point: points[id]!, down: down, up: down + beat * 0.6)
+        }
+        FastTouches.playing(touches)
+    }
+
+    private func settledText(_ field: XCUIElement, expecting expected: String) -> String {
+        let deadline = Date().addingTimeInterval(4)
+        var text = fieldText(field)
+        while text != expected, Date() < deadline { usleep(200_000); text = fieldText(field) }
+        return text
+    }
+
     private func picture(_ name: String) {
         try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/keys-\(name).png"))
     }
@@ -1226,5 +1364,11 @@ final class DictationE2ETests: E2ECase {
         confirm.tap()
         sleep(1)
         E2E.dump("4b-full-access", settings)
+    }
+}
+
+extension FastTouches {
+    static func playing(_ touches: [FastTouch], file: StaticString = #filePath, line: UInt = #line) {
+        do { try FastTouches.play(touches) } catch { XCTFail("Could not play the touches: \(error)", file: file, line: line) }
     }
 }

@@ -104,9 +104,14 @@ targets:
   BetterWisperTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [AppTests]
+    sources:
+      - AppTests
+      # The keys themselves, to be typed on without a keyboard extension around them.
+      - path: Keyboard
+        includes: [KeysView.swift, KeyboardModel.swift, KeysWiring.swift, StatusWatch.swift, TypingProbe.swift]
     dependencies:
       - target: BetterWisper
+      - package: WisperCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.tests
@@ -122,6 +127,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.e2e
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: BetterWisper
+        SWIFT_OBJC_BRIDGING_HEADER: E2ETests/E2E-Bridging-Header.h
 schemes:
   BetterWisperE2E:
     build:
