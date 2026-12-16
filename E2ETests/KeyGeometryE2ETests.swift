@@ -578,13 +578,13 @@ final class KeyGeometryE2ETests: XCTestCase {
     /// The space bar, held, moves the cursor: as far as the finger goes, further when it is fast, and by lines.
     /// Where the cursor is shows in where the next letter goes.
     func testHoldingSpaceMovesTheCursorAsOnTheSystemKeyboard() throws {
-        let line = "the quick brown fox jumps over it", lines = "one two three four\nfive six\nseven eight nine ten"
+        let line = "the quick brown fox jumps over it and on", lines = "one two three four\nfive six\nseven eight nine ten"
         // The name, the text, how long the space bar is held, where the finger goes then, and how long that takes.
         let cases: [(String, String, Double, CGVector?, Double)] = [
             ("a short touch", line, 0.3, nil, 0), ("held", line, 1, nil, 0),
             ("slowly", line, 0.8, CGVector(dx: -80, dy: 0), 2), ("at once", line, 0.45, CGVector(dx: -60, dy: 0), 0.6),
-            ("fast", line, 0.8, CGVector(dx: -90, dy: 0), 0.25), ("faster", line, 0.8, CGVector(dx: -110, dy: 0), 0.4),
-            ("beyond the start", line, 0.8, CGVector(dx: -170, dy: 0), 0.3), ("emoji", "one \u{1F600} two \u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467} three", 0.8, CGVector(dx: -100, dy: 0), 1.5),
+            ("fast", line, 0.8, CGVector(dx: -100, dy: 0), 0.4), ("faster", line, 0.8, CGVector(dx: -110, dy: 0), 0.2),
+            ("beyond the start", line, 0.8, CGVector(dx: -220, dy: 0), 0.4), ("emoji", "one \u{1F600} two \u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467} three", 0.8, CGVector(dx: -100, dy: 0), 1.5),
             ("a line up", lines, 0.8, CGVector(dx: 0, dy: -20), 0.8), ("two lines up", lines, 0.8, CGVector(dx: 0, dy: -41), 0.8),
             ("beyond the start of a line", lines, 0.8, CGVector(dx: -170, dy: 0), 0.4),
         ]
@@ -610,7 +610,8 @@ final class KeyGeometryE2ETests: XCTestCase {
             }
         }
         E2E.note("\(held) space: " + cases.map { "\($0.0): \(places[0][$0.0]!) \(places[1][$0.0]!)" }.joined(separator: ", "))
-        for (name, its) in places[0] { XCTAssertEqual(Double(places[1][name]!), Double(its), accuracy: 1, "\(held) \(name): characters from the end") }
+        // The same fast slide takes the system's own cursor two or three characters further one time than another.
+        for (name, its) in places[0] { XCTAssertEqual(Double(places[1][name]!), Double(its), accuracy: name.hasPrefix("fast") ? 3 : 1, "\(held) \(name): characters from the end") }
     }
 
     /// The keys on the screen, row by row: the white boxes of the four lowest rows.

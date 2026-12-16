@@ -47,13 +47,13 @@ public struct CursorWalk {
     }
 
     /// How much further than the finger the cursor goes, for points per second. Measured on the system keyboard.
-    static func gain(_ speed: Double) -> Double { 1 + 0.75 * min(max((speed - 80) / 240, 0), 1) }
+    static func gain(_ speed: Double) -> Double { 1 + min(max((speed - 50) / 340, 0), 2.7) }
 
     /// The finger went this far in this time.
     public mutating func slide(dx: Double, dy: Double, seconds: TimeInterval) {
         if seconds > 0 {
             // A finger that rested sends nothing meanwhile: then it moved only just now.
-            let now = (dx * dx + dy * dy).squareRoot() / (seconds > 0.05 ? max(seconds - 0.05, 1 / 60) : seconds)
+            let now = (dx * dx + dy * dy).squareRoot() / (seconds > 0.1 ? 1 / 60 : seconds)
             speed = speed.map { $0 + (now - $0) * 0.5 } ?? now
         }
         let gain = Self.gain(speed ?? 0)

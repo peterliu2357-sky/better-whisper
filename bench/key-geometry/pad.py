@@ -32,9 +32,14 @@ more('up, then beyond the end of a full line',pad('slide',[(0,-80,.8),(200,0,1),
 more('beyond the top',pad('slide',[(0,-170,1.6),(0,40,.6)]),TEXT=PAGE,HEIGHT=260)
 for dy in (14,18): more(f'early {dy} up',dict(path=[[*SPACE,0],[*SPACE,.1],[SPACE[0],SPACE[1]-dy,.2],[SPACE[0],SPACE[1]-dy,.9],[SPACE[0]-80,SPACE[1]-dy,1.4]],up=1.6,label='slide'),TEXT=LINE)
 more('early 16',dict(path=[[*SPACE,0],[*SPACE,.1],[SPACE[0]-16,SPACE[1],.2],[SPACE[0]-16,SPACE[1],.9],[SPACE[0]-96,SPACE[1],1.4]],up=1.6,label='slide'),TEXT=LINE)
+LONG='the quick brown fox jumps over it and on to it'
+F=[]
+def fast(dx,sec): more(f'{dx} in {sec}',pad('slide',[(-dx,0,sec)],sec=.8) ,TEXT=LONG); F.append(D.pop())
+for dx,sec in ((20,.05),(20,.1),(40,.1),(40,.2),(80,.1),(80,.2),(80,.3),(80,.4),(100,.125),(110,.4),(160,.3),(160,.5),(160,.8)): fast(dx,sec)
 if __name__=='__main__':
     cmd,name=sys.argv[1:3]
     if name.endswith('more'): C=D
+    if name.endswith('fast'): C=F
     if cmd=='make': json.dump(C,open(O+name+'.json','w')); print(len(C))
     else:
         log=[json.loads(l) for l in open(O+name+'.log')]

@@ -17,7 +17,8 @@ final class CursorWalkTests: XCTestCase {
 
     /// Slowly, so that the cursor goes as far as the finger.
     private func slide(_ walk: inout CursorWalk, _ dx: Double, _ dy: Double = 0) -> Int {
-        (0..<40).reduce(0) { sum, _ in sum + move(&walk, dx / 40, dy / 40, 0.04 + abs(dx + dy) / 2000) }
+        let steps = max(1, (abs(dx) + abs(dy)) / 4)
+        return (0..<Int(steps.rounded(.up))).reduce(0) { sum, _ in sum + move(&walk, dx / steps.rounded(.up), dy / steps.rounded(.up), 0.08) }
     }
 
     func testTheCursorGoesAsFarAsASlowFinger() {
@@ -38,8 +39,8 @@ final class CursorWalkTests: XCTestCase {
         var slow = walk(String(repeating: "a", count: 90)), fast = slow
         XCTAssertEqual((0..<40).reduce(0) { sum, _ in sum + move(&slow, -2, 0, 0.04) }, -8)
         let far = (0..<40).reduce(0) { sum, _ in sum + move(&fast, -2, 0, 0.004) }
-        XCTAssertLessThanOrEqual(far, -13)
-        XCTAssertGreaterThanOrEqual(far, -14)
+        XCTAssertLessThanOrEqual(far, -17)
+        XCTAssertGreaterThanOrEqual(far, -19)
     }
 
     /// What the finger does beyond the end is forgotten: on the way back the cursor comes along at once.
@@ -90,10 +91,10 @@ final class CursorWalkTests: XCTestCase {
     /// The app tells one sentence. What else is needed is asked for, and only then.
     func testAsksForTheTextItNeeds() {
         var walk = CursorWalk(before: "two three", after: "", lineWidth: 1000, lineHeight: 20) { _ in 10 }
-        walk.slide(dx: -30, dy: 0, seconds: 1)
+        for _ in 0..<10 { walk.slide(dx: -3, dy: 0, seconds: 0.09) }
         XCTAssertNil(walk.lacks())
         XCTAssertEqual(walk.follow(), -3)
-        walk.slide(dx: -80, dy: 0, seconds: 2)
+        for _ in 0..<20 { walk.slide(dx: -4, dy: 0, seconds: 0.09) }
         XCTAssertEqual(walk.lacks(), .before)
         XCTAssertEqual(walk.goToStart(), -6)
         walk.prepend("One. ")
@@ -104,7 +105,7 @@ final class CursorWalkTests: XCTestCase {
 
     func testALineUpNeedsWhatIsAboveAndKeepsTheColumn() {
         var walk = CursorWalk(before: "fghij", after: "", lineWidth: 1000, lineHeight: 20) { _ in 10 }
-        walk.slide(dx: 0, dy: -20, seconds: 1)
+        for _ in 0..<5 { walk.slide(dx: 0, dy: -4, seconds: 0.09) }
         XCTAssertEqual(walk.lacks(), .before)
         _ = walk.goToStart()
         walk.prepend("\n")
