@@ -362,6 +362,46 @@ final class KeyGeometryE2ETests: XCTestCase {
         for (its, mine) in zip(typed[0], typed[1]) { XCTAssertEqual(mine, its) }
     }
 
+    /// Every key that has a menu, held: the key itself without moving, and what is under the finger at both ends of the
+    /// menu and in its upper row. Both keyboards are touched at the same points.
+    func testHeldKeysOfferTheAccentsOfTheSystemKeyboard() throws {
+        // The rows of each menu, as many as they have, and the place of the key itself in the lowest.
+        let letters: [(String, [Int], Int)] = [
+            ("w", [2], 0), ("e", [10], 2), ("r", [2], 0), ("t", [4], 0), ("y", [4], 3), ("u", [11], 7), ("i", [10], 7), ("o", [11], 9), ("a", [6, 6], 0),
+            ("s", [6], 0), ("d", [3], 0), ("g", [3], 0), ("h", [2], 0), ("k", [2], 1), ("l", [4], 3), ("z", [4], 0), ("c", [5], 0), ("n", [5], 4), ("q", [1], 0), ("m", [1], 0),
+        ]
+        let signs: [(String, [Int], Int)] = [("-", [4], 0), ("/", [2], 0), ("$", [7], 3), ("&", [2], 0), ("\"", [6], 5), (".", [2], 0), ("?", [2], 0), ("!", [2], 0), ("'", [4], 3)]
+        var typed: [[String]] = [[], []]
+        for (index, keyboard) in ["en_US", "com.peterliu.wisper.keyboard"].enumerated() {
+            for (page, menus) in [("letters", letters), ("123", signs)] {
+                let rows = try show(keyboard)
+                if page == "123" { try tap(point("1", rows)) }
+                for (key, counts, place) in menus {
+                    let wide = box(of: key, rows).width, middle = point(key, rows), row = rows[1][0].midY - rows[0][0].midY
+                    // A menu is moved or narrowed where it would go beyond the sides.
+                    let pitch = min(wide + 4, (display.size.width - 20) / Double(counts.max()!)), all = pitch * Double(counts.max()!) + 20
+                    let left = min(max(middle.x - 10 - pitch * (Double(place) + 0.5), 0), display.size.width - all) + 10
+                    var ends: [CGPoint?] = [nil]
+                    for (up, count) in counts.reversed().enumerated() where count > 1 {
+                        for column in [0, count - 1] where up > 0 || column != place {
+                            ends.append(CGPoint(x: left + pitch * (Double(column) + 0.5), y: middle.y - row - Double(up) * 70))
+                        }
+                    }
+                    for end in ends {
+                        let before = field.stringValue
+                        _ = try hold(middle, "\(index == 0 ? "system" : "ours")-menu-\(page)-\(UnicodeScalar(key)!.value)", for: 0.7, then: end)
+                        // T and 5 share a place, so this says whether the letters are back.
+                        if page == "123" { try tap(point("t", rows)) }
+                        typed[index].append("\(key) held: " + field.stringValue.dropFirst(before.count))
+                        if page == "123", field.stringValue.hasSuffix("t") { try tap(point("1", rows)) }
+                    }
+                }
+            }
+        }
+        E2E.note("\(held) menus: \(typed[0])")
+        for (its, mine) in zip(typed[0], typed[1]) { XCTAssertEqual(mine, its) }
+    }
+
     /// Holding delete: the same characters go at the same moments as on the system keyboard, first one by one, then
     /// two words at a time, whatever the words are made of.
     func testHoldingDeleteTakesWhatTheSystemKeyboardTakesAndWhen() throws {

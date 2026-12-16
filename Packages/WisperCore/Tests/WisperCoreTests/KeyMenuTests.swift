@@ -33,6 +33,34 @@ final class KeyMenuTests: XCTestCase {
         XCTAssertEqual(menu("field-.", .webAddress)!.first, .init(row: 0, column: 0))
     }
 
+    private func accents(_ label: String, _ layer: KeyboardLayer = .letters, shift: ShiftState = .off) -> KeyMenu? {
+        let key = KeyboardLayout.rows(layer: layer, shift: shift).joined().first { $0.label == label }!
+        return KeyMenu.held(key, endings: WebEndings(region: nil, languages: []))
+    }
+
+    func testLettersOfferTheirAccents() {
+        XCTAssertEqual(accents("e")!.rows, [["ë", "é", "e", "è", "ê", "ě", "ẽ", "ē", "ė", "ę"]])
+        XCTAssertEqual(accents("a")!.rows.map(\.count), [6, 6])
+        for letter in "qpfjxvbm" { XCTAssertNil(accents(String(letter)), String(letter)) }
+    }
+
+    /// Lifting without moving types the key itself.
+    func testTheKeyItselfComesFirst() {
+        for layer in [KeyboardLayer.letters, .numbers, .symbols] {
+            for key in KeyboardLayout.rows(layer: layer, shift: .off).joined() {
+                guard let menu = KeyMenu.held(key, endings: WebEndings(region: nil, languages: [])) else { continue }
+                XCTAssertEqual(menu[menu.first], key.label)
+                XCTAssertEqual(Set(menu.rows.joined()).count, menu.rows.joined().count, "\(key.label) offers something twice")
+            }
+        }
+    }
+
+    func testSignsOfferTheirRelatives() {
+        XCTAssertEqual(accents("$", .numbers)!.rows.joined().joined(), "₽¥€$¢£₩")
+        XCTAssertEqual(accents("0", .numbers)!.rows, [["°", "0"]])
+        for sign in "123456789:;()@," { XCTAssertNil(accents(String(sign), .numbers), String(sign)) }
+    }
+
     func testOtherKeysOfferNothing() {
         XCTAssertNil(menu("field-@", .email))
         XCTAssertNil(menu("space", .email))

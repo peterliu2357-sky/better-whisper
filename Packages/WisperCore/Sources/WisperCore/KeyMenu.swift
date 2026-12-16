@@ -23,9 +23,28 @@ public struct KeyMenu: Equatable, Sendable {
         switch key.id {
         case "field-.com": return endings.menu
         case "field-.": return key.offersEndings ? endings.menu : KeyMenu(rows: [[".", "\u{2026}"]], first: Place(row: 0, column: 0))
-        default: return nil
+        default:
+            guard case .character(let character) = key.action, let menu = menus[character] else { return nil }
+            return menu
         }
     }
+
+    /// As they are on the system's English keyboard, read from its pictures and compared choice by choice
+    /// (docs/evidence/key-geometry). The key's own character is the first choice.
+    private static let menus: [String: KeyMenu] = {
+        var menus: [String: KeyMenu] = [:]
+        for (key, rows) in [
+            ("w", ["wŵ"]), ("e", ["ëéeèêěẽēėę"]), ("r", ["rř"]), ("t", ["tțťþ"]), ("y", ["ÿŷýy"]), ("u", ["ųůűũüúùuûǔū"]),
+            ("i", ["įıīĩïíìiîǐ"]), ("o", ["őōõøœǒöóòoô"]), ("a", ["æãåāăą", "aàáâäǎ"]), ("s", ["sßşșśš"]), ("d", ["dďð"]),
+            ("g", ["gğġ"]), ("h", ["hħ"]), ("k", ["ķk"]), ("l", ["ľļłl"]), ("z", ["zźžż"]), ("c", ["cçćčċ"]), ("n", ["ňņńñn"]),
+            ("0", ["°0"]), ("-", ["-–—•"]), ("/", ["/\\"]), ("$", ["₽¥€$¢£₩"]), ("&", ["&§"]), ("\"", ["«»„“”\""]),
+            (".", [".…"]), ("?", ["?¿"]), ("!", ["!¡"]), ("'", ["`‘’'"]),
+        ] {
+            let last = rows.count - 1
+            menus[key] = KeyMenu(rows: rows.map { $0.map(String.init) }, first: Place(row: last, column: Array(rows[last]).firstIndex(of: Character(key))!))
+        }
+        return menus
+    }()
 }
 
 /// The endings of web addresses that the user is offered: `languages` are those of the keyboards they have, as the
