@@ -9,5 +9,5 @@ T=$1; export TEST_RUNNER_BENCH_NAME=$2 TEST_RUNNER_BENCH_KEYBOARD=$3 TEST_RUNNER
 for v in "$@"; do export "TEST_RUNNER_$v"; done
 X=(xcodebuild -project KeyBench.xcodeproj -scheme KeyBench -destination "platform=iOS Simulator,id=$D" -derivedDataPath build/dd)
 if [ "$T" = build ]; then xcodegen generate >/dev/null; "${X[@]}" build-for-testing 2>&1 | grep -E "error:|TEST BUILD"; exit; fi
-"${X[@]}" test-without-building -only-testing:KeyBenchTests/KeyBench/$T > "$TEST_RUNNER_BENCH_OUT/$TEST_RUNNER_BENCH_NAME-xcodebuild.txt" 2>&1
+"${X[@]}" test-without-building -only-testing:KeyBenchTests/${BENCH_CLASS:-KeyBench}/$T > "$TEST_RUNNER_BENCH_OUT/$TEST_RUNNER_BENCH_NAME-xcodebuild.txt" 2>&1
 grep -E "Test Case.*(passed|failed)|error:" "$TEST_RUNNER_BENCH_OUT/$TEST_RUNNER_BENCH_NAME-xcodebuild.txt"
