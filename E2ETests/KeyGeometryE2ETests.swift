@@ -99,35 +99,45 @@ final class KeyGeometryE2ETests: XCTestCase {
         var typed: [[String]] = []
         for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
             let rows = try show(keyboard, text: "ab")
-            func point(_ key: String) -> CGPoint {
-                let box: CGRect
-                switch key {
-                case "1": box = rows[3].first!
-                case "2": box = rows[2].first!
-                case "delete": box = rows[2].last!
-                case "return": box = rows[3].last!
-                case " ": box = rows[3].max { $0.width < $1.width }!
-                case "5", "t": box = rows[0][4]
-                default:
-                    // Five keys where the letters have seven: . , ? ! '
-                    let place = Double(Array(".,?!'").firstIndex(of: Character(key))!)
-                    let first = rows[2][1].minX, width = (rows[2][7].maxX - first) / 5
-                    return CGPoint(x: first + width * (place + 0.5), y: rows[2][1].midY)
-                }
-                return CGPoint(x: box.midX, y: box.midY)
-            }
             typed.append(try cases.map { _, keys in
                 let before = field.stringValue
-                try play((keys + ["t"]).map(point))
+                try play((keys + ["t"]).map { point($0, rows) })
                 let after = field.stringValue
                 // T, 5 and # share a place, so the last character says which page is up.
-                if after.last != "t" { try play([point("1")]) }
+                if after.last != "t" { try play([point("1", rows)]) }
                 return String(after.dropFirst(after.commonPrefix(with: before).count))
             })
         }
         for (index, (name, _)) in cases.enumerated() { XCTAssertEqual(typed[1][index], typed[0][index], "After \(name)") }
         E2E.note("pages, system: \(typed[0])")
         E2E.note("pages, ours: \(typed[1])")
+    }
+
+    /// Curly quotes, dashes and the ellipsis: both keyboards make the same of the same keys, and nothing where the app
+    /// or the kind of field wants plain ones.
+    func testQuotesAndDashesComeOutAsOnTheSystemKeyboard() throws {
+        let cases = ["\"a\" 'a' ", "a'a (\"a\") ", "\"'a'\" ", "a--a 5--5 ", "a -- a--- ", "a... a.... ", "\"a,\" a-\"a\" "]
+        for (name, smart, type) in [("a plain field", true, 0), ("smart punctuation off", false, 0), ("a web address", true, 3), ("email", true, 7), ("a field for posts", true, 9)] {
+            var typed: [String] = []
+            for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+                let rows = try show(keyboard, type: type, smart: smart)
+                let before = field.stringValue
+                for text in type == 0 ? cases : ["\"a'a--a..."] {
+                    var keys: [String] = [], numbers = false
+                    for character in text.map(String.init) {
+                        let isNumbers = character != " " && character != "a"
+                        if character != " ", isNumbers != numbers { keys.append("1"); numbers = isNumbers }
+                        keys.append(character)
+                        if character == " " || character == "'" { numbers = false }
+                    }
+                    try play(keys.map { point($0, rows) })
+                }
+                typed.append(String(field.stringValue.dropFirst(before.count)))
+            }
+            E2E.note("punctuation in \(name): system \(typed[0]) ours \(typed[1])")
+            XCTAssertEqual(typed[1], typed[0], "In \(name)")
+            XCTAssertEqual(typed[0].contains("—"), smart && type != 3 && type != 7, "The system keyboard did not do what was measured in \(name): \(typed[0])")
+        }
     }
 
     /// Holding delete: the same characters go at the same moments as on the system keyboard, first one by one, then
@@ -167,6 +177,29 @@ final class KeyGeometryE2ETests: XCTestCase {
             if let last = steps.last, change.at - first - last.at < (steps.count > 21 ? 0.2 : 0.05) { steps[steps.count - 1].left = change.left } else { steps.append((change.at - first, change.left)) }
         }
         return steps
+    }
+
+    /// A key of any page by what it types. "1" changes between 123 and the letters, "2" between 123 and #+=.
+    private func point(_ key: String, _ rows: [[CGRect]]) -> CGPoint {
+        let box: CGRect
+        switch key {
+        case "1": box = rows[3].first!
+        case "2": box = rows[2].first!
+        case "delete": box = rows[2].last!
+        case "return": box = rows[3].last!
+        case " ": box = rows[3].max { $0.width < $1.width }!
+        case "5": box = rows[0][4]
+        case "-", "/", ":", ";", "(", ")", "$", "&", "@", "\"":
+            let place = Array("-/:;()$&@\"").firstIndex(of: Character(key))!
+            return CGPoint(x: rows[0][place].midX, y: rows[1][0].midY)
+        case ".", ",", "?", "!", "'":
+            // Five keys where the letters have seven.
+            let place = Double(Array(".,?!'").firstIndex(of: Character(key))!)
+            let first = rows[2][1].minX, width = (rows[2][7].maxX - first) / 5
+            return CGPoint(x: first + width * (place + 0.5), y: rows[2][1].midY)
+        default: box = letter(Character(key), rows)
+        }
+        return CGPoint(x: box.midX, y: box.midY)
     }
 
     private func letter(_ letter: Character, _ rows: [[CGRect]]) -> CGRect {
@@ -213,9 +246,9 @@ final class KeyGeometryE2ETests: XCTestCase {
     }
 
     /// Opens the field with this keyboard and returns its rows of keys.
-    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true) throws -> [[CGRect]] {
+    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false) throws -> [[CGRect]] {
         host.terminate()
-        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0"]
+        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0"]
         host.launch()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
         Thread.sleep(forTimeInterval: 2)

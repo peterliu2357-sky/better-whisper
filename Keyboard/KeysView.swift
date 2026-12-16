@@ -392,6 +392,8 @@ private final class KeyView: UIView {
             // As on the system keyboard, small letters are set larger than capitals, digits and punctuation.
             let isSmallLetter = key.label.lowercased() == key.label && key.label.uppercased() != key.label
             label.font = .systemFont(ofSize: (isSmallLetter ? 26 : 24) * (isShort ? 0.85 : 1), weight: Self.letterWeight)
+            // Drawn curly whatever the field takes, also as on the system keyboard.
+            if key.label == "\"" { text = "\u{201D}" } else if key.label == "'" { text = "\u{2019}" }
         case .shift:
             text = nil
             symbol = shift == .locked ? "capslock.fill" : (shift == .once ? "shift.fill" : "shift")

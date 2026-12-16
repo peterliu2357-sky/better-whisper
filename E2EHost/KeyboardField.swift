@@ -29,8 +29,10 @@ private final class KeyboardField: UITextView, UITextViewDelegate {
             autocorrectionType = .no
             spellCheckingType = .no
             inlinePredictionType = .no
-            smartQuotesType = .no
-            smartDashesType = .no
+            if environment["FIELD_SMART"] != "1" {
+                smartQuotesType = .no
+                smartDashesType = .no
+            }
         }
         if environment["FIELD_TIDY"] == "0" { smartInsertDeleteType = .no }
         if let type = Int(environment["FIELD_TYPE"] ?? "") { keyboardType = UIKeyboardType(rawValue: type) ?? .default }

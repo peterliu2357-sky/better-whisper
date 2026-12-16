@@ -172,3 +172,18 @@ Measured with `bench/key-geometry/layers.py`: every key of the 123 and #+= pages
 Before, ours went back after every space and every return, and not after an apostrophe. Now the end-to-end test types the same 14 sequences on both keyboards and compares the text.
 
 **Not measured.** The apostrophes in the menu of a held key, and how the phone's other ways of being held behave (nothing suggests that they differ).
+
+## 10. Quotes, dashes and dots
+
+Measured with `bench/key-geometry/punct.py` in some 150 cases. Branch `feature/smart-punctuation`.
+
+- A quote opens at the start, after a space or a new line, and after ( [ { < / = @ and any dash. Otherwise it closes. After an opening quote the other kind opens and the same kind closes. The apostrophe follows the same rule, so '90 gets the opening one.
+- A second hyphen makes a long dash, or a short one after a digit; a hyphen after a short dash makes it long. It does not matter how long ago the first hyphen was typed.
+- A third dot makes an ellipsis.
+- None of it in fields for web addresses, email and ASCII, unless the app asks for it, or where the app turned it off. The setting for dashes is the one for the ellipsis too.
+- A sentence may begin with a quote or end with one: the next letter gets its capital all the same.
+- The two quote keys are drawn curly in every field.
+
+The end-to-end test types the same lines on both keyboards in five fields and compares the text.
+
+**Not known.** Text after the cursor was not tried. Where iOS tells other keyboards nothing of the text before the cursor, a quote opens.

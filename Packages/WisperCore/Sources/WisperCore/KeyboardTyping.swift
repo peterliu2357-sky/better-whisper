@@ -127,7 +127,7 @@ public struct Typing: Equatable, Sendable {
 
     /// The edits one tap makes. `before` is the text before the cursor, as far as the field tells.
     /// The return key is not text: what it does is the field's business, so it makes no edit here.
-    public mutating func tap(_ action: KeyAction, before: String?, capitalization: Capitalization, now: Date) -> [TextEdit] {
+    public mutating func tap(_ action: KeyAction, before: String?, capitalization: Capitalization, punctuation: SmartPunctuation = .off, now: Date) -> [TextEdit] {
         let spaceBefore = lastSpaceTap
         lastSpaceTap = nil
         let shiftBefore = lastShiftTap
@@ -188,8 +188,16 @@ public struct Typing: Equatable, Sendable {
             let typed = layer == .letters && shift != .off ? character.uppercased() : character
             pageWasUsed = true
             if character == "'" { returnToLetters() }
-            settleShift(after: (before ?? "") + typed, capitalization: capitalization)
-            return [.insert(typed)]
+            var after = before ?? ""
+            let edits = punctuation.edits(for: typed, after: after)
+            for edit in edits {
+                switch edit {
+                case .insert(let text): after += text
+                case .delete(let count): after.removeLast(count)
+                }
+            }
+            settleShift(after: after, capitalization: capitalization)
+            return edits
         }
     }
 
@@ -218,10 +226,12 @@ public struct Typing: Equatable, Sendable {
             guard let last = text?.last else { return true }
             return last.isWhitespace
         case .sentences:
-            guard let text, let last = text.last else { return true }
+            // A sentence may begin with a quote, or end with one.
+            guard let text = text.map({ $0[..<($0.lastIndex { !"\u{201C}\u{2018}".contains($0) }.map($0.index(after:)) ?? $0.startIndex)] }),
+                  let last = text.last else { return true }
             if last.isNewline { return true }
             guard last.isWhitespace else { return false }
-            guard let ending = text.last(where: { !$0.isWhitespace }) else { return true }
+            guard let ending = text.last(where: { !$0.isWhitespace && !"\u{201D}\u{2019}".contains($0) }) else { return true }
             return ".!?".contains(ending)
         }
     }
