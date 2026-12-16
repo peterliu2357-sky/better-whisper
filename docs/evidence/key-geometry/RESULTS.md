@@ -232,3 +232,24 @@ Now, in all four ways: within 0.9 pt in height on the key, 1.2 pt sideways, 1.1 
 **Still different.** The system keyboard is set in another cut of Apple's font (SF Compact, judging by its outlines), which apps cannot ask for and may not bring along. M is therefore up to 1.8 pt wider on ours, / and \ a little steeper, and #+= a little taller. O, Q, C and G are drawn in a narrower width of the font apps have, which is within 1 pt.
 
 **Not compared.** The return key with a word or a colour, capitals with caps lock, and iPhones other than the Duo, for which the sizes are derived from it.
+
+## 13. Fields with keys of their own
+
+Measured with `bench/key-geometry/fields.py`; branch `feature/field-keys`. See [side by side](fields-now.png): the system first, then ours, with `.com` held in a web address and the full stop held in an email address.
+
+| Field | Keys on the letter page | On the 123 and #+= pages |
+|---|---|---|
+| Web address | `.` `/` `.com` instead of space | space, and a wider return |
+| Email | space `@` `.` | space |
+| Posts | space `@` `#` | space |
+| Web search | space `.` | space `.` |
+
+Held for half a second, `.com`, and the full stop of an email address or a search, offer the endings of addresses; the full stop of a web address offers an ellipsis. The endings go by the region and by the keyboards that are installed, not by the languages of the iPhone. In the US with the English keyboard alone: `.us .edu .com .net .org`. With Pinyin as well: `.中国 .sg .cn .us .org .edu .com .net`, and above them `.台湾 .香港 .澳门 .新加坡`.
+
+Two end-to-end tests compare both keyboards: where the keys are (within 0.8 pt), what is on them (within a pixel or two, see section 12), what they type, and what twelve held keys and slides choose. They passed in all four ways of holding the iPhone Duo.
+
+**Different on purpose.** Our bar has the globe and the microphone, so the bottom row has no globe, emoji and dictation keys. The key next to 123 takes the place of the first two, and the full stop of a search that of the third. Everything else is where the system has it, so the same tap types the same. In a field for posts the system has no return key on the letters; ours is where its dictation key is.
+
+**Still different.** iOS keeps other keyboards about 7 pt away from the sides of the closed phone held upright, so the widest menu is that much narrower there. On the open phone, a finger that goes about three to four keys far from a held key makes the system keyboard drop the menu and read a swiped word; ours keeps the menu.
+
+**Not known.** Which endings other regions and languages add: only the US, alone and with Simplified Chinese, was measured. Elsewhere ours offers the ending of the region. With neither Pinyin nor emoji installed the system's 123 key is wider and its three web address keys are a little wider too; ours stay as they are.

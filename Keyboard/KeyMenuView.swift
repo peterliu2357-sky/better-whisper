@@ -43,7 +43,7 @@ final class KeyMenuView: UIView {
         let wide = min(wanted, (right - left - 2 * Self.inset) / longest)
         let rows = CGFloat(menu.rows.count)
         let room = key.minY - Self.gap - top
-        let high = min(isWords ? min(43.2, key.height * 1.02) : 50, (room - 2 * Self.inset - (rows - 1) * Self.between) / rows)
+        let high = min(isWords ? (key.height < 40 ? 39 : 43.2) : 50, (room - 2 * Self.inset - (rows - 1) * Self.between) / rows)
         items = menu.rows.map { row in
             row.map { text in
                 let label = UILabel()
