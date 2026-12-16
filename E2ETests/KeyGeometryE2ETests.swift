@@ -581,7 +581,7 @@ final class KeyGeometryE2ETests: XCTestCase {
         let line = "the quick brown fox jumps over it", lines = "one two three four\nfive six\nseven eight nine ten"
         // The name, the text, how long the space bar is held, where the finger goes then, and how long that takes.
         let cases: [(String, String, Double, CGVector?, Double)] = [
-            ("a short touch", line, 0.3, nil, 0), ("held", line, 0.6, nil, 0),
+            ("a short touch", line, 0.3, nil, 0), ("held", line, 1, nil, 0),
             ("slowly", line, 0.8, CGVector(dx: -80, dy: 0), 2), ("at once", line, 0.45, CGVector(dx: -60, dy: 0), 0.6),
             ("fast", line, 0.8, CGVector(dx: -90, dy: 0), 0.25), ("faster", line, 0.8, CGVector(dx: -110, dy: 0), 0.4),
             ("beyond the start", line, 0.8, CGVector(dx: -170, dy: 0), 0.3), ("emoji", "one \u{1F600} two \u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467} three", 0.8, CGVector(dx: -100, dy: 0), 1.5),

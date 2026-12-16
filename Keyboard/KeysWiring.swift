@@ -7,6 +7,7 @@ func connect(_ keys: KeysView, to model: KeyboardModel) -> AnyCancellable {
     keys.word = { [weak model] in model?.word }
     keys.onCursorDown = { [weak model] in model?.cursorPressed() }
     keys.onCursorMoved = { [weak model] way, seconds in model?.cursorMoved(dx: way.dx, dy: way.dy, seconds: seconds) }
+    keys.onCursorUp = { [weak model] in model?.cursorReleased() }
     keys.onDeleteDown = { [weak model] in model?.deletePressed() }
     model.typingChanged = { [weak model, weak keys] in
         guard let model else { return }

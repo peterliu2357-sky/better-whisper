@@ -4,12 +4,20 @@ import XCTest
 final class CursorWalkTests: XCTestCase {
     /// Every character is 10 pt wide, a line 20 pt high and as long as `line`.
     private func walk(_ before: String, _ after: String = "", line: Double = 1000) -> CursorWalk {
-        CursorWalk(before: before, after: after, lineWidth: line, lineHeight: 20) { _ in 10 }
+        var walk = CursorWalk(before: before, after: after, lineWidth: line, lineHeight: 20) { _ in 10 }
+        (walk.startIsKnown, walk.endIsKnown) = (true, true)
+        return walk
+    }
+
+    private func move(_ walk: inout CursorWalk, _ dx: Double, _ dy: Double, _ seconds: Double) -> Int {
+        walk.slide(dx: dx, dy: dy, seconds: seconds)
+        XCTAssertNil(walk.lacks())
+        return walk.follow()
     }
 
     /// Slowly, so that the cursor goes as far as the finger.
     private func slide(_ walk: inout CursorWalk, _ dx: Double, _ dy: Double = 0) -> Int {
-        (0..<40).reduce(0) { sum, _ in sum + walk.move(dx: dx / 40, dy: dy / 40, seconds: 0.1) }
+        (0..<40).reduce(0) { sum, _ in sum + move(&walk, dx / 40, dy / 40, 0.04 + abs(dx + dy) / 2000) }
     }
 
     func testTheCursorGoesAsFarAsASlowFinger() {
@@ -28,21 +36,19 @@ final class CursorWalkTests: XCTestCase {
 
     func testAFastFingerGoesFurther() {
         var slow = walk(String(repeating: "a", count: 90)), fast = slow
-        XCTAssertEqual((0..<40).reduce(0) { sum, _ in sum + slow.move(dx: -4, dy: 0, seconds: 0.1) }, -16)
-        let far = (0..<40).reduce(0) { sum, _ in sum + fast.move(dx: -4, dy: 0, seconds: 0.005) }
-        XCTAssertLessThanOrEqual(far, -24)
-        XCTAssertGreaterThanOrEqual(far, -28)
+        XCTAssertEqual((0..<40).reduce(0) { sum, _ in sum + move(&slow, -2, 0, 0.04) }, -8)
+        let far = (0..<40).reduce(0) { sum, _ in sum + move(&fast, -2, 0, 0.004) }
+        XCTAssertLessThanOrEqual(far, -13)
+        XCTAssertGreaterThanOrEqual(far, -14)
     }
 
     /// What the finger does beyond the end is forgotten: on the way back the cursor comes along at once.
     func testTheWayBackBeginsAtOnce() {
         var walk = walk("one")
         XCTAssertEqual(slide(&walk, -200), -3)
-        XCTAssertTrue(walk.wantsToGoBack)
         XCTAssertEqual(slide(&walk, 20), 2)
-        XCTAssertFalse(walk.wantsToGoBack)
         XCTAssertEqual(slide(&walk, 200), 1)
-        XCTAssertTrue(walk.wantsToGoOn)
+        XCTAssertEqual(slide(&walk, -20), -2)
     }
 
     func testUpAndDownByLines() {
@@ -56,10 +62,8 @@ final class CursorWalkTests: XCTestCase {
     func testALineEndsWhereItEnds() {
         var walk = walk("one\ntwo")
         XCTAssertEqual(slide(&walk, -300), -3)
-        XCTAssertFalse(walk.wantsToGoBack)
         XCTAssertEqual(slide(&walk, 0, -30), -4)
         XCTAssertEqual(slide(&walk, 300), 3)
-        XCTAssertFalse(walk.wantsToGoOn)
     }
 
     /// Where an app breaks its lines is a guess, so nothing stops there.
@@ -81,6 +85,37 @@ final class CursorWalkTests: XCTestCase {
     func testNothingToGoTo() {
         var walk = walk("")
         XCTAssertEqual(slide(&walk, -50, -50), 0)
-        XCTAssertTrue(walk.wantsToGoBack)
+    }
+
+    /// The app tells one sentence. What else is needed is asked for, and only then.
+    func testAsksForTheTextItNeeds() {
+        var walk = CursorWalk(before: "two three", after: "", lineWidth: 1000, lineHeight: 20) { _ in 10 }
+        walk.slide(dx: -30, dy: 0, seconds: 1)
+        XCTAssertNil(walk.lacks())
+        XCTAssertEqual(walk.follow(), -3)
+        walk.slide(dx: -80, dy: 0, seconds: 2)
+        XCTAssertEqual(walk.lacks(), .before)
+        XCTAssertEqual(walk.goToStart(), -6)
+        walk.prepend("One. ")
+        XCTAssertNil(walk.lacks())
+        XCTAssertEqual(walk.follow(), -2)
+        XCTAssertEqual(String(walk.text[walk.cursor...]), ". two three")
+    }
+
+    func testALineUpNeedsWhatIsAboveAndKeepsTheColumn() {
+        var walk = CursorWalk(before: "fghij", after: "", lineWidth: 1000, lineHeight: 20) { _ in 10 }
+        walk.slide(dx: 0, dy: -20, seconds: 1)
+        XCTAssertEqual(walk.lacks(), .before)
+        _ = walk.goToStart()
+        walk.prepend("\n")
+        XCTAssertEqual(walk.lacks(), .before)
+        _ = walk.goToStart()
+        walk.prepend("abcdefgh")
+        XCTAssertEqual(walk.lacks(), .before)
+        walk.startIsKnown = true
+        XCTAssertNil(walk.lacks())
+        // From the end of the line above, where the app told about it.
+        XCTAssertEqual(walk.follow(), -3)
+        XCTAssertEqual(walk.cursor, 5)
     }
 }

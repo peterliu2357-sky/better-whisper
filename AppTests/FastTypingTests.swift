@@ -30,7 +30,7 @@ private final class Typist {
         model.insertText = { [unowned self] in text += $0 }
         model.deleteBackward = { [unowned self] in if !text.isEmpty { text.removeLast() } }
         model.textBeforeCursor = { [unowned self] in reported() }
-        model.textAfterCursor = { [unowned self] in rest }
+        model.textAfterCursor = { [unowned self] in rest.first?.isNewline == false ? rest.split(separator: "\n").first.map(String.init) : nil }
         model.moveCursor = { [unowned self] way in
             let all = text + rest, at = text.utf16.count + way
             let index = String.Index(utf16Offset: min(max(at, 0), all.utf16.count), in: all)
@@ -119,7 +119,7 @@ final class FastTypingTests: XCTestCase {
             let end = typist.text.dropLast().lastIndex { ".".contains($0) }.map { typist.text.index(after: $0) }
             return String(typist.text[(end ?? typist.text.startIndex)...])
         }
-        typist.type("One two. Four")
+        typist.type("One two. Three. Four")
         let space = typist.point("space")
         typist.press("space")
         typist.wait(0.6)
@@ -128,7 +128,43 @@ final class FastTypingTests: XCTestCase {
             typist.wait(0.04)
         }
         typist.lift("space")
-        XCTAssertLessThan(typist.text.count, 6)
+        typist.wait(0.4)
+        XCTAssertGreaterThan(typist.rest.count, 10)
+        XCTAssertEqual(typist.text + typist.rest, "One two. Three. Four")
+    }
+
+    /// Between lines, also empty ones, and no further than the text goes.
+    func testTheCursorGoesUpAndDownByLines() {
+        let typist = Typist()
+        // As a real field does: the line it is in and, at its beginning, the break before that.
+        typist.reported = { [unowned typist] in
+            let line = typist.text.split(separator: "\n", omittingEmptySubsequences: false).last.map(String.init) ?? ""
+            return line.isEmpty && !typist.text.isEmpty ? "\n" : line
+        }
+        typist.type("abcdef\n\nab\nabcdef")
+        let space = typist.point("space")
+        typist.press("space")
+        typist.wait(0.6)
+        var at = space
+        func go(_ dy: CGFloat) -> String {
+            for _ in 1...10 {
+                at.y += dy / 10
+                typist.move("space", to: at)
+                typist.wait(0.04)
+            }
+            typist.wait(0.5)
+            return typist.text
+        }
+        XCTAssertEqual(go(-20), "abcdef\n\nab")
+        XCTAssertEqual(go(-20), "abcdef\n")
+        XCTAssertEqual(go(-20), "abcdef")
+        XCTAssertEqual(go(-30), "abcdef")
+        XCTAssertEqual(go(31), "abcdef\n")
+        XCTAssertEqual(go(20), "abcdef\n\nab")
+        XCTAssertEqual(go(20), "abcdef\n\nab\nabcdef")
+        XCTAssertEqual(go(30), "abcdef\n\nab\nabcdef")
+        typist.lift("space")
+        XCTAssertEqual(typist.rest, "")
     }
 
     func testAFingerThatSlidesOffTheSpaceBarMovesNothing() {
