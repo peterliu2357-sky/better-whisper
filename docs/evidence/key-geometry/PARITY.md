@@ -11,6 +11,8 @@ How to read the tables:
 - Every line was observed on both keyboards unless it says "not checked". Where "Can we?" was not tried in the probe keyboard, it rests on Apple's API and not on a test here.
 - Raw results: [data/gestures.txt](data/gestures.txt), what a keyboard extension can read: [data/extension-probe.log](data/extension-probe.log).
 
+Update: step 1 below is done on the branch `fix/key-geometry`; the tables describe 1.0 (10). Details in section 6 of [RESULTS.md](RESULTS.md).
+
 ## Recommended order
 
 Biggest effect on accuracy and feel first. Each step is one or more small pull requests with its own E2E tests.

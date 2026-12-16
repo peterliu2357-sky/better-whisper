@@ -4,6 +4,9 @@
 #   BW_E2E_AUDIO=mic scripts/e2e.sh     the Mac speaks into the simulator's microphone (needs a quiet room and the volume up)
 #   scripts/e2e.sh -only-testing:BetterWisperE2E/DictationE2ETests/testWaveformReactsToSound
 # BW_E2E_KEEP=1 keeps the installed app instead of starting fresh.
+# A test cannot fold or turn the iPhone Duo. After the full run, hold it each of the other three ways
+# (closed sideways, open upright, open sideways) and compare the keys there too:
+#   BW_E2E_KEEP=1 BW_E2E_OUT=$PWD/build/e2e-open scripts/e2e.sh -only-testing:BetterWisperE2E/KeyGeometryE2ETests
 set -uo pipefail
 cd "$(dirname "$0")/.."
 DEVICE="${BW_E2E_DEVICE:-iPhone Duo}"
@@ -59,6 +62,7 @@ BUILD=(xcodebuild -project BetterWisper.xcodeproj -scheme BetterWisperE2E
 "${BUILD[@]}" build-for-testing > "$OUT/build.log" 2>&1 || { grep -E "error:|BUILD" "$OUT/build.log"; exit 1; }
 # A UI test only installs the app when it launches it, so install what was just built.
 xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/BetterWisper.app
+xcrun simctl install "$UDID" build/dd/Build/Products/Debug-iphonesimulator/BetterWisperE2EField.app
 
 TEST_RUNNER_BW_E2E_DIR="$OUT" \
 TEST_RUNNER_BW_E2E_AUDIO="${BW_E2E_AUDIO:-file}" \

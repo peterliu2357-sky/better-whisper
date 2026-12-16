@@ -35,6 +35,20 @@
                ReferencedContainer = "container:BetterWisper.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "CE2089F87DB9D9EEDE0989E4"
+               BuildableName = "BetterWisperE2EField.app"
+               BlueprintName = "BetterWisperE2EField"
+               ReferencedContainer = "container:BetterWisper.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

@@ -10,10 +10,14 @@
 - (instancetype)initWithName:(NSString *)name interfaceOrientation:(NSInteger)orientation;
 - (void)addPointerEventPath:(XCPointerEventPath *)path;
 - (BOOL)synthesizeWithError:(NSError **)error;
+- (instancetype)initWithName:(NSString *)name displayID:(long long)display;
 @end
 @implementation Touches
 + (BOOL)play:(NSArray<NSValue *> *)points at:(NSArray<NSNumber *> *)times held:(NSTimeInterval)held orientation:(NSInteger)orientation error:(NSError **)error {
-    XCSynthesizedEventRecord *record = orientation == UIInterfaceOrientationPortrait
+    // The iPhone Duo's inner screen is a display of its own.
+    NSString *display = NSProcessInfo.processInfo.environment[@"BENCH_DISPLAY"];
+    XCSynthesizedEventRecord *record = display ? [(id)[NSClassFromString(@"XCSynthesizedEventRecord") alloc] initWithName:@"Key bench" displayID:display.longLongValue]
+        : orientation == UIInterfaceOrientationPortrait
         ? [(id)[NSClassFromString(@"XCSynthesizedEventRecord") alloc] initWithName:@"Key bench"]
         : [(id)[NSClassFromString(@"XCSynthesizedEventRecord") alloc] initWithName:@"Key bench" interfaceOrientation:orientation];
     [points enumerateObjectsUsingBlock:^(NSValue *value, NSUInteger i, BOOL *stop) {

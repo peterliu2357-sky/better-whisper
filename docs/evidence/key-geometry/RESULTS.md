@@ -1,12 +1,12 @@
 # Are our keys the same size and in the same place as the system keyboard's?
 
-Measured 15 December 2026 on the iPhone Duo simulator (iOS 27.2), BetterWisper 1.0 (10) against the system English (US) keyboard. Nothing in the product was changed. The tools are in `bench/key-geometry`.
+Measured 15 December 2026 on the iPhone Duo simulator (iOS 27.2), BetterWisper 1.0 (10) against the system English (US) keyboard. The tools are in `bench/key-geometry`. Sections 1 to 4 describe 1.0 (10), before anything was changed; section 6 says what has been done since.
 
 **Short answer: no, not 100%.**
 
 1. Phone closed and upright, the letters are drawn within about 0.5 pt of the system's. In the other three ways of holding the phone, and for `. , ? ! '` in all four, keys are off by up to 16 pt.
 2. What a tap types differs even where the drawing matches. The system keyboard moves the borders between keys depending on what was just typed. Ours never move. This is the most likely reason for typing wrong letters on ours and not on the system's.
-3. Our borders between rows sit lower than the system's. The space bar is the worst: it begins about 7 pt lower, so a thumb that lands a little high types a letter instead of a space.
+3. Our space bar begins to take touches about 10 pt lower than the system's, so a thumb that lands a little high types a letter instead of a space. The border between the second and third row is about 4 pt low.
 
 ## 1. Where the keys are drawn
 
@@ -43,13 +43,19 @@ Top: system. Bottom: ours. One colour per key; the outlines are the drawn keys.
 
 Even in an empty field the system makes some keys larger: e and o gain 10 to 16 pt, t loses 15.
 
-**Between rows** (y, in points):
+**Between rows**, how far from the middle of the gap the typed key changes. Positive is lower on the screen. Median of five columns of taps in each state, one point apart (`bench/key-geometry/borders.py`):
 
 | | Row 1 / 2 | Row 2 / 3 | Row 3 / space |
 |---|---|---|---|
-| Middle of the gap | 476.5 | 532.5 | 588.5 |
-| Ours | 481 | 537 | 593 |
-| System, empty field | 457 to 484, mostly near 476 | 526 to 546, mostly near 534 | 583 to 589 |
+| Ours, all states | +4.5 | +4.5 | +4.5 |
+| System, closed upright | +7.5 | +0.5 | -5.5 |
+| System, closed sideways | +4.2 | +0.8 | -6.2 |
+| System, open upright | +6.3 | +0.3 | -9.4 |
+| System, open sideways | +1.6 | -0.4 | -9.1 |
+
+A single column can differ from its median by up to 10 pt, because even in an empty field the system favours some letters: the space bar begins right at the gap under C and B, and 6 to 9 pt higher under X, V and N.
+
+Correction: the first version of this page said that every border between rows was too low, from fewer and less even measurements. The one between the first two rows was about right.
 
 We took our borders from the frames the system reports to assistive technology. Those are not the borders it types by.
 
@@ -91,7 +97,7 @@ The slip test is the same on both, so it does not explain the wrong letters.
 
 | | Change | Gain | Risk | Size | How to test |
 |---|---|---|---|---|---|
-| a | Borders between rows 5 pt higher, space 7 pt higher | fewer letters typed instead of a space | very low | S | tap columns, compare with the table above |
+| a | Border of the third row 4 pt higher, of the space bar 10 pt higher | fewer letters typed instead of a space | very low | S | tap columns, compare with the table above |
 | b | Right sizes for the three other ways of holding the phone, and for `. , ? ! '` | keys where the thumb expects them | low | S to M | this audit as an E2E test in all four |
 | c | Borders that follow the text: letter statistics for English, built into the keyboard, at most 7.5 pt sideways and about 12 pt up or down | the largest one for wrong letters | medium: names, codes and Chinese pinyin could suffer; the limit and an off state where the field is for codes keep it safe | M | the prefix test of section 3, plus a test that a tap within 15 pt of a centre always types that key |
 | d | A fixed shift per key for how thumbs land | unknown | low | S | only from real typing on a phone |
@@ -106,3 +112,12 @@ Order: a and b together, then c, then e. Leave d until there is data from a phon
 - Hit areas and moving borders were measured closed and upright only; in the other three states only the drawn keys were.
 - How the system decides is inferred from what it typed.
 - One correction to the fast typing tests of 1.0 (10): the tool that plays the touches leaves out pauses, so the runs labelled 8 to 20 keys a second were really about 12 to 30. The result, nothing lost, stands.
+
+## 6. Since then
+
+Rows a and b of section 5 are done, on the branch `fix/key-geometry`:
+
+- The keys have their own measured sizes in each of the four states, on all three layers, corners included (they are rounder on the open phone: 12 pt, not 10). Every edge of every key that both keyboards have is within 0.8 pt of the system's. The only exception is the outer edge of the outermost keys on the closed phone, up to 1.1 pt, because iOS gives a keyboard nothing beyond 7 pt from the screen's edge.
+- Rows begin +4.5, +0.5 and -6 pt from the middle of the gap above them.
+- `KeyGeometryE2ETests` compares both keyboards on the screen, pixel by pixel, and taps on both sides of each border. Both tests failed before the change. A test cannot fold or turn the phone, so a full run covers one state and `scripts/e2e.sh` says how to run the others.
+- Other iPhones held sideways keep their old sizes: they have not been measured.

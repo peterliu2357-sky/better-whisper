@@ -86,12 +86,13 @@ final class KeyBench: XCTestCase {
     func testTaps() throws {
         openOurKeys()
         shot("before")
+        print("DISPLAYS", XCUIScreen.screens.map { "\($0) \($0.value(forKey: "displayID") ?? "?")" })
         let batches = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: env["BENCH_TAPS"]!))) as! [[String: Any]]
         var starts: [Double] = []
         for batch in batches {
             let points = (batch["points"] as! [[Double]]).map { NSValue(cgPoint: CGPoint(x: $0[0], y: $0[1])) }
             starts.append(ProcessInfo.processInfo.systemUptime)
-            do { try Touches.play(points, at: (batch["times"] as! [Double]).map { NSNumber(value: $0) }, held: batch["held"] as? Double ?? 0.1, orientation: orientation.rawValue) }
+            do { try Touches.play(points, at: (batch["times"] as! [Double]).map { NSNumber(value: $0) }, held: batch["held"] as? Double ?? 0.1, orientation: Int(env["BENCH_TOUCH"] ?? "") ?? orientation.rawValue) }
             catch { XCTFail("\(error)") }
             usleep(UInt32((Double(env["BENCH_PAUSE"] ?? "0.4")!) * 1e6))
         }

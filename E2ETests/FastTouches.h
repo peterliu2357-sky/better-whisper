@@ -15,6 +15,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// idle between them, so they can neither overlap nor be fast. Test code only.
 @interface FastTouches : NSObject
 + (BOOL)play:(NSArray<FastTouch *> *)touches error:(NSError **)error;
+/// On another screen than the main one: the iPhone Duo's inner screen is a display of its own. 0 is the main screen.
++ (BOOL)play:(NSArray<FastTouch *> *)touches onDisplay:(long long)display error:(NSError **)error;
 @end
 
 NS_ASSUME_NONNULL_END
