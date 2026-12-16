@@ -390,7 +390,13 @@ class E2ECase: XCTestCase {
         while Date() < deadline {
             // In BetterWisper's own field the app is in front all along, which is not "it opened".
             if host !== app, app.state == .runningForeground { appOpened = true; break }
-            if buttonState == "recording" { return false }
+            if buttonState == "recording" {
+                // An app that was opened records a moment before it is in front, and the strip still shows behind it.
+                Thread.sleep(forTimeInterval: 1)
+                guard host !== app, app.state == .runningForeground else { return false }
+                appOpened = true
+                break
+            }
             usleep(150_000)
         }
         if appOpened {

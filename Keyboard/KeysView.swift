@@ -166,7 +166,7 @@ final class KeysView: UIView {
                 if let view = plane.keyViews[key.id] {
                     view.frame = slot
                     view.face.frame = frame.offsetBy(dx: -slot.minX, dy: -slot.minY)
-                    view.isShort = metrics.isShort
+                    view.fit = metrics.labels
                     view.face.layer.cornerRadius = metrics.corner
                 }
                 line.append((key, slot))
@@ -320,6 +320,64 @@ private struct KeyFace: Equatable {
     }
 }
 
+/// How the labels change with the way the phone is held. Measured on the system keyboard.
+struct LabelFit: Equatable {
+    /// Their size next to that on the closed iPhone Duo held upright; that of 123 and ABC in the bottom row.
+    var scale: CGFloat = 1, layerScale: CGFloat = 1
+    /// How much lower they are.
+    var drop: CGFloat = 0
+    /// The full stop and the comma grow less than the rest, and have a height of their own.
+    var dots: CGFloat = 1, dotDrop: CGFloat = 0
+    /// How far the delete icon is right of and below the middle of its key, and shift left of it and below; and return.
+    var icon = CGPoint.zero, returnDrop: CGFloat = 0
+}
+
+/// How a letter, digit or sign is set on its key.
+///
+/// The system keyboard uses another cut of Apple's font, which apps cannot ask for: its round letters are narrower
+/// and its signs larger. These are the sizes at which the font apps have comes closest, measured key by key.
+private struct LabelLook {
+    var size: CGFloat = 24, weight = UIFont.Weight(rawValue: 0.05), width = UIFont.Width.standard
+    /// How far above the middle of the key it is.
+    var lift: CGFloat = 1
+
+    /// Between regular and medium, and one step narrower and wider than standard.
+    private static let heavier = UIFont.Weight(rawValue: 0.115), narrow = UIFont.Width(rawValue: -0.1), wide = UIFont.Width(rawValue: 0.1)
+
+    private static let signs: [String: LabelLook] = {
+        var looks: [String: LabelLook] = [:]
+        func set(_ labels: String, _ look: LabelLook) { for label in labels { looks[String(label)] = look } }
+        set("OQCG", LabelLook(weight: heavier, width: narrow))
+        set(".,", LabelLook(size: 31, weight: heavier, lift: -0.3))
+        set("?!'", LabelLook(size: 28.5, weight: heavier, lift: 1.3))
+        set("-()[]{}", LabelLook(size: 24.5, weight: heavier, lift: 3))
+        set("_", LabelLook(weight: heavier, lift: -2.3))
+        set("/\\", LabelLook(size: 21.3, weight: heavier, width: wide, lift: 3))
+        set("|", LabelLook(size: 21.5, weight: heavier, lift: 3))
+        set(":", LabelLook(size: 27.3, weight: heavier, lift: 1.2))
+        set(";", LabelLook(weight: heavier))
+        set("\"", LabelLook(weight: heavier))
+        set("@", LabelLook(lift: 1.7))
+        set("#", LabelLook(size: 27.5, lift: 1.5))
+        set("%", LabelLook(size: 25, weight: heavier, width: narrow))
+        set("^", LabelLook(size: 25, width: .condensed, lift: 0.3))
+        set("*", LabelLook(size: 35.5, weight: .regular, lift: -5.7))
+        set("+", LabelLook(size: 25, weight: .regular, lift: 2.8))
+        set("=", LabelLook(size: 20.5, weight: heavier, lift: 2.5))
+        set("<>", LabelLook(size: 30.5, width: .condensed, lift: 3.3))
+        set("~", LabelLook(size: 26.5, weight: heavier, lift: 2.6))
+        set("€£¥", LabelLook(size: 25.5, width: narrow))
+        set("•", LabelLook(size: 39, lift: 3.8))
+        return looks
+    }()
+
+    static func of(_ label: String) -> LabelLook {
+        if let look = signs[label] { return look }
+        let isSmallLetter = label.lowercased() == label && label.uppercased() != label
+        return isSmallLetter ? LabelLook(size: 27.2, weight: .regular, lift: 3) : LabelLook()
+    }
+}
+
 /// One key. It is as large as its cell, the key and half of the gaps around it, which is where it takes
 /// touches and where assistive technology and tests find it; the key drawn in it is its `face`.
 /// Touches go to `KeysView`.
@@ -329,14 +387,13 @@ private final class KeyView: UIView {
     var activate: () -> Void = {}
     /// The key as drawn.
     let face = UIView()
-    /// The rows are low, as on a phone held sideways: the letters are smaller.
-    var isShort = false { didSet { if isShort != oldValue, let shown { draw(shown) } } }
+    var fit = LabelFit() { didSet { if fit != oldValue, let shown { draw(shown); setNeedsLayout() } } }
+    /// How far above the middle of the key its label is.
+    private var lift: CGFloat = 0 { didSet { if lift != oldValue { setNeedsLayout() } } }
     private var shown: KeyFace?
     private var shownSymbol: String?
     private(set) var shownLabel = ""
     private var isAccent = false
-    /// The system keyboard's letters are a little heavier than regular and lighter than medium.
-    private static let letterWeight = UIFont.Weight(rawValue: (UIFont.Weight.regular.rawValue + UIFont.Weight.medium.rawValue) / 2)
 
     private var isPressed = false { didSet { if isPressed != oldValue { paint() } } }
     private var pressedAt: CFTimeInterval = 0
@@ -378,8 +435,15 @@ private final class KeyView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        label.frame = face.bounds.insetBy(dx: 2, dy: 0)
-        icon.frame = face.bounds
+        // Not its frame, which means nothing for the one that is turned around.
+        label.bounds = CGRect(x: 0, y: 0, width: max(0, face.bounds.width - 4), height: face.bounds.height + 24)
+        label.center = CGPoint(x: face.bounds.midX + 0.3, y: face.bounds.midY - lift)
+        // The icons are a little off the middle, as the system keyboard's are.
+        switch shown?.key.action {
+        case .shift: icon.frame = face.bounds.offsetBy(dx: -fit.icon.x, dy: fit.icon.y)
+        case .delete: icon.frame = face.bounds.offsetBy(dx: fit.icon.x, dy: fit.icon.y)
+        default: icon.frame = face.bounds.offsetBy(dx: 0, dy: fit.returnDrop)
+        }
     }
 
     override func accessibilityActivate() -> Bool {
@@ -403,9 +467,10 @@ private final class KeyView: UIView {
         isAccent = false
         switch key.action {
         case .character:
-            // As on the system keyboard, small letters are set larger than capitals, digits and punctuation.
-            let isSmallLetter = key.label.lowercased() == key.label && key.label.uppercased() != key.label
-            label.font = .systemFont(ofSize: (isSmallLetter ? 26 : 24) * (isShort ? 0.85 : 1), weight: Self.letterWeight)
+            let look = LabelLook.of(key.label)
+            let isDot = key.label == "." || key.label == ","
+            label.font = .systemFont(ofSize: look.size * fit.scale * (isDot ? fit.dots : 1), weight: look.weight, width: look.width)
+            lift = look.lift * fit.scale - fit.drop - (isDot ? fit.dotDrop : 0)
             // Drawn curly whatever the field takes, also as on the system keyboard.
             if key.label == "\"" { text = "\u{201D}" } else if key.label == "'" { text = "\u{2019}" }
         case .shift:
@@ -429,10 +494,15 @@ private final class KeyView: UIView {
             enabled = returnIsEnabled
             isAccent = returnKey != .newline && returnIsEnabled
         case .layer(let layer):
-            label.font = .systemFont(ofSize: 12.5, weight: .medium)
+            // The system sets 123 larger beside the signs than in the bottom row.
+            label.font = .systemFont(ofSize: layer == .symbols ? 12.6 : (key.width < 2 ? 14.5 : 13.3 * fit.layerScale), weight: .medium)
+            lift = layer == .symbols ? 1 : 0.2
             name = layer == .letters ? "Letters" : (layer == .numbers ? "Numbers" : "Symbols")
         }
-        label.text = text
+        // In the narrow cut of the font > is smaller than <, so it is drawn as that one turned around.
+        let isTurned = text == ">"
+        label.text = isTurned ? "<" : text
+        label.transform = isTurned ? CGAffineTransform(scaleX: -1, y: 1) : .identity
         label.isHidden = text == nil
         icon.isHidden = symbol == nil
         if let symbol { setIcon(symbol) }
@@ -471,7 +541,7 @@ private final class KeyView: UIView {
     private func setIcon(_ symbol: String) {
         guard symbol != shownSymbol else { return }
         shownSymbol = symbol
-        icon.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: symbol.hasPrefix("delete") ? .medium : .regular))
+        icon.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: .regular))
     }
 }
 
@@ -486,6 +556,7 @@ struct KeyMetrics {
     let corner: CGFloat
     /// How high the letter pops up in its box, and how large it is there next to its size on the closed iPhone Duo.
     let popUpHeight, popUpLetter: CGFloat
+    let labels: LabelFit
 
     init(width: CGFloat, isShort: Bool) {
         self.isShort = isShort
@@ -495,6 +566,7 @@ struct KeyMetrics {
             (layerKey, bottomGap, returnKey) = (45.5 * k, 7 * k, 71.67 * k)
             (keyHeight, pitch, top, height, corner) = (33.33, 42.25, 4, 168.33, 10)
             (popUpHeight, popUpLetter) = (61.2, 0.85)
+            labels = LabelFit(scale: 0.925, layerScale: 0.935, drop: 0.8, dots: 0.88, returnDrop: 1.2)
         } else if isShort {
             // Other iPhones held sideways, which have not been measured.
             let k = width / 951
@@ -502,24 +574,28 @@ struct KeyMetrics {
             (layerKey, bottomGap, returnKey) = (61.33 * k, 12.67 * k, 97.67 * k)
             (keyHeight, pitch, top, height, corner) = (32, 40, 3, 164, 10)
             (popUpHeight, popUpLetter) = (60, 0.85)
+            labels = LabelFit(scale: 0.925, layerScale: 0.935, drop: 0.8, dots: 0.88, returnDrop: 1.2)
         } else if width >= 760 {
             let k = width / 951
             (side, gap, sideKey, punctuationInset) = (84.83 * k, 10 * k, 92.67 * k, 26 * k)
             (layerKey, bottomGap, returnKey) = (64 * k, 10 * k, 101 * k)
             (keyHeight, pitch, top, height, corner) = (38.67, 51.83, 9, 207, 12)
             (popUpHeight, popUpLetter) = (70.6, 1.045)
+            labels = LabelFit(scale: 1.137, layerScale: 1.07, drop: 0.3, dots: 0.84, returnDrop: 0.8)
         } else if width >= 560 {
             let k = width / 669
             (side, gap, sideKey, punctuationInset) = (17.83 * k, 9 * k, 74.33 * k, 22 * k)
             (layerKey, bottomGap, returnKey) = (51 * k, 9 * k, 81 * k)
             (keyHeight, pitch, top, height, corner) = (45.67, 59.8, 4, 232, 12)
             (popUpHeight, popUpLetter) = (68.4, 1)
+            labels = LabelFit(scale: 1.1, layerScale: 1.03, drop: 0.4, dotDrop: 0.5, returnDrop: -0.7)
         } else {
             let k = width / 466
             (side, gap, sideKey, punctuationInset) = (6.5 * k, 6 * k, 53.83 * k, 15 * k)
             (layerKey, bottomGap, returnKey) = ((width - 2 * 6.5 * k - 9 * 6 * k) / 10, 6 * k, 63 * k)
             (keyHeight, pitch, top, height, corner) = (44.67, 56, 4, 224, 10)
             (popUpHeight, popUpLetter) = (68.4, 1)
+            labels = LabelFit(icon: CGPoint(x: 0.5, y: 0.7))
         }
     }
 
