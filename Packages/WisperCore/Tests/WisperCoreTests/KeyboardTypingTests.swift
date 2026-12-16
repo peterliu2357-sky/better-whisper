@@ -159,6 +159,50 @@ final class TypingTests: XCTestCase {
         XCTAssertEqual(typing.layer, .letters)
     }
 
+    /// After which keys the letters are back, as measured key by key on the system keyboard.
+    func testTheLettersComeBackWhereTheyDoOnTheSystemKeyboard() {
+        let numbers = KeyAction.layer(.numbers), symbols = KeyAction.layer(.symbols), letters = KeyAction.layer(.letters)
+        let five = KeyAction.character("5"), percent = KeyAction.character("%"), apostrophe = KeyAction.character("'")
+        for key in "1234567890-/:;()$&@\".,?!" { check([numbers, .character(String(key))], .numbers) }
+        for key in "[]{}#%^*+=_\\|~<>€£¥•" { check([numbers, symbols, .character(String(key))], .symbols) }
+        check([numbers, apostrophe], .letters)
+        check([numbers, five, apostrophe], .letters)
+        check([numbers, symbols, apostrophe], .letters)
+        // Space brings them back once something else was typed there.
+        check([numbers, .space], .numbers)
+        check([numbers, .space, .space], .numbers)
+        check([numbers, five, .space], .letters)
+        check([numbers, .space, five, .space], .letters)
+        check([numbers, .returnKey, .space], .letters)
+        check([numbers, .delete, .space], .letters)
+        check([numbers, symbols, .space], .symbols)
+        check([numbers, five, symbols, .space], .letters)
+        check([numbers, symbols, percent, numbers, .space], .letters)
+        check([numbers, symbols, numbers, .space], .letters)
+        check([numbers, five, letters, numbers, .space], .numbers)
+        // Return does not.
+        check([numbers, .returnKey], .numbers)
+        check([numbers, five, .returnKey], .numbers)
+        check([numbers, .space, .returnKey], .numbers)
+        check([numbers, symbols, .returnKey], .symbols)
+        check([numbers, .delete], .numbers)
+        // A field for numbers keeps them.
+        for keys in [[apostrophe], [.space], [five, .space], [.returnKey], [five, .returnKey]] { check(keys, .numbers, from: .numbers) }
+    }
+
+    private func check(_ keys: [KeyAction], _ layer: KeyboardLayer, from start: KeyboardLayer = .letters, line: UInt = #line) {
+        var typing = Typing(startingLayer: start), text = "ab"
+        for (index, key) in keys.enumerated() {
+            for edit in typing.tap(key, before: text, capitalization: .none, now: Date(timeIntervalSince1970: Double(index))) {
+                switch edit {
+                case .insert(let new): text += new
+                case .delete(let count): text.removeLast(count)
+                }
+            }
+        }
+        XCTAssertEqual(typing.layer, layer, "after \(keys)", line: line)
+    }
+
     func testDeleteRemovesOneCharacterAndBringsTheCapitalBack() {
         type("a")
         tap(.delete)

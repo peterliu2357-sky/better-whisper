@@ -87,6 +87,49 @@ final class KeyGeometryE2ETests: XCTestCase {
         }
     }
 
+    /// After which keys of the 123 and #+= pages the letters are back: both keyboards type the same.
+    func testTheLettersComeBackAfterTheSameKeysAsOnTheSystemKeyboard() throws {
+        // 1 is the key that changes between 123 and the letters, 2 the one that changes between 123 and #+=.
+        let cases: [(String, [String])] = [
+            ("an apostrophe", ["1", "'"]), ("a digit", ["1", "5"]), ("a comma", ["1", ","]), ("a question mark", ["1", "?"]),
+            ("space first", ["1", " "]), ("a digit and space", ["1", "5", " "]), ("two spaces", ["1", " ", " "]), ("return", ["1", "return"]),
+            ("a digit and return", ["1", "5", "return"]), ("return and space", ["1", "return", " "]), ("delete and space", ["1", "delete", " "]),
+            ("#+=, space first", ["1", "2", " "]), ("#+=, an apostrophe", ["1", "2", "'"]), ("a digit, #+= and space", ["1", "5", "2", " "]),
+        ]
+        var typed: [[String]] = []
+        for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+            let rows = try show(keyboard, text: "ab")
+            func point(_ key: String) -> CGPoint {
+                let box: CGRect
+                switch key {
+                case "1": box = rows[3].first!
+                case "2": box = rows[2].first!
+                case "delete": box = rows[2].last!
+                case "return": box = rows[3].last!
+                case " ": box = rows[3].max { $0.width < $1.width }!
+                case "5", "t": box = rows[0][4]
+                default:
+                    // Five keys where the letters have seven: . , ? ! '
+                    let place = Double(Array(".,?!'").firstIndex(of: Character(key))!)
+                    let first = rows[2][1].minX, width = (rows[2][7].maxX - first) / 5
+                    return CGPoint(x: first + width * (place + 0.5), y: rows[2][1].midY)
+                }
+                return CGPoint(x: box.midX, y: box.midY)
+            }
+            typed.append(try cases.map { _, keys in
+                let before = field.stringValue
+                try play((keys + ["t"]).map(point))
+                let after = field.stringValue
+                // T, 5 and # share a place, so the last character says which page is up.
+                if after.last != "t" { try play([point("1")]) }
+                return String(after.dropFirst(after.commonPrefix(with: before).count))
+            })
+        }
+        for (index, (name, _)) in cases.enumerated() { XCTAssertEqual(typed[1][index], typed[0][index], "After \(name)") }
+        E2E.note("pages, system: \(typed[0])")
+        E2E.note("pages, ours: \(typed[1])")
+    }
+
     /// Holding delete: the same characters go at the same moments as on the system keyboard, first one by one, then
     /// two words at a time, whatever the words are made of.
     func testHoldingDeleteTakesWhatTheSystemKeyboardTakesAndWhen() throws {

@@ -159,3 +159,16 @@ Measured with `bench/key-geometry/deletes.py`, closed and upright, on the branch
 **Left different on purpose.** The first character still goes a tenth of a second sooner than on the system keyboard. At the start of a sentence iOS tells other keyboards nothing about what comes before, so there one space stays until the next step.
 
 **Not known.** How it goes with text after the cursor; where the field tidies up there, the system may leave a space that ours takes.
+
+## 9. When the letters come back
+
+Measured with `bench/key-geometry/layers.py`: every key of the 123 and #+= pages, then a T to see which page is up. Branch `fix/layer-return`.
+
+- An apostrophe brings the letters back, from both pages. No other character does.
+- Space brings them back, unless nothing else was typed since the letters were left. A space as the first key on 123 stays there, and so does a second one. Return, delete and coming back from #+= count as something else.
+- Return and delete never do.
+- A field that begins on the numbers keeps them, whatever is typed.
+
+Before, ours went back after every space and every return, and not after an apostrophe. Now the end-to-end test types the same 14 sequences on both keyboards and compares the text.
+
+**Not measured.** The apostrophes in the menu of a held key, and how the phone's other ways of being held behave (nothing suggests that they differ).
