@@ -244,6 +244,12 @@ final class KeyGeometryE2ETests: XCTestCase {
         case ".":
             let middle = point(key, rows), half = (rows[2][7].maxX - rows[2][1].minX) / 10 - 4
             return CGRect(x: middle.x - half, y: rows[2][1].minY, width: half * 2, height: rows[2][1].height)
+        case ",", "?", "!", "'":
+            let middle = point(key, rows)
+            return box(of: ".", rows).offsetBy(dx: middle.x - point(".", rows).x, dy: 0)
+        case "-", "/", "$", "&", "\"":
+            let middle = point(key, rows), like = rows[0][0]
+            return CGRect(x: middle.x - like.width / 2, y: rows[1][0].minY, width: like.width, height: like.height)
         default: return letter(Character(key), rows)
         }
     }
@@ -399,6 +405,33 @@ final class KeyGeometryE2ETests: XCTestCase {
             }
         }
         E2E.note("\(held) menus: \(typed[0])")
+        for (its, mine) in zip(typed[0], typed[1]) { XCTAssertEqual(mine, its) }
+    }
+
+    /// Capitals have menus of their own. After shift and after delete they come later, so a slide that is early for
+    /// them types the key. With caps lock they do not.
+    func testHeldCapitalsOfferTheAccentsOfTheSystemKeyboard() throws {
+        var typed: [[String]] = [[], []]
+        for (index, keyboard) in ["en_US", "com.peterliu.wisper.keyboard"].enumerated() {
+            let rows = try show(keyboard), row = rows[1][0].midY - rows[0][0].midY
+            let shift = CGPoint(x: rows[2][0].midX, y: rows[2][0].midY), delete = CGPoint(x: rows[2].last!.midX, y: rows[2].last!.midY)
+            func choose(_ key: String, _ steps: Double, up: Double = 1, after seconds: Double, _ name: String) throws {
+                let before = field.stringValue, middle = point(key, rows)
+                _ = try hold(middle, "\(index == 0 ? "system" : "ours")-\(name)", for: seconds, then: CGPoint(x: middle.x + steps * (box(of: key, rows).width + 4), y: middle.y - row * up))
+                typed[index].append("\(name): " + field.stringValue.dropFirst(before.count))
+            }
+            for (key, steps) in [("e", 1.0), ("s", 2), ("s", 5), ("i", -6.4), ("a", 1), ("n", -1)] {
+                try tap(shift)
+                try choose(key, steps, after: 1.8, "\(key) \(steps) after shift")
+            }
+            // Slid along the row to the next key: this is typed if the menu has not come.
+            try tap(shift); try choose("e", 1, up: 0, after: 0.9, "early after shift")
+            try tap(point("q", rows)); try tap(delete); try choose("e", 1, up: 0, after: 0.9, "early after delete")
+            try tap(point("q", rows)); try choose("e", 1, up: 0, after: 0.9, "along the row after a letter")
+            try tap(point("q", rows)); try tap(delete); try choose("e", 1, after: 1.8, "late after delete")
+            try tap(point("q", rows)); try choose("e", 1, after: 0.8, "after a letter")
+        }
+        E2E.note("\(held) capitals: \(typed[0])")
         for (its, mine) in zip(typed[0], typed[1]) { XCTAssertEqual(mine, its) }
     }
 

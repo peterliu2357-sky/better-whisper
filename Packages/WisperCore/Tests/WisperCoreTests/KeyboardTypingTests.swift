@@ -183,6 +183,9 @@ final class TypingTests: XCTestCase {
         for key in "[]{}#%^*+=_\\|~<>€£¥•" { check([numbers, symbols, .character(String(key))], .symbols) }
         check([numbers, apostrophe], .letters)
         check([numbers, five, apostrophe], .letters)
+        // So do the other ones its menu offers, and nothing from other menus.
+        for other in ["`", "\u{2018}", "\u{2019}"] { check([numbers, .text(other)], .letters) }
+        check([numbers, .text("\u{2022}")], .numbers)
         check([numbers, symbols, apostrophe], .letters)
         // Space brings them back once something else was typed there.
         check([numbers, .space], .numbers)

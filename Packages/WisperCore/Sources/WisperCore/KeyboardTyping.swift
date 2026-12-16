@@ -211,6 +211,8 @@ public struct Typing: Equatable, Sendable {
 
         case .text(let text):
             pageWasUsed = true
+            // What the apostrophe key offers while it is held does as the apostrophe does.
+            if ["`", "\u{2018}", "\u{2019}"].contains(text) { returnToLetters() }
             settleShift(after: (before ?? "") + text, capitalization: capitalization)
             return [.insert(text)]
 
