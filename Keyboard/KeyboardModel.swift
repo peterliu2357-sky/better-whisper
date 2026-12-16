@@ -175,6 +175,7 @@ final class KeyboardModel: ObservableObject {
     func deletePressed() {
         guard deleteRepeat == nil else { return }
         tick()
+        typing.deleteWasPressed()
         delete(1)
         deleteStep = 0
         deleteOwed = 0

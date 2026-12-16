@@ -49,10 +49,10 @@ Biggest effect on accuracy and feel first. Each step is one or more small pull r
 | Automatic capitals: sentences, words, all | yes | same | - | - | - | exists in the bench |
 | Slide from shift to a letter | types the capital, shift off again | **missing**: types nothing, shift stays on | lost letter | Yes | S | slide, then a letter |
 | Slide from 123 to a number | types it and returns to letters | **missing**: types nothing, stays on 123 | lost number | Yes | S | slide, then a letter |
-| Space on 123 returns to letters | yes | same | - | - | - | exists in the bench |
-| Apostrophe on 123 returns to letters | yes | **different**: stays on 123 | "don't" becomes "don'5" | Yes | S | 123, ', t |
+| Space on 123 returns to letters | yes, unless it is the first key there | **different**: always (fixed, see RESULTS.md section 9) | - | - | - | exists in the bench |
+| Apostrophe on 123 returns to letters | yes | **different**: stays on 123 (fixed, see RESULTS.md section 9) | "don't" becomes "don'5" | Yes | S | 123, ', t |
 | `, . ? " / @` stay on 123 | yes | same | - | - | - | exists in the bench |
-| Return on 123 | stays on 123 | **different**: returns to letters | layer changes unexpectedly | Yes | S | 123, return, t |
+| Return on 123 | stays on 123 | **different**: returns to letters (fixed, see RESULTS.md section 9) | layer changes unexpectedly | Yes | S | 123, return, t |
 | Two fast spaces make a period | yes | same | - | - | - | exists in the bench |
 | Two slow spaces do not | yes | same | - | - | - | exists in the bench |
 

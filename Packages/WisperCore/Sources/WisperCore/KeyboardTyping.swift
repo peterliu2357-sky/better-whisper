@@ -104,6 +104,10 @@ public struct Typing: Equatable, Sendable {
     public private(set) var shift = ShiftState.off
     private var lastShiftTap: Date?
     private var lastSpaceTap: Date?
+    /// A field for numbers stays on them, whatever is typed.
+    private let lettersComeBack: Bool
+    /// Whether anything but a space was typed since the letters were left.
+    private var pageWasUsed = false
 
     /// Two taps this close together are a double tap.
     static let doubleTap: TimeInterval = 0.4
@@ -112,6 +116,13 @@ public struct Typing: Equatable, Sendable {
 
     public init(startingLayer: KeyboardLayer = .letters) {
         layer = startingLayer
+        lettersComeBack = startingLayer == .letters
+    }
+
+    /// Where the system keyboard goes back to the letters by itself: after an apostrophe, and after a space that
+    /// follows anything else typed on the same pages.
+    private mutating func returnToLetters() {
+        if lettersComeBack { layer = .letters }
     }
 
     /// The edits one tap makes. `before` is the text before the cursor, as far as the field tells.
@@ -141,15 +152,19 @@ public struct Typing: Equatable, Sendable {
             return []
 
         case .layer(let next):
+            if layer == .letters { pageWasUsed = false }
+            // Back from #+= counts as well.
+            if layer == .symbols, next == .numbers { pageWasUsed = true }
             layer = next
             return []
 
         case .returnKey:
-            if layer != .letters { layer = .letters }
+            pageWasUsed = true
             settleShift(after: (before ?? "") + "\n", capitalization: capitalization)
             return []
 
         case .delete:
+            pageWasUsed = true
             guard let before, !before.isEmpty else {
                 // The field may not tell what is before the cursor; the delete still goes out.
                 return [.delete(1)]
@@ -160,21 +175,26 @@ public struct Typing: Equatable, Sendable {
         case .space:
             let text = before ?? ""
             if let spaceBefore, now.timeIntervalSince(spaceBefore) < Self.doubleSpace, Self.endsAWord(text) {
-                if layer != .letters { layer = .letters }
+                if pageWasUsed { returnToLetters() }
                 settleShift(after: String(text.dropLast()) + ". ", capitalization: capitalization)
                 return [.delete(1), .insert(". ")]
             }
             lastSpaceTap = now
-            if layer != .letters { layer = .letters }
+            if pageWasUsed { returnToLetters() }
             settleShift(after: text + " ", capitalization: capitalization)
             return [.insert(" ")]
 
         case .character(let character):
             let typed = layer == .letters && shift != .off ? character.uppercased() : character
+            pageWasUsed = true
+            if character == "'" { returnToLetters() }
             settleShift(after: (before ?? "") + typed, capitalization: capitalization)
             return [.insert(typed)]
         }
     }
+
+    /// Delete repeats while it is held, so its edits are made elsewhere. Here it only counts as typed.
+    public mutating func deleteWasPressed() { pageWasUsed = true }
 
     /// The field's text or cursor changed by something other than these keys: a dictation arrived,
     /// the user moved the cursor, another field got the keyboard.
