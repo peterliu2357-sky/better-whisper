@@ -93,6 +93,22 @@ final class KeyMenuTests: XCTestCase {
         XCTAssertEqual(patience.delay(for: letter), 0.5)
     }
 
+    /// As seen on the system keyboard, sideways and on the open phone.
+    func testMenusThatReachTheSidesGoToAnEdge() {
+        func edge(_ label: String, _ layer: KeyboardLayer = .letters) -> KeyMenu.Edge? {
+            let row = KeyboardLayout.rows(layer: layer, shift: .off).first { $0.contains { $0.label == label } }!
+            let column = row.firstIndex { $0.label == label }!
+            return accents(label, layer)!.edge(before: column, after: row.count - 1 - column)
+        }
+        XCTAssertEqual(edge("e"), .right)
+        XCTAssertEqual(edge("i"), .left)
+        XCTAssertEqual(edge("$", .numbers), .right)
+        // Nothing is offered on the side where these are the last key.
+        XCTAssertNil(edge("\"", .numbers))
+        XCTAssertNil(edge("-", .numbers))
+        for letter in "wrty" { XCTAssertNil(edge(String(letter)), String(letter)) }
+    }
+
     func testSignsOfferTheirRelatives() {
         XCTAssertEqual(accents("%", .symbols)!.rows, [["%", "‰"]])
         XCTAssertEqual(accents("=", .symbols)!.rows, [["≈", "≠", "="]])

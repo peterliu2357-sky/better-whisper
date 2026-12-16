@@ -304,10 +304,18 @@ final class KeysView: UIView {
             let letters = self.layerShown.flatMap { self.planes[$0]?.slots.first } ?? []
             let margin = letters.first.map { $0.frame.minX > 30 ? 7 : $0.frame.minX } ?? 0
             self.menu.show(offered, above: self.frameOnSystemKeyboard(held.key, view), isSmall: held.key.width != 5 / 3,
-                           left: (letters.first?.frame.minX ?? 0) - margin, right: (letters.last?.frame.maxX ?? self.bounds.width) + margin, top: self.highest)
+                           left: (letters.first?.frame.minX ?? 0) - margin, right: (letters.last?.frame.maxX ?? self.bounds.width) + margin, top: self.highest, edge: self.edge(of: offered, on: held.key))
         }
         menuIsDue = work
         DispatchQueue.main.asyncAfter(deadline: .now() + patience.delay(for: held.key.action), execute: work)
+    }
+
+    /// Only in the rows that go from side to side.
+    private func edge(of menu: KeyMenu, on key: KeyboardKey) -> KeyMenu.Edge? {
+        guard let slots = layerShown.flatMap({ planes[$0]?.slots }), let first = slots.first,
+              let row = slots.first(where: { $0.contains { $0.key.id == key.id } }), row.count == first.count,
+              let column = row.firstIndex(where: { $0.key.id == key.id }) else { return nil }
+        return menu.edge(before: column, after: row.count - 1 - column)
     }
 
     private func closeMenu() {

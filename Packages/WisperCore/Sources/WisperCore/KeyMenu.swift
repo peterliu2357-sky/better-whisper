@@ -26,6 +26,20 @@ public struct KeyMenu: Equatable, Sendable {
         }
     }
 
+    public enum Edge: Sendable { case left, right }
+
+    /// The edge the system keyboard moves the menu to, for a key with `before` keys to its left and `after` to its right.
+    /// It does so where the menu has at least as many choices on that side as there are keys, though it may fit as it is.
+    public func edge(before: Int, after: Int) -> Edge? {
+        let left = first.column, right = rows[first.row].count - 1 - first.column
+        switch (left > 0 && left >= before, right > 0 && right >= after) {
+        case (true, true): return left > right ? .left : .right
+        case (true, false): return .left
+        case (false, true): return .right
+        case (false, false): return nil
+        }
+    }
+
     /// Whether the first choice is what a tap on the key types. The full stop of some fields begins with .com.
     public static func startsWithItself(_ key: KeyboardKey) -> Bool { !key.offersEndings }
 

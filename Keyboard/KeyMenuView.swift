@@ -32,8 +32,8 @@ final class KeyMenuView: UIView {
     var isOnFirst: Bool { chosen == menu?.first }
 
     /// `key` is the key as the system keyboard draws it. The first choice stands above it, as far as the menu stays
-    /// between `left` and `right`.
-    func show(_ menu: KeyMenu, above key: CGRect, isSmall: Bool, left: CGFloat, right: CGFloat, top: CGFloat) {
+    /// between `left` and `right`, unless it belongs at one of these edges.
+    func show(_ menu: KeyMenu, above key: CGRect, isSmall: Bool, left: CGFloat, right: CGFloat, top: CGFloat, edge: KeyMenu.Edge?) {
         self.menu = menu
         chosen = menu.first
         items.joined().forEach { $0.removeFromSuperview() }
@@ -60,7 +60,12 @@ final class KeyMenuView: UIView {
         }
         let size = CGSize(width: longest * wide + 2 * Self.inset, height: rows * high + (rows - 1) * Self.between + 2 * Self.inset)
         let x = key.midX - Self.inset - (CGFloat(menu.first.column) + 0.5) * wide
-        frame = CGRect(x: Self.place(x, width: size.width, item: wide, left: left, right: right), y: key.minY - Self.gap - size.height, width: size.width, height: size.height)
+        let place = switch edge {
+        case .left: left
+        case .right: right - size.width
+        case nil: min(max(x, left), right - size.width)
+        }
+        frame = CGRect(x: place, y: key.minY - Self.gap - size.height, width: size.width, height: size.height)
         for (index, row) in items.enumerated() {
             let left = Self.inset + (longest - CGFloat(row.count)) / 2 * wide
             for (column, label) in row.enumerated() {
@@ -72,15 +77,6 @@ final class KeyMenuView: UIView {
         layer.shadowPath = UIBezierPath(roundedRect: self.bounds, cornerRadius: layer.cornerRadius).cgPath
         mark.frame = items[chosen.row][chosen.column].frame
         isHidden = false
-    }
-
-    /// Where a menu begins that would best begin at `x`. One that would stick out stops at the edge. But if it is so wide
-    /// that less than an item is free beside it, it goes to the other edge, as on the system keyboard.
-    static func place(_ x: CGFloat, width: CGFloat, item: CGFloat, left: CGFloat, right: CGFloat) -> CGFloat {
-        let isFull = right - left - width < item
-        if x < left { return isFull ? right - width : left }
-        if x + width > right { return isFull ? left : right - width }
-        return x
     }
 
     /// The finger is at `point` of the view this one is in. Until it leaves the key, the first choice stays.

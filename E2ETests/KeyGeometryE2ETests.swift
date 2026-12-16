@@ -384,12 +384,18 @@ final class KeyGeometryE2ETests: XCTestCase {
                 if page == "123" { try tap(point("1", rows)) }
                 for (key, counts, place) in menus {
                     let wide = box(of: key, rows).width, middle = point(key, rows), row = rows[1][0].midY - rows[0][0].midY
-                    // A menu is moved or narrowed where it would go beyond the sides, which are a little outside the keys.
-                    let sides = (left: rows[0].first!.minX - 5.5, right: rows[0].last!.maxX + 5.5)
-                    let pitch = min(wide + 4, (sides.right - sides.left - 20) / Double(counts.max()!)), all = pitch * Double(counts.max()!) + 20
-                    let isFull = sides.right - sides.left - all < pitch
-                    var left = middle.x - 10 - pitch * (Double(place) + 0.5)
-                    if left < sides.left { left = isFull ? sides.right - all : sides.left } else if left + all > sides.right { left = isFull ? sides.left : sides.right - all }
+                    // A menu is narrowed where it would go beyond the sides, which sideways are a little outside the keys.
+                    let isInset = rows[0][0].minX > 30
+                    let sides = isInset ? (left: rows[0].first!.minX - 5.5, right: rows[0].last!.maxX + 5.5) : (left: 0, right: Double(display.size.width))
+                    let apart = wide > (rows[0][1].midX - rows[0][0].midX) ? wide + 4 : choicesApart(rows)
+                    let pitch = min(apart, (sides.right - sides.left - 20) / Double(counts.max()!)), all = pitch * Double(counts.max()!) + 20
+                    var left = min(max(middle.x - 10 - pitch * (Double(place) + 0.5), sides.left), sides.right - all)
+                    // With as many choices on a side as there are keys it is at that edge, or at the one with more of them.
+                    if let column = rows[0].firstIndex(where: { abs($0.midX - middle.x) < 2 }), counts.count == 1 {
+                        let before = place, after = counts[0] - 1 - place
+                        let toRight = after > 0 && after >= 9 - column, toLeft = before > 0 && before >= column
+                        if toRight, !toLeft || after >= before { left = sides.right - all } else if toLeft { left = sides.left }
+                    }
                     left += 10
                     var ends: [CGPoint?] = [nil]
                     for (up, count) in counts.reversed().enumerated() where count > 1 {
@@ -412,6 +418,9 @@ final class KeyGeometryE2ETests: XCTestCase {
         for (its, mine) in zip(typed[0], typed[1]) { XCTAssertEqual(mine, its) }
     }
 
+    /// From a choice to the next in the menu of a letter: 44, 49.4 and 59.2 pt where the keys are 46, 52.3 and 64.2 pt apart.
+    private func choicesApart(_ rows: [[CGRect]]) -> Double { 44 + (rows[0][1].midX - rows[0][0].midX - 46) * 0.835 }
+
     /// Capitals have menus of their own. After shift and after delete they come later, so a slide that is early for
     /// them types the key. With caps lock they do not.
     func testHeldCapitalsOfferTheAccentsOfTheSystemKeyboard() throws {
@@ -421,10 +430,13 @@ final class KeyGeometryE2ETests: XCTestCase {
             let shift = CGPoint(x: rows[2][0].midX, y: rows[2][0].midY), delete = CGPoint(x: rows[2].last!.midX, y: rows[2].last!.midY)
             func choose(_ key: String, _ steps: Double, up: Double = 1, after seconds: Double, _ name: String) throws {
                 let before = field.stringValue, middle = point(key, rows)
-                _ = try hold(middle, "\(index == 0 ? "system" : "ours")-\(name)", for: seconds, then: CGPoint(x: middle.x + steps * (box(of: key, rows).width + 4), y: middle.y - row * up))
+                // The menu of i begins at the left edge, not above the key.
+                let edge = rows[0][0].minX > 30 ? rows[0][0].minX - 5.5 : 0
+                let x = key == "i" ? edge + 13 + (7.5 + steps) * choicesApart(rows) : middle.x + steps * choicesApart(rows)
+                _ = try hold(middle, "\(index == 0 ? "system" : "ours")-\(name)", for: seconds, then: CGPoint(x: x, y: middle.y - row * up))
                 typed[index].append("\(name): " + field.stringValue.dropFirst(before.count))
             }
-            for (key, steps) in [("e", 1.0), ("s", 2), ("s", 5), ("i", -6.4), ("a", 1), ("n", -1)] {
+            for (key, steps) in [("e", 1.0), ("s", 2), ("s", 5), ("i", -6), ("a", 1), ("n", -1)] {
                 try tap(shift)
                 try choose(key, steps, after: 1.8, "\(key) \(steps) after shift")
             }
