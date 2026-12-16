@@ -121,3 +121,24 @@ Rows a and b of section 5 are done, on the branch `fix/key-geometry`:
 - Rows begin +4.5, +0.5 and -6 pt from the middle of the gap above them.
 - `KeyGeometryE2ETests` compares both keyboards on the screen, pixel by pixel, and taps on both sides of each border. Both tests failed before the change. A test cannot fold or turn the phone, so a full run covers one state and `scripts/e2e.sh` says how to run the others.
 - Other iPhones held sideways keep their old sizes: they have not been measured.
+
+## 7. Borders that follow the text
+
+Row c of section 5, on the branch `feature/adaptive-targets`.
+
+**How it decides.** Near a border, the letter that is likelier after what was typed reaches into its neighbour: 2.5 pt sideways and 4 pt up or down for each factor of e between the two, at most 7.5 and 12. Four things never change: a tap within 15 pt of the middle of a letter types that letter; no letter reaches into the space bar as it is drawn; in an empty field, after a digit or after an apostrophe nothing moves; nor does anything on the 123 and #+= layers, in fields for web addresses, email and numbers, or where the app switched corrections off.
+
+**Where the odds come from.** `EnglishWords.swift`, about 1,300 everyday words in rough order of use. The list was written for this project from general knowledge, not copied from any word list or corpus, so no other licence applies. Its order is an estimate and not a count. It is built into the keyboard. The text comes from what the keyboard already remembers: no request to the app for a key, nothing stored, nothing sent.
+
+**Compared with the system keyboard.** All borders of section 3 move the same way and by the same amount, within one measuring step of 3 pt. The start of a word was measured as well, after "a " and after "is " with the same result (`bench/key-geometry/starts.py`), from the middle between the keys:
+
+| | q/w | t/y | u/i | h/j | k/l | x/c | c/v | v/b | r/t | o/p | z/x |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| System | -7.5 | +7.5 | -4.5 | +4.5 | -4.5 to -7.5 | -7.5 | +7.5 | -4.5 | -1.5 | -4.5 | +4.5 |
+| Ours | -7.5 | +5.1 | -4.7 | +4.5 | -3.5 | -7.5 | +4.9 | -5.6 | -5.8 | +2.1 | +0.6 |
+
+The last three are where ours differs most, up to 7 pt. Other pairs are within 3.5 pt.
+
+**Speed.** In the keyboard itself, over the fast typing tests, a finger going down takes 0.18 ms at the median before and after this change, 0.31 and 0.35 ms at the 95th percentile. Reading the words takes about 6 ms once, after the keys have come up.
+
+**Not known.** Whether Peter makes fewer mistakes: only typing on the phone can tell. The system keyboard also learns from its user, and ours does not. Pinyin typed on these keys gets the odds of English words, within the same limits. The taps were tested closed and upright only.
