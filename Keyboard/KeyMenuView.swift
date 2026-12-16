@@ -30,18 +30,20 @@ final class KeyMenuView: UIView {
 
     var text: String? { menu.map { $0[chosen] } }
 
-    /// `key` is the key as drawn. The first choice stands above it, as far as the keyboard is wide enough.
-    func show(_ menu: KeyMenu, above key: CGRect, in bounds: CGRect, top: CGFloat) {
+    /// `key` is the key as the system keyboard draws it. The first choice stands above it, as far as the menu stays
+    /// between `left` and `right`.
+    func show(_ menu: KeyMenu, above key: CGRect, isSmall: Bool, left: CGFloat, right: CGFloat, top: CGFloat) {
         self.menu = menu
         chosen = menu.first
         items.joined().forEach { $0.removeFromSuperview() }
         let isWords = menu.rows.joined().contains { $0.count > 1 }
         let longest = CGFloat(menu.rows.map(\.count).max() ?? 1)
-        let wanted = max(isWords ? 57 : 44, min(key.width + 4, isWords ? 89 : 82))
-        let wide = min(wanted, (bounds.width - 2 * Self.inset) / longest)
+        // Words need more room than a letter key has.
+        let wanted = isWords && isSmall ? key.width * 1.414 : key.width + 4
+        let wide = min(wanted, (right - left - 2 * Self.inset) / longest)
         let rows = CGFloat(menu.rows.count)
         let room = key.minY - Self.gap - top
-        let high = min(isWords ? 43.2 : 50, (room - 2 * Self.inset - (rows - 1) * Self.between) / rows)
+        let high = min(isWords ? min(43.2, key.height * 1.02) : 50, (room - 2 * Self.inset - (rows - 1) * Self.between) / rows)
         items = menu.rows.map { row in
             row.map { text in
                 let label = UILabel()
@@ -57,7 +59,7 @@ final class KeyMenuView: UIView {
         }
         let size = CGSize(width: longest * wide + 2 * Self.inset, height: rows * high + (rows - 1) * Self.between + 2 * Self.inset)
         let x = key.midX - Self.inset - (CGFloat(menu.first.column) + 0.5) * wide
-        frame = CGRect(x: min(max(x, 0), bounds.width - size.width), y: key.minY - Self.gap - size.height, width: size.width, height: size.height)
+        frame = CGRect(x: min(max(x, left), right - size.width), y: key.minY - Self.gap - size.height, width: size.width, height: size.height)
         for (index, row) in items.enumerated() {
             let left = Self.inset + (longest - CGFloat(row.count)) / 2 * wide
             for (column, label) in row.enumerated() {

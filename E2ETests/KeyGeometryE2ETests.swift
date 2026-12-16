@@ -334,10 +334,11 @@ final class KeyGeometryE2ETests: XCTestCase {
 
     /// What held keys offer, and which of it a finger chooses: the same on both keyboards, wherever the finger goes.
     func testHeldFieldKeysOfferWhatTheSystemKeyboardOffers() throws {
-        // The field, the key counted from the right, and where the finger slides: in keys of the first row.
+        // The field, the key counted from the right, and where the finger slides: in keys of the first row. On the open
+        // iPhone Duo the system keyboard drops its menu and reads a word when the finger goes as far as four keys.
         let cases: [(String, Int, Int, CGVector?)] = [
-            (".com", 3, 1, nil), (".com to its left", 3, 1, CGVector(dx: -1.3, dy: -1)), (".com far to the left", 3, 1, CGVector(dx: -4, dy: -1)),
-            (".com to the right", 3, 1, CGVector(dx: 1.6, dy: -1)), (".com to the upper row", 3, 1, CGVector(dx: -4, dy: -2.2)),
+            (".com", 3, 1, nil), (".com to its left", 3, 1, CGVector(dx: -1.3, dy: -1)), (".com further to the left", 3, 1, CGVector(dx: -2.4, dy: -1)),
+            (".com to the right", 3, 1, CGVector(dx: 1.6, dy: -1)), (".com to the upper row", 3, 1, CGVector(dx: -2.5, dy: -2.2)),
             (". of an address", 3, 3, nil), (". to its right", 3, 3, CGVector(dx: 1.8, dy: -1)),
             (". of email", 7, 1, nil), (". of email to the left", 7, 1, CGVector(dx: -2.5, dy: -1)), ("@ of email", 7, 2, nil),
             ("# of posts", 9, 1, nil), (". of a search", 10, 1, nil),
@@ -536,7 +537,7 @@ final class KeyGeometryE2ETests: XCTestCase {
     /// The screen while a key is held, or at the end of the slide that follows.
     private func hold(_ point: CGPoint, _ name: String, for seconds: Double = 0.45, then end: CGPoint? = nil) throws -> Pixels {
         let number = display.index == 0 ? 0 : try XCTUnwrap(XCUIScreen.screens[display.index].value(forKey: "displayID") as? Int)
-        let touch = FastTouch(point: turn(point, display.size), down: 0, up: seconds + (end == nil ? 0 : 0.6)), done = DispatchSemaphore(value: 0)
+        let touch = FastTouch(point: turn(point, display.size), down: 0, up: seconds + (end == nil ? 0 : 0.8)), done = DispatchSemaphore(value: 0)
         if let end {
             touch.end = turn(end, display.size)
             touch.slides = seconds
@@ -545,7 +546,7 @@ final class KeyGeometryE2ETests: XCTestCase {
             try? FastTouches.play([touch], onDisplay: Int64(number))
             done.signal()
         }
-        Thread.sleep(forTimeInterval: seconds + (end == nil ? -0.25 : 0.3))
+        Thread.sleep(forTimeInterval: end != nil ? seconds + 0.5 : (seconds > 0.5 ? seconds - 0.1 : 0.2))
         let shot = XCUIScreen.screens[display.index].screenshot()
         done.wait()
         try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/pressed-\(name).png"))

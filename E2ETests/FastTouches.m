@@ -33,7 +33,7 @@
         XCPointerEventPath *path = [[NSClassFromString(@"XCPointerEventPath") alloc] initForTouchAtPoint:touch.point offset:touch.down];
         for (int step = 1; touch.slides > 0 && step <= 5; step++) {
             CGPoint to = CGPointMake(touch.point.x + (touch.end.x - touch.point.x) * step / 5, touch.point.y + (touch.end.y - touch.point.y) * step / 5);
-            [path moveToPoint:to atOffset:touch.slides + 0.04 * step];
+            [path moveToPoint:to atOffset:touch.slides + 0.08 * step];
         }
         [path liftUpAtOffset:touch.up];
         [record addPointerEventPath:path];
