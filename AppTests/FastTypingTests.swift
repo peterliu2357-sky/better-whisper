@@ -275,6 +275,36 @@ final class FastTypingTests: XCTestCase {
         XCTAssertEqual(typist.text, ".neta")
     }
 
+    func testHeldLettersOfferTheirAccents() {
+        let typist = Typist()
+        typist.model.capitalization = .none
+        typist.model.fieldChanged()
+        func hold(_ id: String, for seconds: TimeInterval, then x: CGFloat? = nil) {
+            let key = typist.point(id)
+            typist.press(id)
+            typist.wait(seconds)
+            if let x { typist.move(id, to: CGPoint(x: key.x + x, y: key.y - 56)) }
+            typist.lift(id)
+        }
+        hold("e", for: 0.7); hold("e", for: 0.7, then: 44); hold("e", for: 0.2, then: 0)
+        XCTAssertEqual(typist.text, "eèe")
+
+        // After shift it takes longer, and what is chosen is the one capital.
+        typist.type("")
+        // The model looks at the new text once the typing pauses.
+        typist.wait(1)
+        typist.roll(["shift"]); hold("e", for: 0.7, then: 8)
+        XCTAssertEqual(typist.text, "E")
+        typist.roll(["shift"]); hold("e", for: 1.7, then: 44); typist.roll(["e"])
+        XCTAssertEqual(typist.text, "EÈe")
+
+        // An apostrophe held and typed brings the letters back like any other.
+        typist.type("")
+        typist.roll(["layer-numbers"]); hold("'", for: 0.7)
+        typist.roll(["t"])
+        XCTAssertEqual(typist.text, "'t")
+    }
+
     /// Going from a field to another one changes the bottom row, under the same letters.
     func testAnotherFieldAnotherBottomRow() {
         let typist = Typist()

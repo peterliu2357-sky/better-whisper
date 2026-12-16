@@ -29,6 +29,7 @@ final class KeyMenuView: UIView {
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
     var text: String? { menu.map { $0[chosen] } }
+    var isOnFirst: Bool { chosen == menu?.first }
 
     /// `key` is the key as the system keyboard draws it. The first choice stands above it, as far as the menu stays
     /// between `left` and `right`.
