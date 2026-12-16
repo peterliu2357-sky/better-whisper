@@ -63,8 +63,8 @@ Biggest effect on accuracy and feel first. Each step is one or more small pull r
 | Accent and symbol menus | after 0.5 to 0.6 s, slide to choose | **missing** | no é, ñ, €, ° | Own | M | hold each key, compare the list |
 | Hold `.com` or `.` | list of endings; depends on the region settings | **missing** | - | Own | S | hold and choose |
 | Hold space to move the cursor | keys go blank, cursor follows the finger | **missing** | no precise cursor | Yes: `adjustTextPosition` worked in the probe. Up and down by line only approximately, because we see only nearby text | M | hold, slide, type |
-| Hold delete: start | first repeat after 0.47 s | **different**: 0.37 s | - | Yes | S | time the first repeats |
-| Hold delete: words | from 2.5 s, two words about every 0.35 s | **different**: from 2.0 s, one word every 0.1 s | after 5 s ours had left 141 of 324 characters, the system 228 | Yes | S | hold 5 s, count |
+| Hold delete: start | first repeat after 0.47 s | **different**: 0.37 s (fixed, see RESULTS.md section 8) | - | Yes | S | time the first repeats |
+| Hold delete: words | from 2.5 s, two words about every 0.35 s | **different**: from 2.0 s, one word every 0.1 s (fixed, see RESULTS.md section 8) | after 5 s ours had left 141 of 324 characters, the system 228 | Yes | S | hold 5 s, count |
 | Slide left from delete | one character | **different**: two characters | - | Yes | S | slide, compare |
 | Hold globe | list of keyboards and one-handed buttons | list not compared on ours | - | Yes: `handleInputModeList` | - | - |
 

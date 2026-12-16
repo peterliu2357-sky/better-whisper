@@ -81,7 +81,11 @@ final class KeyboardModel: ObservableObject {
 
     private let instanceID = UUID()
     private var deleteRepeat: Timer?
-    private var deleteHeldSince: Date?
+    /// How far a held delete key has come, and when its last step was due.
+    private var deleteStep = 0
+    private var deleteDue = Date()
+    /// Words of the last step that the app had not told yet.
+    private var deleteOwed = 0
     private var loggedBeingInactive = false
     private var store: SharedStore?
     private var statusObserver: DarwinNotifier?
@@ -172,18 +176,64 @@ final class KeyboardModel: ObservableObject {
         guard deleteRepeat == nil else { return }
         tick()
         delete(1)
-        let began = Date()
-        deleteHeldSince = began
-        deleteRepeat = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+        deleteStep = 0
+        deleteOwed = 0
+        deleteDue = Date()
+        waitToDeleteMore()
+    }
+
+    private func waitToDeleteMore() {
+        let wait = DeleteHold.wait(after: deleteStep)
+        deleteDue += wait
+        // After a hold-up it goes on at its own pace, rather than catching up all at once.
+        if deleteDue < Date() { deleteDue = Date() + wait }
+        let timer = Timer(fire: deleteDue, interval: 0, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self, let since = self.deleteHeldSince else { return }
-                let held = Date().timeIntervalSince(since)
-                guard held >= 0.4 else { return }
-                // After two seconds, whole words at a time.
-                let count = held < 2 ? 1 : max(1, wordLength(before: self.before ?? ""))
-                self.delete(count)
+                guard let self, self.deleteRepeat != nil else { return }
+                self.deleteStep += 1
+                self.deleteMore(words: DeleteHold.words(at: self.deleteStep))
+                self.waitToDeleteMore()
+                if self.deleteOwed > 0 { self.deleteWhatIsOwed() }
             }
         }
+        deleteRepeat = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    /// By now the app tells what comes before the words that went.
+    private func deleteWhatIsOwed() {
+        let step = deleteStep
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            guard let self, self.deleteRepeat != nil, self.deleteStep == step else { return }
+            self.deleteMore(words: self.deleteOwed)
+        }
+    }
+
+    private func deleteMore(words: Int) {
+        guard words > 0 else { return delete(1) }
+        // All words from one reading: the app has not caught up with the first when the second goes.
+        var known = before ?? ""
+        var (taken, missing) = wordLengths(words, in: known)
+        // What these keys remember may begin in the middle of a word, so the app is asked for more.
+        if taken >= known.count, let all = textBeforeCursor(), all.count > known.count, all.hasSuffix(known) {
+            known = all
+            remember(all)
+            (taken, missing) = wordLengths(words, in: known)
+        }
+        delete(max(1, taken))
+        deleteOwed = missing
+    }
+
+    /// The characters of the last words, and how many words are not in `text`. Apps may tell no more than the current
+    /// sentence: a space at its start is only the end of a word.
+    private func wordLengths(_ words: Int, in text: String) -> (taken: Int, missing: Int) {
+        var rest = text
+        for found in 0..<words {
+            let length = wordLength(before: rest, tidyingUp: fieldTidiesUp)
+            if length >= rest.count, rest.allSatisfy(\.isWhitespace) { return (text.count, words - found) }
+            rest = String(rest.dropLast(length))
+        }
+        return (text.count - rest.count, 0)
     }
 
     /// Return: a new line, or whatever the field does with it (search, go, send).
@@ -198,7 +248,6 @@ final class KeyboardModel: ObservableObject {
         guard deleteRepeat != nil else { return }
         deleteRepeat?.invalidate()
         deleteRepeat = nil
-        deleteHeldSince = nil
         // Deleting back to the start of a sentence brings the capital back.
         if let typed { settleShift(for: typed.text) }
     }
@@ -269,6 +318,9 @@ final class KeyboardModel: ObservableObject {
     /// app wants no corrections: there the likelier letter is not the one that is meant.
     var fieldIsProse = true
 
+    /// Whether the field closes the gap where a word was cut out. An app has to ask for it not to.
+    var fieldTidiesUp = true
+
     /// The letters of the word being typed, as far as these keys know without asking the app, which would take time
     /// for every key. Nil where they are not to go by it.
     var word: String? { fieldIsProse ? settledFor.flatMap(LetterOdds.word) : nil }
@@ -276,7 +328,7 @@ final class KeyboardModel: ObservableObject {
     /// The text before the cursor: from these keys while they are being used, otherwise from the app.
     private var before: String? {
         // When these keys have deleted all they knew of, the app knows what comes before it.
-        if let typed, !typed.text.isEmpty, CACurrentMediaTime() - typed.at < Self.settling { return typed.text }
+        if let typed, !typed.text.isEmpty, deleteRepeat != nil || CACurrentMediaTime() - typed.at < Self.settling { return typed.text }
         return textBeforeCursor()
     }
 

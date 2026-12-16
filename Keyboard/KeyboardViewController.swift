@@ -158,6 +158,7 @@ final class KeyboardViewController: UIInputViewController {
         case .default, .twitter, .webSearch: model.fieldIsProse = proxy.autocorrectionType != .no
         default: model.fieldIsProse = false
         }
+        model.fieldTidiesUp = proxy.smartInsertDeleteType != .no
         let key: ReturnKey
         switch proxy.returnKeyType ?? .default {
         case .search, .google, .yahoo: key = .search

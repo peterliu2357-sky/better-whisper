@@ -36,9 +36,50 @@ final class WordLengthTests: XCTestCase {
         XCTAssertEqual(wordLength(before: "review this feature"), 7)
     }
 
-    func testChineseGoesOneCharacterAtATime() {
-        XCTAssertEqual(wordLength(before: "我今天有一个"), 1)
-        XCTAssertEqual(wordLength(before: "feature。"), 1)
+    /// What the system keyboard took, piece by piece, from these texts while delete was held.
+    func testTheSamePiecesAsTheSystemKeyboard() {
+        let recorded = [
+            ["Say ", "hello, ", "world! ", "It's ", "4:", "30 ", "- ", "okay? ", "(", "maybe) ", "well-", "known ", "e.", "g. ", "a_", "b ", "x@", "y.", "com ", "\"", "so\" ", "it... ", "one "],
+            ["first ", "line\n", "second ", "line\n\n", "fourth  ", "line   ", "wide ", "one "],
+            ["costs ", "3.5 ", "or ", "1,000 ", "at ", "10:", "30 ", "for ", "word,", "word ", "and/", "or ", "A+", "B ", "= ", "$", "20 ", "#", "tag ", "one "],
+            ["“", "quoted” ", "don’t ", "wow!!! ", "👍", "👍", "👍 ", "yes", "😀", "no ", "hi ", ":-) ", "(", "see ", "[", "1]) ", "end ", "-- ", "one "],
+            ["good ", "👍🏽 ", "morning ", "👨‍👩‍👧 ", "all "],
+            ["我", "今天", "有", "一", "个", "会议，", "要", "看", "一下", "这个", "功能。", "好", "的 ", "mixed ", "中文 ", "words "],
+            ["他", "说：“", "可以！”", "然后", "一", "个", "meeting", "要", "review", "一下", "feature。。", "今天", "的", "天气", "怎么样？", "我们", "明天", "再", "讨论 ", "one "],
+        ]
+        for pieces in recorded {
+            var text = pieces.joined()
+            for piece in pieces.reversed() {
+                XCTAssertEqual(String(text.suffix(wordLength(before: text))), piece, "at the end of \(text.suffix(20))")
+                text = String(text.dropLast(piece.count))
+            }
+        }
+    }
+
+    /// The same in a field that tidies up the spaces, which is what a field does unless its app says otherwise.
+    func testTheSamePiecesInAFieldThatTidiesUp() {
+        let recorded = [
+            ["alpha ", " beta  ", " gamma \n", " delta,", " epsilon. ", " Zeta", " (", "eta)", " theta", " o"],
+            ["Say", " hello,", " world!", " It's", " 4:", "30", " -", " okay?", " (", "maybe)", " well-", "known", " e.", "g.", " a_", "b", " x@", "y.", "com", " \"", "so\"", " it...", " one", " tw"],
+            ["first", " line\n", "second", " line\n", "\nfourth ", " line  ", " wide", " one", " tw"],
+            ["“", "quoted”", " don’t", " wow!!!", " 👍", "👍", "👍", " yes", "😀", "no", " hi", " :-)", " (", "see", " [", "1])", " end", " --", " one", " tw"],
+        ]
+        for pieces in recorded {
+            var text = pieces.joined()
+            for piece in pieces.reversed() {
+                XCTAssertEqual(String(text.suffix(wordLength(before: text, tidyingUp: true))), piece, "at the end of \(text.suffix(20))")
+                text = String(text.dropLast(piece.count))
+            }
+        }
+    }
+
+    func testTheHoldSpeedsUpAsOnTheSystemKeyboard() {
+        XCTAssertEqual(DeleteHold.wait(after: 0), 0.59)
+        XCTAssertEqual(DeleteHold.words(at: 20), 0)
+        XCTAssertEqual(DeleteHold.words(at: 21), 2)
+        // Twenty single characters, the last 2.5 seconds after the finger went down, then words.
+        XCTAssertEqual((0..<21).reduce(0) { $0 + DeleteHold.wait(after: $1) }, 2.59, accuracy: 0.001)
+        XCTAssertEqual(DeleteHold.wait(after: 21), 0.35)
     }
 
     func testEnglishWordAfterChinese() {
