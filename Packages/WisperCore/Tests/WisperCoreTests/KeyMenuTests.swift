@@ -9,7 +9,7 @@ final class KeyMenuTests: XCTestCase {
 
     func testComOffersTheOtherEndings() {
         let menu = menu("field-.com", .webAddress)!
-        XCTAssertEqual(menu.rows, [[".us", ".org", ".edu", ".com", ".net"]])
+        XCTAssertEqual(menu.rows, [[".us", ".edu", ".com", ".net", ".org"]])
         XCTAssertEqual(menu[menu.first], ".com")
     }
 
@@ -22,7 +22,7 @@ final class KeyMenuTests: XCTestCase {
 
     func testTheRegionIsNotOfferedTwice() {
         XCTAssertEqual(menu("field-.com", .webAddress, region: "CN", languages: ["zh-Hans"])!.rows[1], [".中国", ".sg", ".cn", ".org", ".edu", ".com", ".net"])
-        XCTAssertEqual(menu("field-.com", .webAddress, region: nil)!.rows, [[".org", ".edu", ".com", ".net"]])
+        XCTAssertEqual(menu("field-.com", .webAddress, region: nil)!.rows, [[".edu", ".com", ".net", ".org"]])
     }
 
     /// In an email address the full stop offers the endings, in a web address, where .com has a key, an ellipsis.

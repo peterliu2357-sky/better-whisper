@@ -28,7 +28,8 @@ public struct KeyMenu: Equatable, Sendable {
     }
 }
 
-/// The endings of web addresses that the user is offered.
+/// The endings of web addresses that the user is offered: `languages` are those of the keyboards they have, as the
+/// system keyboard goes by these and not by the languages of the iPhone.
 public struct WebEndings: Equatable, Sendable {
     /// From the key outwards: general ones first, then those of the region and of the languages typed in.
     public let near: [String]
@@ -45,8 +46,15 @@ public struct WebEndings: Equatable, Sendable {
     }
 
     var menu: KeyMenu {
-        let row = near.reversed() + [".com", ".net"]
-        let rows = far.isEmpty ? [row] : [far, row]
-        return KeyMenu(rows: rows, first: .init(row: rows.count - 1, column: row.count - 2))
+        guard far.isEmpty else {
+            let row = near.reversed() + [".com", ".net"]
+            return KeyMenu(rows: [far, row], first: .init(row: 1, column: row.count - 2))
+        }
+        // A few go to the right and the left in turn.
+        var row = [".com"], column = 0
+        for (index, ending) in ([".net"] + near).enumerated() {
+            if index % 2 == 0 { row.append(ending) } else { row.insert(ending, at: 0); column += 1 }
+        }
+        return KeyMenu(rows: [row], first: .init(row: 0, column: column))
     }
 }

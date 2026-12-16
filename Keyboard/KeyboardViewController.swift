@@ -127,7 +127,11 @@ final class KeyboardViewController: UIInputViewController {
     /// Only for a user who has the keys open: the bar alone should stay as light as it is.
     private func prepareKeys() {
         guard keysAreShown else { return }
-        keys.endings = WebEndings(region: Locale.current.region?.identifier, languages: Locale.preferredLanguages + UITextInputMode.activeInputModes.compactMap(\.primaryLanguage))
+        // BetterWisper is one of the user's keyboards too, and says nothing about the addresses they type.
+        var languages = UITextInputMode.activeInputModes.compactMap(\.primaryLanguage)
+        let attributes = (Bundle.main.infoDictionary?["NSExtension"] as? [String: Any])?["NSExtensionAttributes"] as? [String: Any]
+        if let own = languages.firstIndex(where: { $0 == attributes?["PrimaryLanguage"] as? String }) { languages.remove(at: own) }
+        keys.endings = WebEndings(region: Locale.current.region?.identifier, languages: languages)
         keys.prepareLayers()
     }
 
