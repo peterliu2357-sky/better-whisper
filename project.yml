@@ -122,17 +122,32 @@ targets:
     sources: [E2ETests]
     dependencies:
       - target: BetterWisper
+      - target: BetterWisperE2EField
+        embed: false
+        link: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.e2e
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: BetterWisper
         SWIFT_OBJC_BRIDGING_HEADER: E2ETests/E2E-Bridging-Header.h
+  # A text field that can ask for either keyboard. Only for the end-to-end tests.
+  BetterWisperE2EField:
+    type: application
+    platform: iOS
+    sources: [E2EHost]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.e2e.field
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
 schemes:
   BetterWisperE2E:
     build:
       targets:
         BetterWisper: all
+        BetterWisperE2EField: [test]
         BetterWisperE2E: [test]
     run:
       config: Debug

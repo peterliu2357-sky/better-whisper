@@ -17,8 +17,11 @@ final class KeysView: UIView {
     private final class Plane {
         var rows: [[KeyboardKey]] = []
         var keyViews: [String: KeyView] = [:]
-        /// Where each key takes touches: its cell of the grid, gaps included.
+        /// Where each key is found by assistive technology: its cell of the grid, gaps included. A finger anywhere
+        /// from its left to its right means the key; which row it means is for `borders` to say.
         var slots: [[(key: KeyboardKey, frame: CGRect)]] = []
+        /// Where the rows below the first begin to take touches.
+        var borders: [CGFloat] = []
         /// The size of the view and the width of the screen the slots are for.
         var arrangedFor: [CGFloat] = []
     }
@@ -134,21 +137,26 @@ final class KeysView: UIView {
         let width = bounds.width + 2 * outset
         let metrics = KeyMetrics(width: width, isShort: bounds.height < 180)
         plane.slots = []
+        plane.borders = metrics.borders
+        // Keys begin and end on whole pixels, as the system keyboard's do, so that their edges are sharp.
+        let scale = max(1, traitCollection.displayScale)
+        func sharp(_ value: CGFloat) -> CGFloat { (value * scale).rounded() / scale }
         for (index, row) in plane.rows.enumerated() {
             let y = metrics.top + CGFloat(index) * metrics.pitch
             var line: [(key: KeyboardKey, frame: CGRect)] = []
             for (key, span) in zip(row, metrics.spans(of: row, in: width)) {
                 // Nothing is drawn or found outside this view: a key at the screen's edge ends where the view does.
-                let left = max(0, span.lowerBound - outset), right = min(bounds.width, span.upperBound - outset)
-                let frame = CGRect(x: left, y: y, width: right - left, height: metrics.keyHeight)
-                // A key takes touches, and is found by assistive technology, in its cell: half of the gap to each
-                // neighbour is its own, and of the gap between the rows what the system keyboard gives it.
+                let left = max(0, sharp(span.lowerBound - outset)), right = min(bounds.width, sharp(span.upperBound - outset))
+                let frame = CGRect(x: left, y: sharp(y), width: right - left, height: sharp(y + metrics.keyHeight) - sharp(y))
+                // Half of the gap to each neighbour is the key's own. Up and down the cell is what the system
+                // keyboard reports to assistive technology, which is not quite where it takes touches.
                 let cellLeft = max(0, left - metrics.gap / 2), cellRight = min(bounds.width, right + metrics.gap / 2)
                 let slot = CGRect(x: cellLeft, y: y - 1, width: cellRight - cellLeft, height: metrics.pitch)
                 if let view = plane.keyViews[key.id] {
                     view.frame = slot
                     view.face.frame = frame.offsetBy(dx: -slot.minX, dy: -slot.minY)
                     view.isShort = metrics.isShort
+                    view.face.layer.cornerRadius = metrics.corner
                 }
                 line.append((key, slot))
             }
@@ -159,11 +167,11 @@ final class KeysView: UIView {
     // MARK: Touches
 
     private func key(at point: CGPoint) -> KeyboardKey? {
-        guard let layerShown, let slots = planes[layerShown]?.slots, !slots.isEmpty else { return nil }
+        guard let layerShown, let plane = planes[layerShown], !plane.slots.isEmpty else { return nil }
         // Above the first row or below the last still means that row: fingers are not precise.
-        let line = slots.min { abs($0[0].frame.midY - point.y) < abs($1[0].frame.midY - point.y) }
+        let row = plane.borders.filter { $0 <= point.y }.count
         // Beside a short row, the nearest key of it.
-        return line?.min { distance(point.x, to: $0.frame) < distance(point.x, to: $1.frame) }?.key
+        return plane.slots[min(row, plane.slots.count - 1)].min { distance(point.x, to: $0.frame) < distance(point.x, to: $1.frame) }?.key
     }
 
     private func distance(_ x: CGFloat, to frame: CGRect) -> CGFloat {
@@ -317,8 +325,7 @@ private final class KeyView: UIView {
     init(key: KeyboardKey) {
         super.init(frame: .zero)
         isUserInteractionEnabled = false
-        // Measured on the system keyboard: a circular corner of 10 points, and no shadow.
-        face.layer.cornerRadius = 10
+        // As on the system keyboard, the corners are circular, and there is no shadow.
         face.isUserInteractionEnabled = false
         addSubview(face)
         label.textAlignment = .center
@@ -419,27 +426,55 @@ private final class KeyView: UIView {
     }
 }
 
-/// The sizes of the system keyboard, measured on its screenshots: the iPhone Duo's outer screen
-/// (466 points wide) for a narrow screen, its inner screen (951 points wide) for a wide one.
-/// Other widths scale from these.
+/// The sizes of the system keyboard, measured on its screenshots on the iPhone Duo in each of the four ways of
+/// holding it: closed (466 points wide upright, 678 sideways) and open (669 upright, 951 sideways).
+/// Other widths scale from the nearest of these. docs/evidence/key-geometry has the measurements.
 struct KeyMetrics {
     let isShort: Bool
     let side, gap, sideKey, punctuationInset, layerKey, bottomGap, returnKey: CGFloat
     let keyHeight, pitch, top, height: CGFloat
+    /// How round the corners of a key are.
+    let corner: CGFloat
 
     init(width: CGFloat, isShort: Bool) {
         self.isShort = isShort
-        if width >= 700 || isShort {
+        if isShort, width < 760 {
+            let k = width / 678
+            (side, gap, sideKey, punctuationInset) = (80 * k, 7 * k, 61.33 * k, 17.33 * k)
+            (layerKey, bottomGap, returnKey) = (45.5 * k, 7 * k, 71.67 * k)
+            (keyHeight, pitch, top, height, corner) = (33.33, 42.25, 4, 168.33, 10)
+        } else if isShort {
+            // Other iPhones held sideways, which have not been measured.
             let k = width / 951
             (side, gap, sideKey, punctuationInset) = (85 * k, 10.67 * k, 90.67 * k, 20 * k)
             (layerKey, bottomGap, returnKey) = (61.33 * k, 12.67 * k, 97.67 * k)
-            (keyHeight, pitch, top, height) = isShort ? (32, 40, 3, 164) : (38.67, 51.83, 9, 207)
+            (keyHeight, pitch, top, height, corner) = (32, 40, 3, 164, 10)
+        } else if width >= 760 {
+            let k = width / 951
+            (side, gap, sideKey, punctuationInset) = (84.83 * k, 10 * k, 92.67 * k, 26 * k)
+            (layerKey, bottomGap, returnKey) = (64 * k, 10 * k, 101 * k)
+            (keyHeight, pitch, top, height, corner) = (38.67, 51.83, 9, 207, 12)
+        } else if width >= 560 {
+            let k = width / 669
+            (side, gap, sideKey, punctuationInset) = (17.83 * k, 9 * k, 74.33 * k, 22 * k)
+            (layerKey, bottomGap, returnKey) = (51 * k, 9 * k, 81 * k)
+            (keyHeight, pitch, top, height, corner) = (45.67, 59.8, 4, 232, 12)
         } else {
             let k = width / 466
-            (side, gap, sideKey, punctuationInset) = (6.67 * k, 6 * k, 53.67 * k, 10.67 * k)
-            (layerKey, bottomGap, returnKey) = ((width - 2 * 6.67 * k - 9 * 6 * k) / 10, 6 * k, 63 * k)
-            (keyHeight, pitch, top, height) = (45, 56, 3.67, 224)
+            (side, gap, sideKey, punctuationInset) = (6.5 * k, 6 * k, 53.83 * k, 15 * k)
+            (layerKey, bottomGap, returnKey) = ((width - 2 * 6.5 * k - 9 * 6 * k) / 10, 6 * k, 63 * k)
+            (keyHeight, pitch, top, height, corner) = (44.67, 56, 4, 224, 10)
         }
+    }
+
+    /// How far from the middle of the gap above it each row but the first begins to take touches. Measured on the
+    /// system keyboard with lines of taps; about the same however the phone is held. The space bar reaches up
+    /// to its letters: a thumb comes down on it from above.
+    static let borderOffsets: [CGFloat] = [4.5, 0.5, -6]
+
+    /// Where the second, third and last row begin to take touches.
+    var borders: [CGFloat] {
+        Self.borderOffsets.enumerated().map { index, offset in top + CGFloat(index + 1) * pitch - (pitch - keyHeight) / 2 + offset }
     }
 
     /// Where each key of a row is, from its left edge to its right.

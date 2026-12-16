@@ -8,6 +8,7 @@
 
 @interface XCSynthesizedEventRecord : NSObject
 - (instancetype)initWithName:(NSString *)name;
+- (instancetype)initWithName:(NSString *)name displayID:(long long)display;
 - (void)addPointerEventPath:(XCPointerEventPath *)path;
 - (BOOL)synthesizeWithError:(NSError **)error;
 @end
@@ -21,7 +22,12 @@
 
 @implementation FastTouches
 + (BOOL)play:(NSArray<FastTouch *> *)touches error:(NSError **)error {
-    XCSynthesizedEventRecord *record = [[NSClassFromString(@"XCSynthesizedEventRecord") alloc] initWithName:@"Fast typing"];
+    return [self play:touches onDisplay:0 error:error];
+}
+
++ (BOOL)play:(NSArray<FastTouch *> *)touches onDisplay:(long long)display error:(NSError **)error {
+    XCSynthesizedEventRecord *record = [NSClassFromString(@"XCSynthesizedEventRecord") alloc];
+    record = display ? [record initWithName:@"Fast typing" displayID:display] : [record initWithName:@"Fast typing"];
     for (FastTouch *touch in touches) {
         XCPointerEventPath *path = [[NSClassFromString(@"XCPointerEventPath") alloc] initForTouchAtPoint:touch.point offset:touch.down];
         [path liftUpAtOffset:touch.up];
