@@ -38,6 +38,10 @@ final class LoggedField: UITextView, UITextViewDelegate {
         // As a field that says nothing about itself, for seeing what the keyboard does by default.
         if env["BENCH_PLAIN"] == "1" {
             autocorrectionType = .default; spellCheckingType = .default; inlinePredictionType = .default
+        } else if env["BENCH_SMART"] == "1" {
+            // Quotes and dashes as by default, words left alone.
+            if let n = Int(env["BENCH_QUOTES"] ?? "") { smartQuotesType = UITextSmartQuotesType(rawValue: n)! }
+            if let n = Int(env["BENCH_DASHES"] ?? "") { smartDashesType = UITextSmartDashesType(rawValue: n)! }
         } else {
             smartQuotesType = .no; smartDashesType = .no; smartInsertDeleteType = .no
         }

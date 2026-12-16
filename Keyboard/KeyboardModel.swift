@@ -268,7 +268,7 @@ final class KeyboardModel: ObservableObject {
     func keyTapped(_ action: KeyAction) {
         if case .returnKey = action, !returnIsEnabled { return }
         var next = typing
-        let edits = next.tap(action, before: before, capitalization: capitalization, now: Date())
+        let edits = next.tap(action, before: before, capitalization: capitalization, punctuation: punctuation, now: Date())
         for edit in edits {
             switch edit {
             case .insert(let text): insert(text)
@@ -318,6 +318,9 @@ final class KeyboardModel: ObservableObject {
     /// Whether the keys may go by what was typed. Off in fields for addresses, numbers and codes, and where the
     /// app wants no corrections: there the likelier letter is not the one that is meant.
     var fieldIsProse = true
+
+    /// Whether the field takes curly quotes and long dashes.
+    var punctuation = SmartPunctuation.off
 
     /// Whether the field closes the gap where a word was cut out. An app has to ask for it not to.
     var fieldTidiesUp = true

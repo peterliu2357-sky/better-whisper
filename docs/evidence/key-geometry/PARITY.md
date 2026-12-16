@@ -87,8 +87,8 @@ Menus found on the system keyboard ([letters](system-accents.png), [123 layer](s
 | Words learned from you | not checked | **missing** | - | Own: the system's learned words are not available to us | M | - |
 | Suggestions above the keys | three, a tap inserts the word and a space | **missing** | - | Own: `UITextChecker` completions worked, but were empty on the first try after start | M | tap a suggestion |
 | Grey suggestion inside the text | not seen in these runs | missing | - | not tried | - | - |
-| Curly quotes | “ ” | **different**: straight | - | Yes: the field says whether it wants them | S | quotes before and after a word |
-| Two dashes become a long dash | not shown; the test typed other keys | not checked | - | Yes, the same way | S | to be written |
+| Curly quotes | “ ” | **different**: straight (fixed, see RESULTS.md section 10) | - | Yes: the field says whether it wants them | S | quotes before and after a word |
+| Two dashes become a long dash | yes, a short one after a digit; three dots become an ellipsis | **missing** (fixed, see RESULTS.md section 10) | - | Yes, the same way | S | to be written |
 
 ## Look and feedback
 
@@ -102,7 +102,7 @@ Menus found on the system keyboard ([letters](system-accents.png), [123 layer](s
 | Keys in dark mode | 86,86,86 | **different**: 100,100,100 | keys a little lighter | Yes | S | colour in a picture |
 | Background, light and dark | 226,227,232 and 55,55,55 | same within 1 | - | - | - | - |
 | Delete icon fills when pressed | yes | not compared | - | Yes | S | - |
-| Quotes on the 123 keys | drawn curly | **different**: straight | - | Yes | S | picture |
+| Quotes on the 123 keys | drawn curly | **different**: straight (fixed) | - | Yes | S | picture |
 
 See [pressed keys](pressed.png): system above, ours below.
 

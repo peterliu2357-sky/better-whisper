@@ -158,6 +158,13 @@ final class KeyboardViewController: UIInputViewController {
         case .default, .twitter, .webSearch: model.fieldIsProse = proxy.autocorrectionType != .no
         default: model.fieldIsProse = false
         }
+        // A field that says nothing gets them, unless it is for addresses, code or numbers.
+        let isPlain = switch proxy.keyboardType ?? .default {
+        case .default, .numbersAndPunctuation, .twitter, .webSearch: true
+        default: false
+        }
+        model.punctuation = SmartPunctuation(quotes: proxy.smartQuotesType.map { $0 == .yes || $0 == .default && isPlain } ?? isPlain,
+                                             dashes: proxy.smartDashesType.map { $0 == .yes || $0 == .default && isPlain } ?? isPlain)
         model.fieldTidiesUp = proxy.smartInsertDeleteType != .no
         let key: ReturnKey
         switch proxy.returnKeyType ?? .default {
