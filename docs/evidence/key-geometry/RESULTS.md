@@ -137,7 +137,7 @@ Row c of section 5, on the branch `feature/adaptive-targets`.
 | System | -7.5 | +7.5 | -4.5 | +4.5 | -4.5 to -7.5 | -7.5 | +7.5 | -4.5 | -1.5 | -4.5 | +4.5 |
 | Ours | -7.5 | +5.1 | -4.7 | +4.5 | -3.5 | -7.5 | +4.9 | -5.6 | -5.8 | +2.1 | +0.6 |
 
-The last three are where ours differs most, up to 7 pt. Other pairs are within 3.5 pt.
+The last three are where ours differs most, up to 7 pt. Other pairs are within 4.5 pt.
 
 **Speed.** In the keyboard itself, over the fast typing tests, a finger going down takes 0.18 ms at the median before and after this change, 0.31 and 0.35 ms at the 95th percentile. Reading the words takes about 6 ms once, after the keys have come up.
 
