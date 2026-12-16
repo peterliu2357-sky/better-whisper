@@ -159,6 +159,61 @@ final class KeyGeometryE2ETests: XCTestCase {
         }
     }
 
+    /// What is drawn on every key of every page, letters small and capital: its place, its size and how heavy it is.
+    func testWhatIsOnTheKeysLooksAsOnTheSystemKeyboard() throws {
+        let names = ["small": ["qwertyuiop", "asdfghjkl", "^zxcvbnm<", "1>"], "capital": ["QWERTYUIOP", "ASDFGHJKL", "^ZXCVBNM<", "1>"],
+                     "123": ["1234567890", "-/:;()$&@\"", "#.,?!'<", "a>"], "#+=": ["[]{}#%^*+=", "_\\|~<>€£¥•", "1.,?!'<", "a>"]]
+        // The places come from the light keyboard: only there are the keys white.
+        var places: [String: [CGRect]] = [:]
+        for dark in [false, true] {
+            var pages: [[String: [(box: CGRect, mark: CGRect?, ink: Double)]]] = []
+            for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+                let rows = try show(keyboard, text: "ab")
+                if dark { try reopen(dark: true) }
+                var page: [String: [(box: CGRect, mark: CGRect?, ink: Double)]] = [:]
+                let shift = CGPoint(x: rows[2][0].midX, y: rows[2][0].midY), layer = CGPoint(x: rows[3][0].midX, y: rows[3][0].midY)
+                for (name, steps) in [("small", []), ("capital", [shift]), ("123", [layer]), ("#+=", [shift])] {
+                    for step in steps { try tap(step); Thread.sleep(forTimeInterval: 0.4) }
+                    let shot = XCUIScreen.screens[display.index].screenshot(), file = name == "#+=" ? "symbols" : name
+                    try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/labels-\(keyboard.hasPrefix("com") ? "ours" : "system")-\(dark ? "dark" : "light")-\(file).png"))
+                    let pixels = try XCTUnwrap(Pixels(shot.image, upsideDown: isUpsideDown))
+                    if !dark {
+                        // The system has the globe, emoji and dictation keys in its bottom row, so only the outer keys are the same.
+                        let boxes = pixels.keyRows()
+                        XCTAssertEqual(boxes.count, 4, "\(keyboard) \(name): rows that can be read")
+                        places[keyboard + name] = boxes.prefix(3).flatMap { $0 } + [boxes.last?.first, boxes.last?.last].compactMap { $0 }
+                    }
+                    page[name] = try XCTUnwrap(places[keyboard + name]).map { box in
+                        let (mark, ink) = pixels.drawing(on: box)
+                        return (box, mark, ink)
+                    }
+                }
+                pages.append(page)
+            }
+            for (name, rows) in names {
+                let its = try XCTUnwrap(pages[0][name]), mine = try XCTUnwrap(pages[1][name]), keys = Array(rows.joined())
+                XCTAssertEqual(its.count, keys.count, "\(name): the system's keys"); XCTAssertEqual(mine.count, keys.count, "\(name): our keys")
+                for (key, (a, b)) in zip(keys, zip(mine, its)) {
+                    let what = "\(held) \(dark ? "dark" : "light"), \(name) \(key)"
+                    guard let our = a.mark, let their = b.mark else {
+                        XCTAssertEqual(a.mark == nil, b.mark == nil, "\(what): only one keyboard draws something")
+                        continue
+                    }
+                    let x = (our.midX - a.box.midX) - (their.midX - b.box.midX), y = our.midY - their.midY
+                    E2E.note(String(format: "label, \(what): system %.1fx%.1f ink %.1f, ours %.1fx%.1f ink %.1f, off by %.1f %.1f", their.width, their.height, b.ink, our.width, our.height, a.ink, x, y))
+                    // The system keyboard uses a cut of the font that apps cannot ask for. These are the most different.
+                    let isDifferent = "M/\\".contains(key) || name == "123" && key == "#"
+                    XCTAssertEqual(our.width, their.width, accuracy: isDifferent ? 1.8 : 1.4, "\(what): width")
+                    XCTAssertEqual(our.height, their.height, accuracy: isDifferent ? 1.8 : 1.1, "\(what): height")
+                    XCTAssertEqual(x, 0, accuracy: 1.2, "\(what): too far to the right by")
+                    XCTAssertEqual(y, 0, accuracy: 0.9, "\(what): too low by")
+                    // One pixel more or less is a sixth of a line this thin.
+                    XCTAssertEqual(a.ink / b.ink, 1, accuracy: "_-".contains(key) ? 0.25 : 0.15, "\(what): how heavy it is")
+                }
+            }
+        }
+    }
+
     private static let names = [" ": "space", "1": "123", "2": "symbols", ".": "period"]
 
     private struct Look: CustomStringConvertible {
@@ -485,6 +540,24 @@ private struct Pixels {
         return CGRect(x: Double(left) / scale, y: Double(top) / scale, width: Double(right + 1 - left) / scale, height: Double(bottom + 1 - top) / scale)
     }
 
+    /// The box around what is drawn on a key, and how much of it there is, in points of full colour.
+    func drawing(on key: CGRect) -> (CGRect?, Double) {
+        guard key.width > 10, key.height > 10 else { return (nil, 0) }
+        let plain = colour(CGPoint(x: key.minX + 4, y: key.midY))[1]
+        var (left, right, top, bottom, ink, most) = (width, 0, height, 0, 0.0, 0)
+        for y in Int((key.minY + 3) * scale)..<Int((key.maxY - 3) * scale) {
+            for x in Int((key.minX + 3) * scale)..<Int((key.maxX - 3) * scale) {
+                let away = abs(Int(bytes[(y * width + x) * 4 + 1]) - plain)
+                if away > 12 { ink += Double(away) }
+                most = max(most, away)
+                if away > 70 { (left, right, top, bottom) = (min(left, x), max(right, x), min(top, y), max(bottom, y)) }
+            }
+        }
+        guard right >= left, bottom >= top else { return (nil, 0) }
+        return (CGRect(x: Double(left) / scale, y: Double(top) / scale, width: Double(right + 1 - left) / scale, height: Double(bottom + 1 - top) / scale),
+                ink / Double(most) / scale / scale)
+    }
+
     /// Halfway between the white of a key and the grey around it.
     private func isKey(_ x: Int, _ y: Int) -> Bool {
         let at = (y * width + x) * 4
@@ -497,8 +570,8 @@ private struct Pixels {
             let key = x < width && isKey(x, y)
             if key, start == nil { start = x }
             if !key, let from = start {
-                // A letter's stroke can cross the line; the keys themselves are further apart.
-                let next = (x..<min(width, x + Int(4 * scale))).first { isKey($0, y) }
+                // A letter's stroke can cross the line, the top of a large f for 5 points; the keys are 7 apart there.
+                let next = (x..<min(width, x + Int(5.5 * scale))).first { isKey($0, y) }
                 if next != nil { continue }
                 if Double(x - from) > least * scale { runs.append((from, x)) }
                 start = nil
