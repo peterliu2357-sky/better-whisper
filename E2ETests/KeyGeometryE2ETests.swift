@@ -46,6 +46,63 @@ final class KeyGeometryE2ETests: XCTestCase {
         }
     }
 
+    /// After some letters the likelier next one reaches into its neighbours. How far each border moved on the system
+    /// keyboard is in docs/evidence/key-geometry; here two points short of it and three beyond. The distance is from
+    /// the middle between the two keys, positive to the right or down.
+    func testBordersFollowTheTextAsTheSystemKeyboardsDo() throws {
+        let rows = try show("com.peterliu.wisper.keyboard", assisted: true)
+        let cases: [(left: Character, right: Character, after: String, border: Double)] = [
+            ("e", "r", "th", 6), ("e", "r", "fo", -7.5), ("w", "e", "th", -7.5), ("w", "e", "ho", 7.5), ("u", "i", "q", 7.5), ("u", "i", "th", -7.5),
+            ("y", "u", "q", -7.5), ("y", "u", "the", 7.5), ("g", "h", "t", -7.5), ("o", "p", "t", 7.5), ("o", "p", "hel", -7.5),
+            ("a", "s", "th", 7.5), ("a", "s", "i", -7.5), ("n", "m", "a", 7.5), ("n", "m", "fro", -6),
+        ]
+        for (left, right, word, border) in cases {
+            let (a, b) = (letter(left, rows), letter(right, rows))
+            let inside = border - (border < 0 ? -2 : 2), outside = border + (border < 0 ? -3 : 3)
+            for offset in [inside, outside] {
+                let typed = try type(word, then: CGPoint(x: (a.midX + b.midX) / 2 + offset, y: a.midY), rows)
+                XCTAssertEqual(typed, word + String(offset < border ? left : right), "\(left)|\(right) after \(word), \(offset) points from the middle")
+            }
+        }
+        // Up and down: E takes some of D after "th", and D some of E after "an".
+        let (e, d) = (letter("e", rows), letter("d", rows)), middle = (e.maxY + d.minY) / 2, x = (e.midX + d.midX) / 2
+        XCTAssertEqual(try type("th", then: CGPoint(x: x, y: middle + 10), rows), "the")
+        XCTAssertEqual(try type("an", then: CGPoint(x: x, y: middle - 5), rows), "and")
+        // The middle of a key is that key, however unlikely: 14 points from it in every direction.
+        for (word, unlikely) in [("th", "w"), ("th", "r"), ("th", "d"), ("q", "i"), ("q", "y"), ("an", "e"), ("hel", "o")] as [(String, Character)] {
+            let key = letter(unlikely, rows)
+            for (dx, dy) in [(-14.0, 0.0), (14, 0), (0, -14), (0, 14)] {
+                XCTAssertEqual(try type(word, then: CGPoint(x: key.midX + dx, y: key.midY + dy), rows), word + String(unlikely), "\(dx), \(dy) points from the middle of \(unlikely)")
+            }
+        }
+    }
+
+    /// Where the app wants no corrections, and in addresses, nothing moves.
+    func testBordersStayWhereTheFieldIsNotProse() throws {
+        for (name, assisted, type) in [("no corrections", false, 0), ("web address", true, 3), ("email", true, 7)] {
+            let rows = try show("com.peterliu.wisper.keyboard", assisted: assisted, type: type)
+            let (e, r) = (letter("e", rows), letter("r", rows)), middle = (e.midX + r.midX) / 2
+            XCTAssertEqual(try self.type("th", then: CGPoint(x: middle + 3, y: e.midY), rows), "thr", name)
+            XCTAssertEqual(try self.type("th", then: CGPoint(x: middle - 3, y: e.midY), rows), "the", name)
+        }
+    }
+
+    private func letter(_ letter: Character, _ rows: [[CGRect]]) -> CGRect {
+        for (index, letters) in ["qwertyuiop", "asdfghjkl", "⇧zxcvbnm"].enumerated() {
+            if let at = Array(letters).firstIndex(of: letter) { return rows[index][at] }
+        }
+        XCTFail("No key \(letter)")
+        return .zero
+    }
+
+    /// A space, the letters in the middle of their keys, then one tap at `point`: what was typed after the space, in small letters.
+    private func type(_ word: String, then point: CGPoint, _ rows: [[CGRect]]) throws -> String {
+        let space = CGPoint(x: rows[3][1].midX, y: rows[3][1].midY)
+        let before = field.stringValue
+        try play([space] + word.map { let key = letter($0, rows); return CGPoint(x: key.midX, y: key.midY) } + [point])
+        return String(field.stringValue.dropFirst(before.count + 1)).lowercased()
+    }
+
     // MARK: Reading the screen
 
     private func compare(_ mine: CGRect, _ its: CGRect, _ name: String) {
@@ -74,9 +131,9 @@ final class KeyGeometryE2ETests: XCTestCase {
     }
 
     /// Opens the field with this keyboard and returns its rows of keys.
-    private func show(_ keyboard: String) throws -> [[CGRect]] {
+    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0) throws -> [[CGRect]] {
         host.terminate()
-        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard]
+        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)"]
         host.launch()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
         Thread.sleep(forTimeInterval: 2)
@@ -130,14 +187,20 @@ final class KeyGeometryE2ETests: XCTestCase {
         for way in ways {
             turn = way
             try tap(CGPoint(x: rows[1][4].midX, y: rows[1][4].midY))
-            if field.stringValue == before + "g" { return }
+            if field.stringValue.lowercased() == before.lowercased() + "g" { return }
         }
         XCTFail("No touch reaches the keyboard")
     }
 
-    private func tap(_ point: CGPoint) throws {
+    private func tap(_ point: CGPoint) throws { try play([point]) }
+
+    /// One finger after the other, about six a second.
+    private func play(_ points: [CGPoint]) throws {
         let number = display.index == 0 ? 0 : try XCTUnwrap(XCUIScreen.screens[display.index].value(forKey: "displayID") as? Int)
-        try FastTouches.play([FastTouch(point: turn(point, display.size), down: 0, up: 0.06)], onDisplay: Int64(number))
+        let touches = points.enumerated().map { index, point in
+            FastTouch(point: turn(point, display.size), down: Double(index) * 0.16, up: Double(index) * 0.16 + 0.1)
+        }
+        try FastTouches.play(touches, onDisplay: Int64(number))
         Thread.sleep(forTimeInterval: 0.5)
     }
 }

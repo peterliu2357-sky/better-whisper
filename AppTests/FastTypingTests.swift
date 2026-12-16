@@ -181,6 +181,63 @@ final class FastTypingTests: XCTestCase {
         watch.cancel()
     }
 
+    /// What was typed moves the border between two keys a little, but only in text, and never to another key's middle.
+    func testTheLikelierLetterReachesIntoItsNeighbour() {
+        let typist = Typist()
+        typist.keys.prepareLayers()
+        func afterTH(_ offset: CGFloat) -> String {
+            typist.model.fieldChanged()
+            let e = typist.point("e"), r = typist.point("r")
+            typist.roll(["space", "t", "h"])
+            let point = CGPoint(x: (e.x + r.x) / 2 + offset, y: e.y - 5)
+            typist.press("e", at: point); typist.lift("e")
+            return String(typist.text.suffix(1))
+        }
+        XCTAssertEqual(afterTH(5), "e", "After \"th\" a tap just inside R means E")
+        XCTAssertEqual(afterTH(9), "r", "E reaches too far into R")
+        typist.model.fieldIsProse = false
+        XCTAssertEqual(afterTH(5), "r", "Where the field wants no corrections the border must not move")
+        XCTAssertEqual(afterTH(-5), "e")
+    }
+
+    /// The same two points on the digits are the digits that are there.
+    func testDigitsStayWhereTheyAre() {
+        let typist = Typist()
+        typist.keys.prepareLayers()
+        typist.roll(["t", "h"])
+        typist.press("layer-numbers"); typist.lift("layer-numbers")
+        typist.keys.layoutIfNeeded()
+        let middle = (typist.point("3").x + typist.point("4").x) / 2, y = typist.point("3").y - 5
+        typist.press("4", at: CGPoint(x: middle + 3, y: y)); typist.lift("4")
+        typist.press("3", at: CGPoint(x: middle - 3, y: y)); typist.lift("3")
+        XCTAssertEqual(typist.text, "Th43")
+    }
+
+    /// Choosing between two letters is part of every key that lands near a border, and may not be felt.
+    func testChoosingTheLikelierLetterTakesNoTime() {
+        let typist = Typist()
+        typist.keys.prepareLayers()
+        var times: [Double] = []
+        for _ in 0..<10 {
+            for id in "the quick brown fox jumps over the lazy dog ".map({ $0 == " " ? "space" : String($0) }) {
+                var point = typist.point(id)
+                if id != "space" { point.x += 20 }
+                let began = CACurrentMediaTime()
+                typist.press(id, at: point)
+                typist.lift(id)
+                typist.model.fieldChanged()
+                typist.keys.layoutIfNeeded()
+                times.append((CACurrentMediaTime() - began) * 1000)
+            }
+        }
+        times.sort()
+        print(String(format: "NEAR A BORDER median %.3f p95 %.3f max %.3f ms", times[times.count / 2], times[times.count * 95 / 100], times.last!))
+        let began = CACurrentMediaTime()
+        _ = KeyTargets()
+        print(String(format: "READING THE WORDS %.1f ms", (CACurrentMediaTime() - began) * 1000))
+        XCTAssertLessThan(times[times.count * 95 / 100], 2, "A key near a border keeps the main thread too long")
+    }
+
     func testAKeystrokeTakesAFractionOfAFrame() {
         let typist = Typist()
         var times: [Double] = []

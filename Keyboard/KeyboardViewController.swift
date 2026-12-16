@@ -154,6 +154,10 @@ final class KeyboardViewController: UIInputViewController {
         case .numberPad, .decimalPad, .phonePad, .numbersAndPunctuation, .asciiCapableNumberPad: model.fieldWantsNumbers = true
         default: model.fieldWantsNumbers = false
         }
+        switch proxy.keyboardType ?? .default {
+        case .default, .twitter, .webSearch: model.fieldIsProse = proxy.autocorrectionType != .no
+        default: model.fieldIsProse = false
+        }
         let key: ReturnKey
         switch proxy.returnKeyType ?? .default {
         case .search, .google, .yahoo: key = .search
