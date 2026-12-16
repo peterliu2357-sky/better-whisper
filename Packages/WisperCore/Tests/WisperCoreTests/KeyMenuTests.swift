@@ -28,6 +28,7 @@ final class KeyMenuTests: XCTestCase {
     /// In an email address the full stop offers the endings, in a web address, where .com has a key, an ellipsis.
     func testTheFullStop() {
         XCTAssertEqual(menu("field-.", .email), menu("field-.com", .webAddress))
+        XCTAssertEqual(menu("field-.", .webSearch), menu("field-.com", .webAddress))
         XCTAssertEqual(menu("field-.", .webAddress)!.rows, [[".", "\u{2026}"]])
         XCTAssertEqual(menu("field-.", .webAddress)!.first, .init(row: 0, column: 0))
     }

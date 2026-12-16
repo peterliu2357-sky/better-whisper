@@ -45,7 +45,11 @@ public enum KeyboardLayout {
     /// The rows of one layer, top to bottom. US English.
     public static func rows(layer: KeyboardLayer, shift: ShiftState, field: FieldKeys = .plain) -> [[KeyboardKey]] {
         let change = named(layer == .letters ? "123" : "ABC", .layer(layer == .letters ? .numbers : .letters), width: 2.5)
-        let bottom = [change] + middle(field) + [named("return", .returnKey, width: field == .posts ? 1 : 2.5)]
+        // The other pages have these signs anyway. There only a search keeps its full stop, and the return key of a web
+        // address is wider, as on the system keyboard.
+        let adds = layer == .letters || field == .webSearch ? field : .plain
+        let wide = layer == .letters ? (field == .posts ? 1 : 2.5) : (field == .webAddress ? 2 : 2.5)
+        let bottom = [change] + middle(adds) + [named("return", .returnKey, width: wide)]
         switch layer {
         case .letters:
             let capital = shift != .off
@@ -89,7 +93,7 @@ public enum KeyboardLayout {
         case .webAddress: return [key(".", width: 5 / 3), key("/", width: 5 / 3), key(".com", width: 5 / 3)]
         case .email: return [space(3), key("@"), key(".", offersEndings: true)]
         case .posts: return [space(4), key("@"), key("#")]
-        case .webSearch: return [space(3), key(".", width: 2)]
+        case .webSearch: return [space(3), key(".", width: 2, offersEndings: true)]
         }
     }
 

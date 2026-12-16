@@ -338,7 +338,7 @@ final class KeysView: UIView {
     private func press(_ held: Held) {
         guard let view = held.view else { return }
         view.press()
-        guard case .character = held.key.action else {
+        guard isCharacter(held.key) else {
             bubble.isHidden = true
             return
         }
@@ -428,7 +428,20 @@ private struct LabelLook {
         return looks
     }()
 
-    static func of(_ label: String) -> LabelLook {
+    /// The keys that a field adds have sizes of their own.
+    private static let added: [String: LabelLook] = [
+        "field-.": LabelLook(size: 33, weight: heavier, lift: -0.5),
+        "field-/": LabelLook(size: 29, weight: heavier, width: UIFont.Width(rawValue: 0.2), lift: 4.2),
+        "field-.com": LabelLook(size: 21, weight: .regular, lift: 2.5),
+        "field-#": LabelLook(size: 16.5, weight: .semibold, width: wide, lift: 0.8),
+    ]
+    /// The full stop beside a space bar is a small one.
+    private static let smallStop = LabelLook(size: 18.5, weight: .regular, lift: 2.3)
+
+    static func of(_ key: KeyboardKey) -> LabelLook {
+        if key.id == "field-.", key.offersEndings { return smallStop }
+        if let look = added[key.id] { return look }
+        let label = key.label
         if let look = signs[label] { return look }
         let isSmallLetter = label.lowercased() == label && label.uppercased() != label
         return isSmallLetter ? LabelLook(size: 27.2, weight: .regular, lift: 3) : LabelLook()
@@ -523,11 +536,8 @@ private final class KeyView: UIView {
         var enabled = true
         isAccent = false
         switch key.action {
-        case .text:
-            label.font = .systemFont(ofSize: 20 * fit.scale, weight: .regular)
-            lift = 1
-        case .character:
-            let look = LabelLook.of(key.label)
+        case .character, .text:
+            let look = LabelLook.of(key)
             let isDot = key.label == "." || key.label == ","
             label.font = .systemFont(ofSize: look.size * fit.scale * (isDot ? fit.dots : 1), weight: look.weight, width: look.width)
             lift = look.lift * fit.scale - fit.drop - (isDot ? fit.dotDrop : 0)
@@ -594,8 +604,10 @@ private final class KeyView: UIView {
     }
 
     private var popsUp: Bool {
-        if case .character = shown?.key.action { return true }
-        return false
+        switch shown?.key.action {
+        case .character, .text: true
+        default: false
+        }
     }
 
     private func setIcon(_ symbol: String) {
@@ -708,17 +720,20 @@ struct KeyMetrics {
     /// its dictation key, return is narrower for posts, and the full stop wider for a search.
     private func bottom(_ row: [KeyboardKey], in width: CGFloat) -> [ClosedRange<CGFloat>] {
         let from = side + layerKey + bottomGap
-        var spans = [(width - side - (row.last!.width == 1 ? layerKey : returnKey))...(width - side)]
+        var spans = [(width - side - wide(row.last!, else: returnKey))...(width - side)]
         let inner = row.dropFirst().dropLast()
         // Three keys share what is right of the system's emoji key.
         let third = (spans[0].lowerBound - from - 2 * (layerKey + bottomGap) - 3 * bottomGap) / 3
         for key in inner.reversed().dropLast() {
             let to = spans[0].lowerBound - bottomGap
-            let wide = key.width == 1 ? layerKey : (key.width == 2 ? 2 * layerKey + bottomGap : third)
-            spans.insert((to - wide)...to, at: 0)
+            spans.insert((to - wide(key, else: third))...to, at: 0)
         }
         spans.insert(from...(spans[0].lowerBound - bottomGap), at: 0)
         return [side...(side + layerKey)] + spans
+    }
+
+    private func wide(_ key: KeyboardKey, else other: CGFloat) -> CGFloat {
+        key.width == 1 ? layerKey : (key.width == 2 ? 2 * layerKey + bottomGap : other)
     }
 
     private func isCharacter(_ key: KeyboardKey) -> Bool {
@@ -732,7 +747,7 @@ private final class KeyBubble: UIView {
     private let label = UILabel()
     var height: CGFloat = 68.4, scale: CGFloat = 1
     /// Measured on the system keyboard.
-    private static let widening = 24.0, gap = 2.7, letterSize = 40.0, otherSize = 38.0
+    private static let widening = 24.0, gap = 2.7, letterSize = 40.0, otherSize = 38.0, wordSize = 17.0
 
     init() {
         super.init(frame: .zero)
@@ -770,9 +785,11 @@ private final class KeyBubble: UIView {
     /// `top` is as high as the keyboard may draw.
     func show(_ text: String, above key: CGRect, in bounds: CGRect, top: CGFloat) {
         let isSmallLetter = text.lowercased() == text && text.uppercased() != text
-        label.font = .systemFont(ofSize: (isSmallLetter ? Self.letterSize : Self.otherSize) * scale, weight: .regular)
+        // .com, the only one with more than a letter.
+        let isWord = text.count > 1
+        label.font = .systemFont(ofSize: (isWord ? Self.wordSize : isSmallLetter ? Self.letterSize : Self.otherSize) * scale, weight: .regular)
         label.text = text
-        let size = CGSize(width: key.width + Self.widening, height: height)
+        let size = CGSize(width: key.width + (isWord ? 2 : 1) * Self.widening, height: isWord ? height - 5.5 : height)
         let x = min(max(key.midX - size.width / 2, 0), bounds.width - size.width)
         // Above the first row there are a few points less than the system keyboard takes there.
         let bottom = key.minY - Self.gap, y = max(bottom - size.height, top)

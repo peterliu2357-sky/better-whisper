@@ -37,7 +37,7 @@ final class KeyMenuView: UIView {
         items.joined().forEach { $0.removeFromSuperview() }
         let isWords = menu.rows.joined().contains { $0.count > 1 }
         let longest = CGFloat(menu.rows.map(\.count).max() ?? 1)
-        let wanted: CGFloat = isWords ? 55.6 : max(44, key.width + 4)
+        let wanted: CGFloat = isWords ? 55.6 : min(max(44, key.width + 4), 82)
         let wide = min(wanted, (bounds.width - 2 * Self.inset) / longest)
         let rows = CGFloat(menu.rows.count)
         let room = key.minY - Self.gap - top

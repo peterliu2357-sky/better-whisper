@@ -39,6 +39,10 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(bottom(.email), ["123", "space", "@", ".", "return"])
         XCTAssertEqual(bottom(.posts), ["123", "space", "@", "#", "return"])
         XCTAssertEqual(bottom(.webSearch), ["123", "space", ".", "return"])
+        for layer in [KeyboardLayer.numbers, .symbols] {
+            for field in [FieldKeys.webAddress, .email, .posts] { XCTAssertEqual(bottom(field, layer), ["ABC", "space", "return"]) }
+            XCTAssertEqual(bottom(.webSearch, layer), ["ABC", "space", ".", "return"])
+        }
     }
 
     func testEveryKeyOfALayerHasItsOwnName() {
