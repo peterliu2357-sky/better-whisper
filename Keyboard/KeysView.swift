@@ -39,6 +39,13 @@ final class KeysView: UIView {
     private var returnKey = ReturnKey.newline
     private var returnIsEnabled = true
     private let bubble = KeyBubble()
+    private let menu = KeyMenuView()
+    /// The finger a menu will open for, or is open for.
+    private var menuFinger: UITouch?
+    private var menuIsDue: DispatchWorkItem?
+    /// The keys the field adds, and the endings of addresses its menus offer.
+    private var field = FieldKeys.plain
+    var endings = WebEndings(region: nil, languages: [])
     /// Made with the layers, before anyone types: it reads its words then.
     private var targets: KeyTargets?
 
@@ -66,12 +73,22 @@ final class KeysView: UIView {
         isAccessibilityElement = false
         bubble.isHidden = true
         addSubview(bubble)
+        addSubview(menu)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
-    func update(typing: Typing, returnKey: ReturnKey, returnIsEnabled: Bool) {
+    func update(typing: Typing, returnKey: ReturnKey, returnIsEnabled: Bool, field: FieldKeys = .plain) {
+        if field != self.field {
+            // Another field: its bottom row is another one on every layer.
+            self.field = field
+            closeMenu()
+            planes.values.forEach { $0.keyViews.values.forEach { $0.removeFromSuperview() } }
+            planes = [:]
+            layerShown = nil
+            if targets != nil { DispatchQueue.main.async { [weak self] in self?.prepareLayers() } }
+        }
         let layerChanged = layerShown != typing.layer
         let shiftChanged = shift != typing.shift
         let returnChanged = self.returnKey != returnKey || self.returnIsEnabled != returnIsEnabled
@@ -108,7 +125,7 @@ final class KeysView: UIView {
     private func plane(_ layer: KeyboardLayer) -> Plane {
         if let plane = planes[layer] { return plane }
         let plane = Plane()
-        plane.rows = KeyboardLayout.rows(layer: layer, shift: shift)
+        plane.rows = KeyboardLayout.rows(layer: layer, shift: shift, field: field)
         for key in plane.rows.joined() {
             let view = KeyView(key: key)
             view.isHidden = true
@@ -123,7 +140,7 @@ final class KeysView: UIView {
     /// Brings the keys of a layer up to date with shift and the return key. A key that stays the same is left alone.
     private func refresh(_ plane: Plane) {
         guard let layer = planes.first(where: { $0.value === plane })?.key else { return }
-        if layer == .letters { plane.rows = KeyboardLayout.rows(layer: layer, shift: shift) }
+        if layer == .letters { plane.rows = KeyboardLayout.rows(layer: layer, shift: shift, field: field) }
         for key in plane.rows.joined() {
             plane.keyViews[key.id]?.show(KeyFace(key: key, shift: shift, returnKey: returnKey, returnIsEnabled: returnIsEnabled))
         }
@@ -224,6 +241,7 @@ final class KeysView: UIView {
             default:
                 touches[touch] = held
                 press(held)
+                menuComes(for: touch, on: held)
             }
             onKeyDown()
         }
@@ -231,15 +249,69 @@ final class KeysView: UIView {
 
     override func touchesMoved(_ moved: Set<UITouch>, with event: UIEvent?) {
         for touch in moved {
-            guard let held = touches[touch], !held.hasActed, case .character = held.key.action else { continue }
+            if touch == menuFinger, menu.menu != nil, let view = touches[touch]?.view {
+                menu.follow(touch.location(in: self), from: frameOfKey(view))
+                continue
+            }
+            guard let held = touches[touch], !held.hasActed, isCharacter(held.key) else { continue }
             // Sliding to the neighbour before lifting types the neighbour, as on the system keyboard.
             guard let key = key(at: touch.location(in: self)), key.id != held.key.id else { continue }
-            guard case .character = key.action else { continue }
+            guard isCharacter(key) else { continue }
             held.view?.release(now: true)
             let next = Held(key: key, view: keyView(key), hasActed: false)
             touches[touch] = next
             press(next)
+            menuComes(for: touch, on: next)
         }
+    }
+
+    private func isCharacter(_ key: KeyboardKey) -> Bool {
+        switch key.action {
+        case .character, .text: true
+        default: false
+        }
+    }
+
+    // MARK: Menus
+
+    private func frameOfKey(_ view: KeyView) -> CGRect { view.convert(view.face.frame, to: self) }
+
+    /// Two full stops are wider than the system keyboard's. What comes up above them is as if they were not.
+    private func frameOnSystemKeyboard(_ key: KeyboardKey, _ view: KeyView) -> CGRect {
+        var frame = frameOfKey(view)
+        guard key.id == "field-.", let layerShown, let keys = planes[layerShown]?.keyViews else { return frame }
+        if field == .webAddress, let like = keys["field-/"] {
+            let wide = like.face.frame.width
+            frame = CGRect(x: frame.maxX - wide, y: frame.minY, width: wide, height: frame.height)
+        } else if field == .webSearch, let like = keys.first(where: { $0.key.hasPrefix("layer-") && $0.value.frame.minY == view.frame.minY })?.value {
+            frame.size.width = like.face.frame.width
+        }
+        return frame
+    }
+
+    /// A key that is held for a while offers what else it can type.
+    private func menuComes(for touch: UITouch, on held: Held) {
+        closeMenu()
+        guard let offered = KeyMenu.held(held.key, endings: endings), let view = held.view else { return }
+        menuFinger = touch
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.menuFinger == touch, self.touches[touch]?.key == held.key else { return }
+            self.bubble.isHidden = true
+            // From edge to edge, or a little beyond the letters where these are far from the edge.
+            let letters = self.layerShown.flatMap { self.planes[$0]?.slots.first } ?? []
+            let margin = letters.first.map { $0.frame.minX > 30 ? 7 : $0.frame.minX } ?? 0
+            self.menu.show(offered, above: self.frameOnSystemKeyboard(held.key, view), isSmall: held.key.width != 5 / 3,
+                           left: (letters.first?.frame.minX ?? 0) - margin, right: (letters.last?.frame.maxX ?? self.bounds.width) + margin, top: self.highest)
+        }
+        menuIsDue = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + KeyMenu.delay, execute: work)
+    }
+
+    private func closeMenu() {
+        menuIsDue?.cancel()
+        menuIsDue = nil
+        menuFinger = nil
+        menu.hide()
     }
 
     override func touchesEnded(_ ended: Set<UITouch>, with event: UIEvent?) {
@@ -254,11 +326,13 @@ final class KeysView: UIView {
         guard let held = touches.removeValue(forKey: touch) else { return }
         let start = TypingProbe.now()
         defer { TypingProbe.add(types ? "type" : "cancelled", held.key.id, 0, TypingProbe.now() - start) }
+        let choice = touch == menuFinger ? menu.text : nil
+        if touch == menuFinger { closeMenu() }
         // The text first, what the keyboard looks like after it.
         if case .delete = held.key.action {
             onDeleteUp()
         } else if types, !held.hasActed {
-            onTap(held.key.action)
+            onTap(choice.map { .text($0) } ?? held.key.action)
         }
         held.view?.release(now: false)
         bubble.leave()
@@ -281,12 +355,12 @@ final class KeysView: UIView {
     private func press(_ held: Held) {
         guard let view = held.view else { return }
         view.press()
-        guard case .character = held.key.action else {
+        guard isCharacter(held.key) else {
             bubble.isHidden = true
             return
         }
         // The finger covers the key, so the letter is shown above it.
-        bubble.show(view.shownLabel, above: view.convert(view.face.frame, to: self), in: bounds, top: highest)
+        bubble.show(view.shownLabel, above: frameOnSystemKeyboard(held.key, view), in: bounds, top: highest)
     }
 
     /// The top of the whole keyboard, the dictation bar included. iOS cuts off what is drawn above it.
@@ -322,6 +396,8 @@ private struct KeyFace: Equatable {
 
 /// How the labels change with the way the phone is held. Measured on the system keyboard.
 struct LabelFit: Equatable {
+    enum Way: Int { case closedUpright, closedSideways, openUpright, openSideways }
+    var way = Way.closedUpright
     /// Their size next to that on the closed iPhone Duo held upright; that of 123 and ABC in the bottom row.
     var scale: CGFloat = 1, layerScale: CGFloat = 1
     /// How much lower they are.
@@ -370,6 +446,25 @@ private struct LabelLook {
         set("•", LabelLook(size: 39, lift: 3.8))
         return looks
     }()
+
+    /// The keys that a field adds have sizes of their own, and other ones for each way of holding the phone:
+    /// the size and the lift, in the order of `LabelFit.Way`.
+    private static let added: [String: (weight: UIFont.Weight, width: UIFont.Width, sizes: [(CGFloat, CGFloat)])] = [
+        "field-.": (heavier, .standard, [(33, -0.8), (26, -0.6), (35.5, -0.2), (30.5, -0.7)]),
+        "field-/": (heavier, UIFont.Width(rawValue: 0.2), [(29, 4.4), (23.8, 3.4), (32.6, 4.2), (29.4, 4.3)]),
+        "field-.com": (.regular, .standard, [(21, 2.5), (21, 1.7), (22.4, 3.9), (22.4, 3.4)]),
+        "field-@": (UIFont.Weight(rawValue: 0.05), .standard, [(23.4, 1.7), (21.7, 1.5), (25.4, 1.8), (25.7, 1.9)]),
+        "field-#": (.semibold, wide, [(16, 0.6), (15, 0.9), (17, 1.2), (17.5, 0.9)]),
+        // The full stop beside a space bar is a small one.
+        "small .": (.regular, .standard, [(18.5, 1.8), (18.5, 1), (20.4, 2.9), (20, 2.2)]),
+    ]
+
+    /// How the label of a key that the field adds is set; its size and lift are final.
+    static func added(_ key: KeyboardKey, _ way: LabelFit.Way) -> LabelLook? {
+        guard let look = added[key.id == "field-." && key.offersEndings ? "small ." : key.id] else { return nil }
+        let (size, lift) = look.sizes[way.rawValue]
+        return LabelLook(size: size, weight: look.weight, width: look.width, lift: lift)
+    }
 
     static func of(_ label: String) -> LabelLook {
         if let look = signs[label] { return look }
@@ -466,11 +561,15 @@ private final class KeyView: UIView {
         var enabled = true
         isAccent = false
         switch key.action {
-        case .character:
-            let look = LabelLook.of(key.label)
-            let isDot = key.label == "." || key.label == ","
-            label.font = .systemFont(ofSize: look.size * fit.scale * (isDot ? fit.dots : 1), weight: look.weight, width: look.width)
-            lift = look.lift * fit.scale - fit.drop - (isDot ? fit.dotDrop : 0)
+        case .character, .text:
+            if let look = LabelLook.added(key, fit.way) {
+                label.font = .systemFont(ofSize: look.size, weight: look.weight, width: look.width)
+                lift = look.lift
+            } else {
+                let look = LabelLook.of(key.label), isDot = key.label == "." || key.label == ","
+                label.font = .systemFont(ofSize: look.size * fit.scale * (isDot ? fit.dots : 1), weight: look.weight, width: look.width)
+                lift = look.lift * fit.scale - fit.drop - (isDot ? fit.dotDrop : 0)
+            }
             // Drawn curly whatever the field takes, also as on the system keyboard.
             if key.label == "\"" { text = "\u{201D}" } else if key.label == "'" { text = "\u{2019}" }
         case .shift:
@@ -534,8 +633,10 @@ private final class KeyView: UIView {
     }
 
     private var popsUp: Bool {
-        if case .character = shown?.key.action { return true }
-        return false
+        switch shown?.key.action {
+        case .character, .text: true
+        default: false
+        }
     }
 
     private func setIcon(_ symbol: String) {
@@ -566,7 +667,7 @@ struct KeyMetrics {
             (layerKey, bottomGap, returnKey) = (45.5 * k, 7 * k, 71.67 * k)
             (keyHeight, pitch, top, height, corner) = (33.33, 42.25, 4, 168.33, 10)
             (popUpHeight, popUpLetter) = (61.2, 0.85)
-            labels = LabelFit(scale: 0.925, layerScale: 0.935, drop: 0.8, dots: 0.88, returnDrop: 1.2)
+            labels = LabelFit(way: .closedSideways, scale: 0.925, layerScale: 0.935, drop: 0.8, dots: 0.88, returnDrop: 1.2)
         } else if isShort {
             // Other iPhones held sideways, which have not been measured.
             let k = width / 951
@@ -574,21 +675,21 @@ struct KeyMetrics {
             (layerKey, bottomGap, returnKey) = (61.33 * k, 12.67 * k, 97.67 * k)
             (keyHeight, pitch, top, height, corner) = (32, 40, 3, 164, 10)
             (popUpHeight, popUpLetter) = (60, 0.85)
-            labels = LabelFit(scale: 0.925, layerScale: 0.935, drop: 0.8, dots: 0.88, returnDrop: 1.2)
+            labels = LabelFit(way: .closedSideways, scale: 0.925, layerScale: 0.935, drop: 0.8, dots: 0.88, returnDrop: 1.2)
         } else if width >= 760 {
             let k = width / 951
             (side, gap, sideKey, punctuationInset) = (84.83 * k, 10 * k, 92.67 * k, 26 * k)
             (layerKey, bottomGap, returnKey) = (64 * k, 10 * k, 101 * k)
             (keyHeight, pitch, top, height, corner) = (38.67, 51.83, 9, 207, 12)
             (popUpHeight, popUpLetter) = (70.6, 1.045)
-            labels = LabelFit(scale: 1.137, layerScale: 1.07, drop: 0.3, dots: 0.84, returnDrop: 0.8)
+            labels = LabelFit(way: .openSideways, scale: 1.137, layerScale: 1.07, drop: 0.3, dots: 0.84, returnDrop: 0.8)
         } else if width >= 560 {
             let k = width / 669
             (side, gap, sideKey, punctuationInset) = (17.83 * k, 9 * k, 74.33 * k, 22 * k)
             (layerKey, bottomGap, returnKey) = (51 * k, 9 * k, 81 * k)
             (keyHeight, pitch, top, height, corner) = (45.67, 59.8, 4, 232, 12)
             (popUpHeight, popUpLetter) = (68.4, 1)
-            labels = LabelFit(scale: 1.1, layerScale: 1.03, drop: 0.4, dotDrop: 0.5, returnDrop: -0.7)
+            labels = LabelFit(way: .openUpright, scale: 1.1, layerScale: 1.03, drop: 0.4, dotDrop: 0.5, returnDrop: -0.7)
         } else {
             let k = width / 466
             (side, gap, sideKey, punctuationInset) = (6.5 * k, 6 * k, 53.83 * k, 15 * k)
@@ -620,10 +721,8 @@ struct KeyMetrics {
             }
         }
         guard let first = row.first, let last = row.last, row.count >= 3 else { return centred(row.count) }
-        if row.contains(where: { $0.action == .space }) {
-            // The layer key, space, return.
-            let space = (side + layerKey + bottomGap)...(width - side - returnKey - bottomGap)
-            return [side...(side + layerKey), space, (width - side - returnKey)...(width - side)]
+        if last.action == .returnKey {
+            return bottom(row, in: width)
         }
         if last.action == .delete, first.action != last.action, !isCharacter(first) {
             // Shift or a layer key, the row's own keys, delete.
@@ -645,6 +744,27 @@ struct KeyMetrics {
         return centred(row.count)
     }
 
+    /// The layer key, what the field has, return. The keys a field adds are where the system keyboard has them, and
+    /// the first one or the space bar also takes the place of its globe and emoji keys. Where the system keyboard has
+    /// its dictation key, return is narrower for posts, and the full stop wider for a search.
+    private func bottom(_ row: [KeyboardKey], in width: CGFloat) -> [ClosedRange<CGFloat>] {
+        let from = side + layerKey + bottomGap
+        var spans = [(width - side - wide(row.last!, else: returnKey))...(width - side)]
+        let inner = row.dropFirst().dropLast()
+        // Three keys share what is right of the system's emoji key.
+        let third = (spans[0].lowerBound - from - 2 * (layerKey + bottomGap) - 3 * bottomGap) / 3
+        for key in inner.reversed().dropLast() {
+            let to = spans[0].lowerBound - bottomGap
+            spans.insert((to - wide(key, else: third))...to, at: 0)
+        }
+        spans.insert(from...(spans[0].lowerBound - bottomGap), at: 0)
+        return [side...(side + layerKey)] + spans
+    }
+
+    private func wide(_ key: KeyboardKey, else other: CGFloat) -> CGFloat {
+        key.width == 1 ? layerKey : (key.width == 2 ? 2 * layerKey + bottomGap : other)
+    }
+
     private func isCharacter(_ key: KeyboardKey) -> Bool {
         if case .character = key.action { return true }
         return false
@@ -656,7 +776,7 @@ private final class KeyBubble: UIView {
     private let label = UILabel()
     var height: CGFloat = 68.4, scale: CGFloat = 1
     /// Measured on the system keyboard.
-    private static let widening = 24.0, gap = 2.7, letterSize = 40.0, otherSize = 38.0
+    private static let widening = 24.0, gap = 2.7, letterSize = 40.0, otherSize = 38.0, wordSize = 17.0
 
     init() {
         super.init(frame: .zero)
@@ -694,9 +814,11 @@ private final class KeyBubble: UIView {
     /// `top` is as high as the keyboard may draw.
     func show(_ text: String, above key: CGRect, in bounds: CGRect, top: CGFloat) {
         let isSmallLetter = text.lowercased() == text && text.uppercased() != text
-        label.font = .systemFont(ofSize: (isSmallLetter ? Self.letterSize : Self.otherSize) * scale, weight: .regular)
+        // .com, the only one with more than a letter.
+        let isWord = text.count > 1
+        label.font = .systemFont(ofSize: (isWord ? Self.wordSize : isSmallLetter ? Self.letterSize : Self.otherSize) * scale, weight: .regular)
         label.text = text
-        let size = CGSize(width: key.width + Self.widening, height: height)
+        let size = CGSize(width: key.width + (isWord ? 2 : 1) * Self.widening, height: isWord ? height - 5.5 : height)
         let x = min(max(key.midX - size.width / 2, 0), bounds.width - size.width)
         // Above the first row there are a few points less than the system keyboard takes there.
         let bottom = key.minY - Self.gap, y = max(bottom - size.height, top)

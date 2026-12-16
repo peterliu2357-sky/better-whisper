@@ -3,6 +3,7 @@
 // XCUITest's own event classes, which are not in its public headers.
 @interface XCPointerEventPath : NSObject
 - (instancetype)initForTouchAtPoint:(CGPoint)point offset:(double)offset;
+- (void)moveToPoint:(CGPoint)point atOffset:(double)offset;
 - (void)liftUpAtOffset:(double)offset;
 @end
 
@@ -30,6 +31,10 @@
     record = display ? [record initWithName:@"Fast typing" displayID:display] : [record initWithName:@"Fast typing"];
     for (FastTouch *touch in touches) {
         XCPointerEventPath *path = [[NSClassFromString(@"XCPointerEventPath") alloc] initForTouchAtPoint:touch.point offset:touch.down];
+        for (int step = 1; touch.slides > 0 && step <= 5; step++) {
+            CGPoint to = CGPointMake(touch.point.x + (touch.end.x - touch.point.x) * step / 5, touch.point.y + (touch.end.y - touch.point.y) * step / 5);
+            [path moveToPoint:to atOffset:touch.slides + 0.08 * step];
+        }
         [path liftUpAtOffset:touch.up];
         [record addPointerEventPath:path];
     }

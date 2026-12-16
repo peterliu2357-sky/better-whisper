@@ -29,6 +29,7 @@
 		5F72608097ECE51BB2D46546 /* spanish.wav in Resources */ = {isa = PBXBuildFile; fileRef = FF618C872EEEFB25DEFFFE59 /* spanish.wav */; };
 		63590A4A001D9DDC5769BBFE /* english.wav in Resources */ = {isa = PBXBuildFile; fileRef = 988DEC42EEEFDF0CFEA9ACB9 /* english.wav */; };
 		69ABBF4DD966E40CB68B2BF9 /* AudioCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80B3405E04AC11B5F3AE8CCB /* AudioCapture.swift */; };
+		6A1679326413644FCE2787EE /* KeyMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FAD98A62EF52E2FF9095D7 /* KeyMenuView.swift */; };
 		6B15E653C65C6702BC424624 /* TypingProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0F75448B6E184A7142FCD47 /* TypingProbe.swift */; };
 		7162874FB86AB923A61A23D3 /* WhisperKit in Frameworks */ = {isa = PBXBuildFile; productRef = 258E166DDE1A9097B01CDDCC /* WhisperKit */; };
 		72059695B9E697D96DFC3F37 /* FastTypingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28144E654E0DBFE54EE58F2C /* FastTypingTests.swift */; };
@@ -39,6 +40,7 @@
 		870446FC7D4FE7D4F1FBCCA8 /* SessionActivityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 140DFF5BC63E2AAC74869FC5 /* SessionActivityTests.swift */; };
 		8BCABDE50C95C46A2D7B1EEF /* KeyboardModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */; };
 		903E9AA87B9BC34D0C8213F5 /* SessionActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18163EB11F7FDF419E179A9B /* SessionActivity.swift */; };
+		9A41984D80484B38F06EF14F /* KeyMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FAD98A62EF52E2FF9095D7 /* KeyMenuView.swift */; };
 		9F78E446415F576575B166E9 /* StatusWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3E6846348CD6715553F8FD6 /* StatusWatch.swift */; };
 		A06C8901DC4581D74135049D /* FastTouches.m in Sources */ = {isa = PBXBuildFile; fileRef = F8D818296317D06434F69188 /* FastTouches.m */; };
 		B258FC7A50039653F36730A6 /* KeyGeometryE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97959B3BE36ADF27B282796B /* KeyGeometryE2ETests.swift */; };
@@ -113,6 +115,7 @@
 		0208D498750C278985EAFEE4 /* long.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = long.wav; sourceTree = "<group>"; };
 		067BD669C852CA6029572AC6 /* E2E-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "E2E-Bridging-Header.h"; sourceTree = "<group>"; };
 		06E1021D7CBF962A6242F959 /* DictationE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationE2ETests.swift; sourceTree = "<group>"; };
+		07FAD98A62EF52E2FF9095D7 /* KeyMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyMenuView.swift; sourceTree = "<group>"; };
 		0A4DB1B853B08FF364B5DE06 /* Transcriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transcriber.swift; sourceTree = "<group>"; };
 		0BF954A9FA4419B8F333A438 /* KeyboardField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardField.swift; sourceTree = "<group>"; };
 		140DFF5BC63E2AAC74869FC5 /* SessionActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityTests.swift; sourceTree = "<group>"; };
@@ -260,6 +263,7 @@
 				B7AE6632C2AA0BC7BFC30DCE /* KeyboardModel.swift */,
 				3528FC3BA688F4F37BBD18F1 /* KeyboardStripView.swift */,
 				25A7C8E054A443854559B012 /* KeyboardViewController.swift */,
+				07FAD98A62EF52E2FF9095D7 /* KeyMenuView.swift */,
 				9E0C81AB0B25DC0D6154ECAD /* KeysView.swift */,
 				80291FE0DA10EE6D0E8A223F /* KeysWiring.swift */,
 				C3E6846348CD6715553F8FD6 /* StatusWatch.swift */,
@@ -580,6 +584,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6A1679326413644FCE2787EE /* KeyMenuView.swift in Sources */,
 				4BE44602633F5A656E406917 /* KeyboardModel.swift in Sources */,
 				183170D0C9304128ED9F4273 /* KeyboardStripView.swift in Sources */,
 				3FAE93F62D715EC22BF83973 /* KeyboardViewController.swift in Sources */,
@@ -596,6 +601,7 @@
 			files = (
 				B548C1D0A127BA11DAC5B798 /* AudioSessionOptionsTests.swift in Sources */,
 				72059695B9E697D96DFC3F37 /* FastTypingTests.swift in Sources */,
+				9A41984D80484B38F06EF14F /* KeyMenuView.swift in Sources */,
 				8BCABDE50C95C46A2D7B1EEF /* KeyboardModel.swift in Sources */,
 				05027EB6BC18341CA5045AF5 /* KeysView.swift in Sources */,
 				103737A067B6FE022FD276E2 /* KeysWiring.swift in Sources */,

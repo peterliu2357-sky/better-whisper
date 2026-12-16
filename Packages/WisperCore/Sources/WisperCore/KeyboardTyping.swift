@@ -15,11 +15,18 @@ public enum ShiftState: String, Sendable, Equatable {
 public enum KeyAction: Equatable, Sendable {
     /// A letter is given in lower case; shift decides how it is typed.
     case character(String)
+    /// Typed as it stands, whatever shift says.
+    case text(String)
     case shift
     case delete
     case layer(KeyboardLayer)
     case space
     case returnKey
+}
+
+/// The keys a field adds beside or in place of the space bar, as `UIKeyboardType` has it.
+public enum FieldKeys: Sendable, Equatable {
+    case plain, webAddress, email, posts, webSearch
 }
 
 public struct KeyboardKey: Equatable, Identifiable, Sendable {
@@ -30,16 +37,19 @@ public struct KeyboardKey: Equatable, Identifiable, Sendable {
     public let width: Double
     /// Stable per layer, for the views and for tests: "q", "shift", "layer-numbers", "symbol-0".
     public let id: String
+    /// Held, it offers the endings of addresses.
+    public var offersEndings = false
 }
 
 public enum KeyboardLayout {
     /// The rows of one layer, top to bottom. US English.
-    public static func rows(layer: KeyboardLayer, shift: ShiftState) -> [[KeyboardKey]] {
-        let bottom = [
-            named(layer == .letters ? "123" : "ABC", .layer(layer == .letters ? .numbers : .letters), width: 2.5),
-            named("space", .space, width: 5),
-            named("return", .returnKey, width: 2.5),
-        ]
+    public static func rows(layer: KeyboardLayer, shift: ShiftState, field: FieldKeys = .plain) -> [[KeyboardKey]] {
+        let change = named(layer == .letters ? "123" : "ABC", .layer(layer == .letters ? .numbers : .letters), width: 2.5)
+        // The other pages have these signs anyway. There only a search keeps its full stop, and the return key of a web
+        // address is wider, as on the system keyboard.
+        let adds = layer == .letters || field == .webSearch ? field : .plain
+        let wide = layer == .letters ? (field == .posts ? 1 : 2.5) : (field == .webAddress ? 2 : 2.5)
+        let bottom = [change] + middle(adds) + [named("return", .returnKey, width: wide)]
         switch layer {
         case .letters:
             let capital = shift != .off
@@ -69,6 +79,21 @@ public enum KeyboardLayout {
                 [named("123", .layer(.numbers), width: 1.5)] + characters(".,?!'", width: 1.4) + [named("delete", .delete, width: 1.5)],
                 bottom,
             ]
+        }
+    }
+
+    /// What is between the layer key and return.
+    private static func middle(_ field: FieldKeys) -> [KeyboardKey] {
+        func key(_ label: String, width: Double = 1, offersEndings: Bool = false) -> KeyboardKey {
+            KeyboardKey(action: label.count == 1 ? .character(label) : .text(label), label: label, width: width, id: "field-\(label)", offersEndings: offersEndings)
+        }
+        func space(_ width: Double) -> KeyboardKey { named("space", .space, width: width) }
+        switch field {
+        case .plain: return [space(5)]
+        case .webAddress: return [key(".", width: 5 / 3), key("/", width: 5 / 3), key(".com", width: 5 / 3)]
+        case .email: return [space(3), key("@"), key(".", offersEndings: true)]
+        case .posts: return [space(4), key("@"), key("#")]
+        case .webSearch: return [space(3), key(".", width: 2, offersEndings: true)]
         }
     }
 
@@ -183,6 +208,11 @@ public struct Typing: Equatable, Sendable {
             if pageWasUsed { returnToLetters() }
             settleShift(after: text + " ", capitalization: capitalization)
             return [.insert(" ")]
+
+        case .text(let text):
+            pageWasUsed = true
+            settleShift(after: (before ?? "") + text, capitalization: capitalization)
+            return [.insert(text)]
 
         case .character(let character):
             let typed = layer == .letters && shift != .off ? character.uppercased() : character

@@ -221,17 +221,18 @@ final class DictationE2ETests: E2ECase {
         // it is that does not come from Apple: one that only draws a word does the same (docs/evidence/return-to-first-app.md).
         // A field the cursor was not in brings it up, so go to the notes and back. On a real iPhone it comes back by
         // itself (checked by hand on 2026-12-06).
-        let title = remindersFieldAfterReturning(from: true)
-        Thread.sleep(forTimeInterval: 2)
+        // The title is not tapped before that: it would bring up the edit menu, which covers the notes.
+        XCTAssertTrue(reminders.wait(for: .runningForeground, timeout: 10))
+        Thread.sleep(forTimeInterval: 3)
         E2E.note("back in the first app, the keyboard is \(stripIsOnScreen ? "on screen" : "not on screen")")
         if !stripIsOnScreen {
             let notes = reminders.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS[c] 'Notes' OR label == 'Notes' OR placeholderValue == 'Notes'")).firstMatch
             XCTAssertTrue(notes.waitForExistence(timeout: 5), "The reminder has no notes field")
-            // Its left end: the menu that the tap on the title brought up covers the rest.
+            // Its left end: the empty field does not take the cursor from a tap in its middle.
             notes.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)).tap()
             Thread.sleep(forTimeInterval: 2)
             XCTAssertTrue(stripIsOnScreen, "Another field did not bring the keyboard back either")
-            title.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            _ = remindersFieldAfterReturning(from: true)
             Thread.sleep(forTimeInterval: 1)
         }
         XCTAssertTrue(stripIsOnScreen, "BetterWisper is not on screen in the first app")

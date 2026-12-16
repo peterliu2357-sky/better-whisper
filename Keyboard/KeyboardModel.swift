@@ -72,6 +72,11 @@ final class KeyboardModel: ObservableObject {
         didSet { if fieldWantsNumbers != oldValue { settledFor = nil; typing = Typing(startingLayer: fieldWantsNumbers ? .numbers : .letters) } }
     }
 
+    /// The keys it adds beside the space bar.
+    var fieldKeys = FieldKeys.plain {
+        didSet { if fieldKeys != oldValue { typingChanged() } }
+    }
+
     var insertText: (String) -> Void = { _ in }
     var deleteBackward: () -> Void = {}
     /// The text before the cursor, as far as the app being typed into shares it.

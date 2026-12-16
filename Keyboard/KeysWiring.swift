@@ -8,11 +8,11 @@ func connect(_ keys: KeysView, to model: KeyboardModel) -> AnyCancellable {
     keys.onDeleteDown = { [weak model] in model?.deletePressed() }
     model.typingChanged = { [weak model, weak keys] in
         guard let model else { return }
-        TypingProbe.measure("update") { keys?.update(typing: model.typing, returnKey: model.returnKey, returnIsEnabled: model.returnIsEnabled) }
+        TypingProbe.measure("update") { keys?.update(typing: model.typing, returnKey: model.returnKey, returnIsEnabled: model.returnIsEnabled, field: model.fieldKeys) }
     }
     // Announced before the model has changed, so the values come from the announcement.
     return model.$returnKey.combineLatest(model.$returnIsEnabled).sink { [weak model, weak keys] returnKey, enabled in
         guard let model else { return }
-        keys?.update(typing: model.typing, returnKey: returnKey, returnIsEnabled: enabled)
+        keys?.update(typing: model.typing, returnKey: returnKey, returnIsEnabled: enabled, field: model.fieldKeys)
     }
 }

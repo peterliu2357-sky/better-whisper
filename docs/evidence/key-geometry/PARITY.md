@@ -61,7 +61,7 @@ Biggest effect on accuracy and feel first. Each step is one or more small pull r
 | Behaviour | System | Ours | What you feel | Can we? | Size | E2E test |
 |---|---|---|---|---|---|---|
 | Accent and symbol menus | after 0.5 to 0.6 s, slide to choose | **missing** | no é, ñ, €, ° | Own | M | hold each key, compare the list |
-| Hold `.com` or `.` | list of endings; depends on the region settings | **missing** | - | Own | S | hold and choose |
+| Hold `.com` or `.` | list of endings; depends on the region and on the keyboards that are installed | **missing** (added, see RESULTS.md section 13) | - | Own | S | hold and choose |
 | Hold space to move the cursor | keys go blank, cursor follows the finger | **missing** | no precise cursor | Yes: `adjustTextPosition` worked in the probe. Up and down by line only approximately, because we see only nearby text | M | hold, slide, type |
 | Hold delete: start | first repeat after 0.47 s | **different**: 0.37 s (fixed, see RESULTS.md section 8) | - | Yes | S | time the first repeats |
 | Hold delete: words | from 2.5 s, two words about every 0.35 s | **different**: from 2.0 s, one word every 0.1 s (fixed, see RESULTS.md section 8) | after 5 s ours had left 141 of 324 characters, the system 228 | Yes | S | hold 5 s, count |
@@ -110,10 +110,10 @@ See [pressed keys](pressed.png) in 1.0 (10): system above, ours below. [Now](pre
 
 | Behaviour | System | Ours | What you feel | Can we? | Size | E2E test |
 |---|---|---|---|---|---|---|
-| Web address | `.` `/` `.com` | **missing** | slow addresses | Yes | M with the next three | each field type |
-| Email | `@` `.` | **missing** | slow email | Yes | | |
-| Twitter | `@` `#` | **missing** | - | Yes | | |
-| Web search | `.` | **missing** | - | Yes | | |
+| Web address | `.` `/` `.com` | **missing** (added, see RESULTS.md section 13) | slow addresses | Yes | M with the next three | each field type |
+| Email | `@` `.` | **missing** (added, see RESULTS.md section 13) | slow email | Yes | | |
+| Twitter | `@` `#` | **missing** (added, see RESULTS.md section 13) | - | Yes | | |
+| Web search | `.` | **missing** (added, see RESULTS.md section 13) | - | Yes | | |
 | Numbers and punctuation starts on 123 | yes | not compared in detail | - | Yes | | |
 | ASCII fields | system keyboard | **iOS shows its own instead of ours** | the keyboard changes by itself | Probably, by declaring ours ASCII capable; not tried, and it must still offer Chinese | S | open the field |
 | Number, phone and decimal pads | system pads | iOS shows its own | none, they look as usual | Leave as is | - | - |

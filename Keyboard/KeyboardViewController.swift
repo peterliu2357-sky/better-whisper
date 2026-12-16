@@ -127,6 +127,11 @@ final class KeyboardViewController: UIInputViewController {
     /// Only for a user who has the keys open: the bar alone should stay as light as it is.
     private func prepareKeys() {
         guard keysAreShown else { return }
+        // BetterWisper is one of the user's keyboards too, and says nothing about the addresses they type.
+        var languages = UITextInputMode.activeInputModes.compactMap(\.primaryLanguage)
+        let attributes = (Bundle.main.infoDictionary?["NSExtension"] as? [String: Any])?["NSExtensionAttributes"] as? [String: Any]
+        if let own = languages.firstIndex(where: { $0 == attributes?["PrimaryLanguage"] as? String }) { languages.remove(at: own) }
+        keys.endings = WebEndings(region: Locale.current.region?.identifier, languages: languages)
         keys.prepareLayers()
     }
 
@@ -157,6 +162,13 @@ final class KeyboardViewController: UIInputViewController {
         switch proxy.keyboardType ?? .default {
         case .default, .twitter, .webSearch: model.fieldIsProse = proxy.autocorrectionType != .no
         default: model.fieldIsProse = false
+        }
+        model.fieldKeys = switch proxy.keyboardType ?? .default {
+        case .URL: .webAddress
+        case .emailAddress: .email
+        case .twitter: .posts
+        case .webSearch: .webSearch
+        default: .plain
         }
         // A field that says nothing gets them, unless it is for addresses, code or numbers.
         let isPlain = switch proxy.keyboardType ?? .default {
