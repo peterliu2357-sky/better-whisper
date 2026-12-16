@@ -148,6 +148,7 @@ final class KeysView: UIView {
         plane.slots = []
         plane.targets = [:]
         plane.borders = metrics.borders
+        (bubble.height, bubble.scale) = (metrics.popUpHeight, metrics.popUpLetter)
         // Keys begin and end on whole pixels, as the system keyboard's do, so that their edges are sharp.
         let scale = max(1, traitCollection.displayScale)
         func sharp(_ value: CGFloat) -> CGFloat { (value * scale).rounded() / scale }
@@ -218,6 +219,8 @@ final class KeysView: UIView {
                 held.hasActed = true
                 touches[touch] = held
                 onTap(key.action)
+                // As on the system keyboard, only a shift that is now on shows the press. The other page shows none.
+                if key.action == .shift, shift != .off { held.view?.press() }
             default:
                 touches[touch] = held
                 press(held)
@@ -283,7 +286,17 @@ final class KeysView: UIView {
             return
         }
         // The finger covers the key, so the letter is shown above it.
-        bubble.show(view.shownLabel, above: view.convert(view.face.frame, to: self), in: bounds)
+        bubble.show(view.shownLabel, above: view.convert(view.face.frame, to: self), in: bounds, top: highest)
+    }
+
+    /// The top of the whole keyboard, the dictation bar included. iOS cuts off what is drawn above it.
+    private var highest: CGFloat {
+        var next: UIResponder? = self
+        while let responder = next {
+            if let keyboard = responder as? UIInputViewController { return convert(CGPoint.zero, from: keyboard.view).y }
+            next = responder.next
+        }
+        return -.greatestFiniteMagnitude
     }
 }
 
@@ -319,6 +332,7 @@ private final class KeyView: UIView {
     /// The rows are low, as on a phone held sideways: the letters are smaller.
     var isShort = false { didSet { if isShort != oldValue, let shown { draw(shown) } } }
     private var shown: KeyFace?
+    private var shownSymbol: String?
     private(set) var shownLabel = ""
     private var isAccent = false
     /// The system keyboard's letters are a little heavier than regular and lighter than medium.
@@ -421,9 +435,7 @@ private final class KeyView: UIView {
         label.text = text
         label.isHidden = text == nil
         icon.isHidden = symbol == nil
-        if let symbol {
-            icon.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: symbol == "delete.left" ? .medium : .regular))
-        }
+        if let symbol { setIcon(symbol) }
         shownLabel = text ?? ""
         accessibilityLabel = name
         accessibilityValue = value
@@ -433,9 +445,12 @@ private final class KeyView: UIView {
     }
 
     private func paint() {
-        // Every key is the same white, as on the system keyboard since iOS 26; a pressed one darkens.
-        let plain = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.22) : .white }
-        let pressed = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.40) : UIColor(red: 0.74, green: 0.76, blue: 0.80, alpha: 1) }
+        // Every key is the same white, as on the system keyboard since iOS 26. A pressed one changes as it does there:
+        // a little under a letter that pops up, more on the other keys.
+        let plain = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.155) : .white }
+        let pressed = popsUp
+            ? UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.315) : UIColor(white: 0.9, alpha: 1) }
+            : UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.44) : UIColor(red: 197 / 255, green: 197 / 255, blue: 201 / 255, alpha: 1) }
         if isAccent {
             face.backgroundColor = isPressed ? UIColor.systemBlue.withAlphaComponent(0.7) : .systemBlue
             label.textColor = .white
@@ -445,6 +460,18 @@ private final class KeyView: UIView {
             label.textColor = .label
             icon.tintColor = .label
         }
+        if case .delete = shown?.key.action { setIcon(isPressed ? "delete.left.fill" : "delete.left") }
+    }
+
+    private var popsUp: Bool {
+        if case .character = shown?.key.action { return true }
+        return false
+    }
+
+    private func setIcon(_ symbol: String) {
+        guard symbol != shownSymbol else { return }
+        shownSymbol = symbol
+        icon.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: symbol.hasPrefix("delete") ? .medium : .regular))
     }
 }
 
@@ -457,6 +484,8 @@ struct KeyMetrics {
     let keyHeight, pitch, top, height: CGFloat
     /// How round the corners of a key are.
     let corner: CGFloat
+    /// How high the letter pops up in its box, and how large it is there next to its size on the closed iPhone Duo.
+    let popUpHeight, popUpLetter: CGFloat
 
     init(width: CGFloat, isShort: Bool) {
         self.isShort = isShort
@@ -465,27 +494,32 @@ struct KeyMetrics {
             (side, gap, sideKey, punctuationInset) = (80 * k, 7 * k, 61.33 * k, 17.33 * k)
             (layerKey, bottomGap, returnKey) = (45.5 * k, 7 * k, 71.67 * k)
             (keyHeight, pitch, top, height, corner) = (33.33, 42.25, 4, 168.33, 10)
+            (popUpHeight, popUpLetter) = (61.2, 0.85)
         } else if isShort {
             // Other iPhones held sideways, which have not been measured.
             let k = width / 951
             (side, gap, sideKey, punctuationInset) = (85 * k, 10.67 * k, 90.67 * k, 20 * k)
             (layerKey, bottomGap, returnKey) = (61.33 * k, 12.67 * k, 97.67 * k)
             (keyHeight, pitch, top, height, corner) = (32, 40, 3, 164, 10)
+            (popUpHeight, popUpLetter) = (60, 0.85)
         } else if width >= 760 {
             let k = width / 951
             (side, gap, sideKey, punctuationInset) = (84.83 * k, 10 * k, 92.67 * k, 26 * k)
             (layerKey, bottomGap, returnKey) = (64 * k, 10 * k, 101 * k)
             (keyHeight, pitch, top, height, corner) = (38.67, 51.83, 9, 207, 12)
+            (popUpHeight, popUpLetter) = (70.6, 1.045)
         } else if width >= 560 {
             let k = width / 669
             (side, gap, sideKey, punctuationInset) = (17.83 * k, 9 * k, 74.33 * k, 22 * k)
             (layerKey, bottomGap, returnKey) = (51 * k, 9 * k, 81 * k)
             (keyHeight, pitch, top, height, corner) = (45.67, 59.8, 4, 232, 12)
+            (popUpHeight, popUpLetter) = (68.4, 1)
         } else {
             let k = width / 466
             (side, gap, sideKey, punctuationInset) = (6.5 * k, 6 * k, 53.83 * k, 15 * k)
             (layerKey, bottomGap, returnKey) = ((width - 2 * 6.5 * k - 9 * 6 * k) / 10, 6 * k, 63 * k)
             (keyHeight, pitch, top, height, corner) = (44.67, 56, 4, 224, 10)
+            (popUpHeight, popUpLetter) = (68.4, 1)
         }
     }
 
@@ -544,20 +578,22 @@ struct KeyMetrics {
 /// The letter under the finger, shown above it.
 private final class KeyBubble: UIView {
     private let label = UILabel()
+    var height: CGFloat = 68.4, scale: CGFloat = 1
+    /// Measured on the system keyboard.
+    private static let widening = 24.0, gap = 2.7, letterSize = 40.0, otherSize = 38.0
 
     init() {
         super.init(frame: .zero)
         isUserInteractionEnabled = false
         isAccessibilityElement = false
-        backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.45, alpha: 1) : .white }
-        layer.cornerRadius = 10
+        backgroundColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.405, alpha: 1) : .white }
+        layer.cornerRadius = 14.5
         layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.25
-        layer.shadowRadius = 3
-        layer.shadowOffset = CGSize(width: 0, height: 1)
+        layer.shadowOpacity = 0.08
+        layer.shadowRadius = 14
+        layer.shadowOffset = CGSize(width: 0, height: 3)
         isHidden = true
         label.textAlignment = .center
-        label.font = .systemFont(ofSize: 32, weight: .regular)
         label.textColor = .label
         addSubview(label)
     }
@@ -579,13 +615,17 @@ private final class KeyBubble: UIView {
         }
     }
 
-    func show(_ text: String, above key: CGRect, in bounds: CGRect) {
+    /// `top` is as high as the keyboard may draw.
+    func show(_ text: String, above key: CGRect, in bounds: CGRect, top: CGFloat) {
+        let isSmallLetter = text.lowercased() == text && text.uppercased() != text
+        label.font = .systemFont(ofSize: (isSmallLetter ? Self.letterSize : Self.otherSize) * scale, weight: .regular)
         label.text = text
-        let size = CGSize(width: max(key.width * 1.5, 44), height: key.height * 1.25)
-        var x = key.midX - size.width / 2
-        x = min(max(x, 2), bounds.width - size.width - 2)
-        frame = CGRect(x: x, y: key.minY - size.height - 2, width: size.width, height: size.height)
-        label.frame = self.bounds
+        let size = CGSize(width: key.width + Self.widening, height: height)
+        let x = min(max(key.midX - size.width / 2, 0), bounds.width - size.width)
+        // Above the first row there are a few points less than the system keyboard takes there.
+        let bottom = key.minY - Self.gap, y = max(bottom - size.height, top)
+        frame = CGRect(x: x, y: y, width: size.width, height: bottom - y)
+        label.frame = CGRect(x: 0, y: bottom - y - size.height, width: size.width, height: size.height)
         // Told its outline, iOS need not work out the shadow from the pixels for every letter.
         layer.shadowPath = UIBezierPath(roundedRect: self.bounds, cornerRadius: layer.cornerRadius).cgPath
         shownAt = CACurrentMediaTime()

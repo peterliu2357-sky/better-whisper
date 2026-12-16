@@ -113,6 +113,86 @@ final class KeyGeometryE2ETests: XCTestCase {
         E2E.note("pages, ours: \(typed[1])")
     }
 
+    /// What a pressed key looks like, and the letter that pops up above it, on both keyboards, light and dark.
+    func testPressedKeysLookAsOnTheSystemKeyboard() throws {
+        for dark in [false, true] {
+            // A dark pop-up lets what is behind it through, so there only the one in the middle of the keys is plain.
+            let letters = dark ? ["g"] : ["g", "a", "v", "m", "q", "p"]
+            var looks: [[String: Look]] = []
+            for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+                // The places come from a light keyboard: only there are the keys white.
+                let rows = try show(keyboard, text: "ab")
+                if dark { try reopen(dark: true) }
+                var look: [String: Look] = [:]
+                for (page, keys) in [("", letters + [" ", "delete", "return", "shift", "shift again", "1"]), ("123 ", ["5", ".", "2"])] {
+                    for key in keys {
+                        let place = key.hasPrefix("shift") ? CGPoint(x: rows[2][0].midX, y: rows[2][0].midY) : point(key, rows)
+                        let pixels = try hold(place, "\(keyboard.hasPrefix("com") ? "ours" : "system")-\(dark ? "dark" : "light")-\(Self.names[key] ?? key)"), box = self.box(of: key, rows)
+                        let popsUp = key.count == 1 && !" 12".contains(key) && (!dark || key == "g")
+                        look[page + key] = Look(key: pixels.colour(CGPoint(x: box.minX + 5, y: box.maxY - 9)),
+                                                bubble: popsUp ? pixels.patch(around: CGPoint(x: place.x - 8, y: box.minY - 8), within: dark ? 8 : 2) : nil,
+                                                letter: nil)
+                        if let bubble = look[page + key]?.bubble { look[page + key]?.letter = pixels.mark(in: bubble) }
+                    }
+                }
+                looks.append(look)
+            }
+            for (name, its) in looks[0].sorted(by: { $0.key < $1.key }) {
+                let mine = try XCTUnwrap(looks[1][name]), what = "\(held) \(dark ? "dark" : "light"), \(name == " " ? "space" : name)"
+                E2E.note("pressed, \(what): system \(its)")
+                E2E.note("pressed, \(what): ours \(mine)")
+                for (a, b) in zip(mine.key, its.key) { XCTAssertEqual(Double(a), Double(b), accuracy: 6, "\(what): the colour is \(mine.key), not \(its.key)") }
+                guard let bubble = its.bubble else { continue }
+                let ours = try XCTUnwrap(mine.bubble, "\(what): nothing pops up")
+                for (side, a, b) in [("left", ours.minX, bubble.minX), ("right", ours.maxX, bubble.maxX), ("top", ours.minY, bubble.minY), ("bottom", ours.maxY, bubble.maxY)] {
+                    // The row behind shines through a dark pop-up, so its colour does not reach to the top everywhere.
+                    if dark, side == "top" { continue }
+                    // iOS does not let other keyboards draw to the very edge of the screen, nor above themselves.
+                    let isCutOff = ["q", "p"].contains(name) && side != "bottom" || name == "123 5" && side == "top"
+                    XCTAssertEqual(a, b, accuracy: isCutOff ? 8 : 1.2, "\(what): \(side) of the pop-up")
+                }
+                if dark { continue }
+                guard let letter = its.letter, let our = mine.letter else { XCTFail("\(what): no letter in the pop-up"); continue }
+                XCTAssertEqual(our.height, letter.height, accuracy: 1.2, "\(what): height of the letter in the pop-up")
+                XCTAssertEqual(ours.maxY - our.midY, bubble.maxY - letter.midY, accuracy: 1.2, "\(what): how high the letter sits in the pop-up")
+            }
+        }
+    }
+
+    private static let names = [" ": "space", "1": "123", "2": "symbols", ".": "period"]
+
+    private struct Look: CustomStringConvertible {
+        var key: [Int], bubble: CGRect?, letter: CGRect?
+        var description: String {
+            func text(_ box: CGRect?) -> String { box.map { String(format: "%.1f %.1f %.1fx%.1f", $0.minX, $0.minY, $0.width, $0.height) } ?? "-" }
+            return "key \(key) pop-up \(text(bubble)) letter \(text(letter))"
+        }
+    }
+
+    /// The same field with the keyboard in another look.
+    private func reopen(dark: Bool) throws {
+        host.terminate()
+        host.launchEnvironment["FIELD_DARK"] = dark ? "1" : "0"
+        host.launch()
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        Thread.sleep(forTimeInterval: 2)
+    }
+
+    private func box(of key: String, _ rows: [[CGRect]]) -> CGRect {
+        switch key {
+        case "shift", "shift again", "2": return rows[2].first!
+        case "1": return rows[3].first!
+        case "delete": return rows[2].last!
+        case "return": return rows[3].last!
+        case " ": return rows[3].max { $0.width < $1.width }!
+        case "5": return rows[0][4]
+        case ".":
+            let middle = point(key, rows), half = (rows[2][7].maxX - rows[2][1].minX) / 10 - 4
+            return CGRect(x: middle.x - half, y: rows[2][1].minY, width: half * 2, height: rows[2][1].height)
+        default: return letter(Character(key), rows)
+        }
+    }
+
     /// Curly quotes, dashes and the ellipsis: both keyboards make the same of the same keys, and nothing where the app
     /// or the kind of field wants plain ones.
     func testQuotesAndDashesComeOutAsOnTheSystemKeyboard() throws {
@@ -246,9 +326,9 @@ final class KeyGeometryE2ETests: XCTestCase {
     }
 
     /// Opens the field with this keyboard and returns its rows of keys.
-    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false) throws -> [[CGRect]] {
+    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false, dark: Bool = false) throws -> [[CGRect]] {
         host.terminate()
-        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0"]
+        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0", "FIELD_DARK": dark ? "1" : "0"]
         host.launch()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
         Thread.sleep(forTimeInterval: 2)
@@ -273,6 +353,7 @@ final class KeyGeometryE2ETests: XCTestCase {
                 guard rows.count == 4, rows.allSatisfy({ $0.count >= 3 }) else { continue }
                 best = rows
                 display = (index, pixels.size)
+                isUpsideDown = upsideDown
                 held = "\(index == 0 ? "closed" : "open") \(pixels.size.width > pixels.size.height ? "sideways" : "upright"),"
                 try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/geometry-\(held.dropLast().replacingOccurrences(of: " ", with: "-"))-\(name).png"))
             }
@@ -289,6 +370,8 @@ final class KeyGeometryE2ETests: XCTestCase {
 
     /// The screen the keyboard is on, the main one or the other, and its size as it is held.
     private var display: (index: Int, size: CGSize) = (0, .zero)
+
+    private var isUpsideDown = false
 
     /// Touches are given as if the phone were upright, and which way that is depends on how it was turned and on
     /// which of the iPhone Duo's screens is lit. Whichever way types a G is the right one.
@@ -308,6 +391,22 @@ final class KeyGeometryE2ETests: XCTestCase {
     }
 
     private func tap(_ point: CGPoint) throws { try play([point]) }
+
+    /// The screen while a key is held.
+    private func hold(_ point: CGPoint, _ name: String) throws -> Pixels {
+        let number = display.index == 0 ? 0 : try XCTUnwrap(XCUIScreen.screens[display.index].value(forKey: "displayID") as? Int)
+        let touch = FastTouch(point: turn(point, display.size), down: 0, up: 0.45), done = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            try? FastTouches.play([touch], onDisplay: Int64(number))
+            done.signal()
+        }
+        Thread.sleep(forTimeInterval: 0.2)
+        let shot = XCUIScreen.screens[display.index].screenshot()
+        done.wait()
+        try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/pressed-\(name).png"))
+        Thread.sleep(forTimeInterval: 0.4)
+        return try XCTUnwrap(Pixels(shot.image, upsideDown: isUpsideDown))
+    }
 
     /// One finger after the other, about six a second.
     private func play(_ points: [CGPoint], held: Double = 0.1) throws {
@@ -348,6 +447,42 @@ private struct Pixels {
         self.bytes = bytes
         self.size = size
         scale = Double(width) / size.width
+    }
+
+    func colour(_ point: CGPoint) -> [Int] {
+        let at = (min(height - 1, max(0, Int(point.y * scale))) * width + min(width - 1, max(0, Int(point.x * scale)))) * 4
+        return (0..<3).map { Int(bytes[at + $0]) }
+    }
+
+    private func isLike(_ colour: [Int], _ x: Int, _ y: Int, _ tolerance: Int) -> Bool {
+        (0..<3).allSatisfy { abs(Int(bytes[(y * width + x) * 4 + $0]) - colour[$0]) <= tolerance }
+    }
+
+    /// How far this colour reaches from here to each side.
+    func patch(around point: CGPoint, within tolerance: Int) -> CGRect {
+        let colour = self.colour(point), x = Int(point.x * scale), y = Int(point.y * scale)
+        var (left, right, top, bottom) = (x, x, y, y)
+        while left > 0, isLike(colour, left - 1, y, tolerance) { left -= 1 }
+        while right < width - 1, isLike(colour, right + 1, y, tolerance) { right += 1 }
+        while bottom < height - 1, isLike(colour, x, bottom + 1, tolerance) { bottom += 1 }
+        // Between its side and the letter nothing is in the way upwards.
+        let column = left + (right - left) / 5
+        while top > 0, isLike(colour, column, top - 1, tolerance) { top -= 1 }
+        return CGRect(x: Double(left) / scale, y: Double(top) / scale, width: Double(right + 1 - left) / scale, height: Double(bottom + 1 - top) / scale)
+    }
+
+    /// The box around what is drawn on a plain patch.
+    func mark(in box: CGRect) -> CGRect? {
+        let plain = colour(CGPoint(x: box.midX, y: box.maxY - 4))
+        guard box.width > 20, box.height > 20 else { return nil }
+        var (left, right, top, bottom) = (width, 0, height, 0)
+        for y in Int((box.minY + 6) * scale)..<Int((box.maxY - 3) * scale) {
+            for x in Int((box.minX + 8) * scale)..<Int((box.maxX - 8) * scale) where !isLike(plain, x, y, 70) {
+                (left, right, top, bottom) = (min(left, x), max(right, x), min(top, y), max(bottom, y))
+            }
+        }
+        guard right >= left, bottom >= top else { return nil }
+        return CGRect(x: Double(left) / scale, y: Double(top) / scale, width: Double(right + 1 - left) / scale, height: Double(bottom + 1 - top) / scale)
     }
 
     /// Halfway between the white of a key and the grey around it.
