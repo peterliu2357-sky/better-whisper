@@ -9,6 +9,9 @@ final class KeysView: UIView {
     var onTap: (KeyAction) -> Void = { _ in }
     var onDeleteDown: () -> Void = {}
     var onDeleteUp: () -> Void = {}
+    /// The letters of the word being typed, for which the likelier next letters reach a little into their
+    /// neighbours. Nil where that could only hurt, as in an address: then every border stays where it is.
+    var word: () -> String? = { nil }
     /// A finger went down on a key: the moment for the click.
     var onKeyDown: () -> Void = {}
 
@@ -22,6 +25,9 @@ final class KeysView: UIView {
         var slots: [[(key: KeyboardKey, frame: CGRect)]] = []
         /// Where the rows below the first begin to take touches.
         var borders: [CGFloat] = []
+        /// The letters and the space bar, for telling which is meant near a border.
+        var targets: [String: KeyTargets.Key] = [:]
+        var allTargets: [KeyTargets.Key] = []
         /// The size of the view and the width of the screen the slots are for.
         var arrangedFor: [CGFloat] = []
     }
@@ -33,6 +39,8 @@ final class KeysView: UIView {
     private var returnKey = ReturnKey.newline
     private var returnIsEnabled = true
     private let bubble = KeyBubble()
+    /// Made with the layers, before anyone types: it reads its words then.
+    private var targets: KeyTargets?
 
     private struct Held {
         var key: KeyboardKey
@@ -89,6 +97,7 @@ final class KeysView: UIView {
 
     /// Makes the layers that are not on screen, so that going to one costs nothing while typing.
     func prepareLayers() {
+        if targets == nil { targets = KeyTargets() }
         for layer in [KeyboardLayer.letters, .numbers, .symbols] where planes[layer] == nil {
             let plane = plane(layer)
             refresh(plane)
@@ -137,6 +146,7 @@ final class KeysView: UIView {
         let width = bounds.width + 2 * outset
         let metrics = KeyMetrics(width: width, isShort: bounds.height < 180)
         plane.slots = []
+        plane.targets = [:]
         plane.borders = metrics.borders
         // Keys begin and end on whole pixels, as the system keyboard's do, so that their edges are sharp.
         let scale = max(1, traitCollection.displayScale)
@@ -159,9 +169,16 @@ final class KeysView: UIView {
                     view.face.layer.cornerRadius = metrics.corner
                 }
                 line.append((key, slot))
+                if plane === planes[.letters] {
+                    // The first row takes what is above it, and the last what is below.
+                    let from = index == 0 ? -metrics.pitch : metrics.borders[index - 1]
+                    let to = index < metrics.borders.count ? metrics.borders[index] : bounds.height + metrics.pitch
+                    plane.targets[key.id] = KeyTargets.Key(key.action, cell: CGRect(x: cellLeft, y: from, width: cellRight - cellLeft, height: to - from), face: frame)
+                }
             }
             plane.slots.append(line)
         }
+        plane.allTargets = Array(plane.targets.values)
     }
 
     // MARK: Touches
@@ -171,7 +188,10 @@ final class KeysView: UIView {
         // Above the first row or below the last still means that row: fingers are not precise.
         let row = plane.borders.filter { $0 <= point.y }.count
         // Beside a short row, the nearest key of it.
-        return plane.slots[min(row, plane.slots.count - 1)].min { distance(point.x, to: $0.frame) < distance(point.x, to: $1.frame) }?.key
+        let key = plane.slots[min(row, plane.slots.count - 1)].min { distance(point.x, to: $0.frame) < distance(point.x, to: $1.frame) }?.key
+        guard layerShown == .letters, let key, let target = plane.targets[key.id], let word = word(),
+              let meant = targets?.key(at: point, in: target, among: plane.allTargets, after: word), meant.symbol != target.symbol else { return key }
+        return plane.rows.joined().first { plane.targets[$0.id]?.symbol == meant.symbol }
     }
 
     private func distance(_ x: CGFloat, to frame: CGRect) -> CGFloat {

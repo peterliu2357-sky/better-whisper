@@ -265,6 +265,14 @@ final class KeyboardModel: ObservableObject {
         return length == 0 ? settledFor.count == text.count : settledFor.suffix(length) == text.suffix(length)
     }
 
+    /// Whether the keys may go by what was typed. Off in fields for addresses, numbers and codes, and where the
+    /// app wants no corrections: there the likelier letter is not the one that is meant.
+    var fieldIsProse = true
+
+    /// The letters of the word being typed, as far as these keys know without asking the app, which would take time
+    /// for every key. Nil where they are not to go by it.
+    var word: String? { fieldIsProse ? settledFor.flatMap(LetterOdds.word) : nil }
+
     /// The text before the cursor: from these keys while they are being used, otherwise from the app.
     private var before: String? {
         // When these keys have deleted all they knew of, the app knows what comes before it.
