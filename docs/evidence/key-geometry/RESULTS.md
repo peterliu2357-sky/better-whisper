@@ -187,3 +187,25 @@ Measured with `bench/key-geometry/punct.py` in some 150 cases. Branch `feature/s
 The end-to-end test types the same lines on both keyboards in five fields and compares the text.
 
 **Not known.** Text after the cursor was not tried. Where iOS tells other keyboards nothing of the text before the cursor, a quote opens.
+
+## 11. Pressed keys
+
+Read from pictures taken while a key is held, on both keyboards, in all four ways of holding the iPhone Duo, light and dark. Branch `fix/pressed-look`.
+
+| | System | Ours now |
+|---|---|---|
+| Letter key, light / dark | 229 / 120 | 229 / 119 |
+| Space, delete, return, and shift as it goes on, light / dark | 197,197,201 / 143 | 197,197,201 / 144 |
+| Shift as it goes off, 123, #+= | no change | no change |
+| Keys in the dark, not pressed | 87 | 87 |
+| Pop-up | 24 pt wider than its key | the same |
+| Its height: closed upright, closed sideways, open upright, open sideways | 68, 61, 68, 70 pt | the same within 1.2 pt |
+| Delete while pressed | filled icon | filled icon |
+
+The end-to-end test compares the colours, the edges of the pop-up and the size and height of the letter in it. The icon and the shadow were compared by eye.
+
+**Still different.** iOS keeps other keyboards about 7 pt away from the sides of the closed phone held upright, so the pop-ups of Q and P stand that much further in. Above the first row the keyboard ends 3 pt lower than the system's pop-up does, so ours is that much shorter there.
+
+**Found on the way, not changed.** Small letters on the keys sit about 2 pt lower than the system's and look a little bolder, and . , ? ! ' are drawn smaller.
+
+**Not measured.** How fast the pop-up goes after the finger lifts, and pressed keys with a coloured return key.

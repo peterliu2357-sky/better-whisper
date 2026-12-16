@@ -94,17 +94,17 @@ Menus found on the system keyboard ([letters](system-accents.png), [123 layer](s
 
 | Behaviour | System | Ours | What you feel | Can we? | Size | E2E test |
 |---|---|---|---|---|---|---|
-| Bubble above a pressed letter | about 64 x 67 pt | **different**: 59 x 56 pt | smaller | Yes; it cannot rise above our own keyboard | S | measure in a picture |
+| Bubble above a pressed letter | about 64 x 67 pt | **different**: 59 x 56 pt (fixed, see RESULTS.md section 11) | smaller | Yes; it cannot rise above our own keyboard | S | measure in a picture |
 | Which keys have a bubble | characters only | same | - | - | - | - |
-| Pressed letter, light | fades to 221,221,221 | **different**: bluish 187,192,202 | darker flash | Yes | S | colour in a picture |
-| Pressed space, delete | 196,197,200 | close: 189,194,204 | slightly blue | Yes | S | colour in a picture |
-| Pressed shift | 196,197,200 | **different**: stays white | no feedback | Yes | S | colour in a picture |
-| Keys in dark mode | 86,86,86 | **different**: 100,100,100 | keys a little lighter | Yes | S | colour in a picture |
+| Pressed letter, light | fades to 221,221,221 | **different**: bluish 187,192,202 (fixed, see RESULTS.md section 11) | darker flash | Yes | S | colour in a picture |
+| Pressed space, delete | 196,197,200 | close: 189,194,204 (fixed, see RESULTS.md section 11) | slightly blue | Yes | S | colour in a picture |
+| Pressed shift | 196,197,200 | **different**: stays white (fixed, see RESULTS.md section 11) | no feedback | Yes | S | colour in a picture |
+| Keys in dark mode | 86,86,86 | **different**: 100,100,100 (fixed, see RESULTS.md section 11) | keys a little lighter | Yes | S | colour in a picture |
 | Background, light and dark | 226,227,232 and 55,55,55 | same within 1 | - | - | - | - |
-| Delete icon fills when pressed | yes | not compared | - | Yes | S | - |
+| Delete icon fills when pressed | yes | not compared (fixed, see RESULTS.md section 11) | - | Yes | S | - |
 | Quotes on the 123 keys | drawn curly | **different**: straight (fixed) | - | Yes | S | picture |
 
-See [pressed keys](pressed.png): system above, ours below.
+See [pressed keys](pressed.png) in 1.0 (10): system above, ours below. [Now](pressed-now.png): the system first, then ours, for a letter in light and dark and for space.
 
 ## Fields and return key
 
