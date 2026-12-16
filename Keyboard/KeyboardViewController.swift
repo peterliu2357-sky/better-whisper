@@ -36,6 +36,18 @@ final class KeyboardViewController: UIInputViewController {
             self?.keyboardEdited(inserted: nil)
         }
         model.textBeforeCursor = { [weak self] in TypingProbe.measure("context") { self?.textDocumentProxy.documentContextBeforeInput } }
+        model.textAfterCursor = { [weak self] in self?.textDocumentProxy.documentContextAfterInput }
+        model.moveCursor = { [weak self] offset in self?.textDocumentProxy.adjustTextPosition(byCharacterOffset: offset) }
+        // The usual margins beside the text.
+        model.lineWidth = { [weak self] in max(200, (self?.view.bounds.width ?? 440) - 40) }
+        let usual = UIFont.systemFont(ofSize: 17)
+        var widths: [Character: Double] = [:]
+        model.characterWidth = { character in
+            if let known = widths[character] { return known }
+            let width = (String(character) as NSString).size(withAttributes: [.font: usual]).width
+            widths[character] = width
+            return width
+        }
         let haptic = UIImpactFeedbackGenerator(style: .light)
         model.tick = { haptic.impactOccurred() }
 
@@ -68,6 +80,11 @@ final class KeyboardViewController: UIInputViewController {
         host.didMove(toParent: self)
 
         keys.onKeyDown = { UIDevice.current.playInputClick() }
+        keys.onCursorUp = { [weak self] in
+            self?.model.cursorReleased()
+            // The field reports the last step a moment later.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { self?.model.fieldChanged() }
+        }
         keys.onDeleteUp = { [weak self] in
             self?.model.deleteReleased()
             // The field reports its new text a moment after the last delete.

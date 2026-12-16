@@ -3,7 +3,7 @@ import UIKit
 
 /// A field that writes down everything a keyboard does to it. It exists only to measure keyboards.
 @main struct KeyBenchHost: App {
-    var body: some Scene { WindowGroup { Field().frame(height: 60).padding(.top, 40).frame(maxHeight: .infinity, alignment: .top) } }
+    var body: some Scene { WindowGroup { Field().frame(height: Double(env["BENCH_HEIGHT"] ?? "") ?? 60).padding(.top, 40).frame(maxHeight: .infinity, alignment: .top) } }
 }
 
 private let env = ProcessInfo.processInfo.environment
@@ -45,6 +45,7 @@ final class LoggedField: UITextView, UITextViewDelegate {
         } else {
             smartQuotesType = .no; smartDashesType = .no; smartInsertDeleteType = .no
         }
+        if let size = Double(env["BENCH_FONT"] ?? "") { font = .systemFont(ofSize: size) }
         if let text = env["BENCH_TEXT"] { self.text = text }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             self.write("modes", UITextInputMode.activeInputModes.map { $0.value(forKey: "identifier") as? String ?? "?" }.joined(separator: " "))
@@ -72,7 +73,11 @@ final class LoggedField: UITextView, UITextViewDelegate {
         return true
     }
 
-    func textViewDidChangeSelection(_ view: UITextView) { if env["BENCH_KEEP"] == "1" { write("cursor", "\(selectedRange.location)+\(selectedRange.length)") } }
+    func textViewDidChangeSelection(_ view: UITextView) {
+        guard env["BENCH_KEEP"] == "1" else { return }
+        let caret = selectedTextRange.map { caretRect(for: $0.end) } ?? .zero
+        write("cursor", "\(selectedRange.location)+\(selectedRange.length) at \(Int(caret.midX)),\(Int(caret.midY))")
+    }
 
     func textViewDidChange(_ view: UITextView) {
         if env["BENCH_KEEP"] == "1" { write("text", text); return }

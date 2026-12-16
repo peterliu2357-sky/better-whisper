@@ -5,7 +5,7 @@ import UIKit
 /// so both keyboards can be compared however the phone is held. It is never part of BetterWisper.
 @main struct KeyboardFieldApp: App {
     var body: some Scene {
-        WindowGroup { Field().frame(height: 60).padding(.top, 40).frame(maxHeight: .infinity, alignment: .top) }
+        WindowGroup { Field().frame(height: Double(environment["FIELD_HEIGHT"] ?? "") ?? 60).padding(.top, 40).frame(maxHeight: .infinity, alignment: .top) }
     }
 }
 
@@ -37,6 +37,7 @@ private final class KeyboardField: UITextView, UITextViewDelegate {
         if environment["FIELD_DARK"] == "1" { keyboardAppearance = .dark }
         if environment["FIELD_TIDY"] == "0" { smartInsertDeleteType = .no }
         if let type = Int(environment["FIELD_TYPE"] ?? "") { keyboardType = UIKeyboardType(rawValue: type) ?? .default }
+        if let size = Double(environment["FIELD_FONT"] ?? "") { font = .systemFont(ofSize: size) }
         text = environment["FIELD_TEXT"] ?? ""
         delegate = self
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.becomeFirstResponder() }

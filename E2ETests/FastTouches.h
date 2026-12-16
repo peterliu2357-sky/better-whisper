@@ -8,10 +8,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic) CGPoint point;
 @property (nonatomic) NSTimeInterval down;
 @property (nonatomic) NSTimeInterval up;
-/// Where it slides before it lifts, if anywhere, and when it starts. It takes 0.4 seconds: faster is a swipe, which the
-/// system keyboard may take for a word.
+/// Where it slides before it lifts, if anywhere, and when it starts. It takes 0.4 seconds unless told
+/// otherwise: faster is a swipe, which the system keyboard may take for a word.
 @property (nonatomic) CGPoint end;
 @property (nonatomic) NSTimeInterval slides;
+@property (nonatomic) NSTimeInterval takes;
 - (instancetype)initWithPoint:(CGPoint)point down:(NSTimeInterval)down up:(NSTimeInterval)up;
 @end
 

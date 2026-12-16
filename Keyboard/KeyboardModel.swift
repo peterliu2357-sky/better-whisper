@@ -81,6 +81,12 @@ final class KeyboardModel: ObservableObject {
     var deleteBackward: () -> Void = {}
     /// The text before the cursor, as far as the app being typed into shares it.
     var textBeforeCursor: () -> String? = { nil }
+    var textAfterCursor: () -> String? = { nil }
+    /// Moves the cursor by so many UTF-16 units.
+    var moveCursor: (Int) -> Void = { _ in }
+    /// How wide the app most likely draws its lines, and a character in them. No app tells.
+    var lineWidth: () -> Double = { 400 }
+    var characterWidth: (Character) -> Double = { _ in 8 }
     var tick: () -> Void = {}
     var openApp: () -> Void = {}
 
@@ -256,6 +262,53 @@ final class KeyboardModel: ObservableObject {
         deleteRepeat = nil
         // Deleting back to the start of a sentence brings the capital back.
         if let typed { settleShift(for: typed.text) }
+    }
+
+    // MARK: Moving the cursor
+
+    private var walk: CursorWalk?
+    /// Looking whether the app tells more, now that the cursor is at the end of what it had told.
+    private var isLookingFurther = false
+
+    /// The space bar is held: the finger moves the cursor until it lifts.
+    func cursorPressed() {
+        tick()
+        typed = nil
+        isLookingFurther = false
+        let before = textBeforeCursor() ?? "", after = textAfterCursor() ?? ""
+        walk = newWalk(before, after)
+        store?.log(.keyboard, "space held to move the cursor (\(before.count) characters known before it, \(after.count) after)")
+    }
+
+    private func newWalk(_ before: String, _ after: String) -> CursorWalk {
+        CursorWalk(before: before, after: after, lineWidth: lineWidth(), width: characterWidth)
+    }
+
+    func cursorMoved(dx: Double, dy: Double, seconds: TimeInterval) {
+        guard !isLookingFurther, var next = walk else { return }
+        let way = next.move(dx: dx, dy: dy, seconds: seconds)
+        walk = next
+        if way != 0 { moveCursor(way) }
+        if next.wantsToGoBack || next.wantsToGoOn { lookFurther(back: next.wantsToGoBack) }
+    }
+
+    /// Apps tell only some of the text, and what they tell is a moment old.
+    private func lookFurther(back: Bool) {
+        isLookingFurther = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            guard let self, self.walk != nil else { return }
+            self.isLookingFurther = false
+            let before = self.textBeforeCursor() ?? "", after = self.textAfterCursor() ?? ""
+            guard !(back ? before : after).isEmpty else { return }
+            self.walk = self.newWalk(before, after)
+        }
+    }
+
+    func cursorReleased() {
+        guard walk != nil else { return }
+        walk = nil
+        isLookingFurther = false
+        fieldChanged()
     }
 
     // MARK: Keys

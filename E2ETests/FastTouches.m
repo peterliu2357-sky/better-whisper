@@ -16,7 +16,7 @@
 
 @implementation FastTouch
 - (instancetype)initWithPoint:(CGPoint)point down:(NSTimeInterval)down up:(NSTimeInterval)up {
-    if ((self = [super init])) { _point = point; _down = down; _up = up; }
+    if ((self = [super init])) { _point = point; _down = down; _up = up; _takes = 0.4; }
     return self;
 }
 @end
@@ -33,9 +33,9 @@
         XCPointerEventPath *path = [[NSClassFromString(@"XCPointerEventPath") alloc] initForTouchAtPoint:touch.point offset:touch.down];
         // Between two points the finger moves evenly, so without this it would leave the key while it is to hold still.
         if (touch.slides > 0) [path moveToPoint:touch.point atOffset:touch.slides];
-        for (int step = 1; touch.slides > 0 && step <= 5; step++) {
-            CGPoint to = CGPointMake(touch.point.x + (touch.end.x - touch.point.x) * step / 5, touch.point.y + (touch.end.y - touch.point.y) * step / 5);
-            [path moveToPoint:to atOffset:touch.slides + 0.08 * step];
+        for (int step = 1; touch.slides > 0 && step <= 10; step++) {
+            CGPoint to = CGPointMake(touch.point.x + (touch.end.x - touch.point.x) * step / 10, touch.point.y + (touch.end.y - touch.point.y) * step / 10);
+            [path moveToPoint:to atOffset:touch.slides + touch.takes / 10 * step];
         }
         [path liftUpAtOffset:touch.up];
         [record addPointerEventPath:path];
