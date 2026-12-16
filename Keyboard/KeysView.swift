@@ -39,6 +39,13 @@ final class KeysView: UIView {
     private var returnKey = ReturnKey.newline
     private var returnIsEnabled = true
     private let bubble = KeyBubble()
+    private let menu = KeyMenuView()
+    /// The finger a menu will open for, or is open for.
+    private var menuFinger: UITouch?
+    private var menuIsDue: DispatchWorkItem?
+    /// The keys the field adds, and the endings of addresses its menus offer.
+    private var field = FieldKeys.plain
+    var endings = WebEndings(region: nil, languages: [])
     /// Made with the layers, before anyone types: it reads its words then.
     private var targets: KeyTargets?
 
@@ -66,12 +73,22 @@ final class KeysView: UIView {
         isAccessibilityElement = false
         bubble.isHidden = true
         addSubview(bubble)
+        addSubview(menu)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
-    func update(typing: Typing, returnKey: ReturnKey, returnIsEnabled: Bool) {
+    func update(typing: Typing, returnKey: ReturnKey, returnIsEnabled: Bool, field: FieldKeys = .plain) {
+        if field != self.field {
+            // Another field: its bottom row is another one on every layer.
+            self.field = field
+            closeMenu()
+            planes.values.forEach { $0.keyViews.values.forEach { $0.removeFromSuperview() } }
+            planes = [:]
+            layerShown = nil
+            if targets != nil { DispatchQueue.main.async { [weak self] in self?.prepareLayers() } }
+        }
         let layerChanged = layerShown != typing.layer
         let shiftChanged = shift != typing.shift
         let returnChanged = self.returnKey != returnKey || self.returnIsEnabled != returnIsEnabled
@@ -108,7 +125,7 @@ final class KeysView: UIView {
     private func plane(_ layer: KeyboardLayer) -> Plane {
         if let plane = planes[layer] { return plane }
         let plane = Plane()
-        plane.rows = KeyboardLayout.rows(layer: layer, shift: shift)
+        plane.rows = KeyboardLayout.rows(layer: layer, shift: shift, field: field)
         for key in plane.rows.joined() {
             let view = KeyView(key: key)
             view.isHidden = true
@@ -123,7 +140,7 @@ final class KeysView: UIView {
     /// Brings the keys of a layer up to date with shift and the return key. A key that stays the same is left alone.
     private func refresh(_ plane: Plane) {
         guard let layer = planes.first(where: { $0.value === plane })?.key else { return }
-        if layer == .letters { plane.rows = KeyboardLayout.rows(layer: layer, shift: shift) }
+        if layer == .letters { plane.rows = KeyboardLayout.rows(layer: layer, shift: shift, field: field) }
         for key in plane.rows.joined() {
             plane.keyViews[key.id]?.show(KeyFace(key: key, shift: shift, returnKey: returnKey, returnIsEnabled: returnIsEnabled))
         }
@@ -224,6 +241,7 @@ final class KeysView: UIView {
             default:
                 touches[touch] = held
                 press(held)
+                menuComes(for: touch, on: held)
             }
             onKeyDown()
         }
@@ -231,15 +249,52 @@ final class KeysView: UIView {
 
     override func touchesMoved(_ moved: Set<UITouch>, with event: UIEvent?) {
         for touch in moved {
-            guard let held = touches[touch], !held.hasActed, case .character = held.key.action else { continue }
+            if touch == menuFinger, menu.menu != nil, let view = touches[touch]?.view {
+                menu.follow(touch.location(in: self), from: frameOfKey(view))
+                continue
+            }
+            guard let held = touches[touch], !held.hasActed, isCharacter(held.key) else { continue }
             // Sliding to the neighbour before lifting types the neighbour, as on the system keyboard.
             guard let key = key(at: touch.location(in: self)), key.id != held.key.id else { continue }
-            guard case .character = key.action else { continue }
+            guard isCharacter(key) else { continue }
             held.view?.release(now: true)
             let next = Held(key: key, view: keyView(key), hasActed: false)
             touches[touch] = next
             press(next)
+            menuComes(for: touch, on: next)
         }
+    }
+
+    private func isCharacter(_ key: KeyboardKey) -> Bool {
+        switch key.action {
+        case .character, .text: true
+        default: false
+        }
+    }
+
+    // MARK: Menus
+
+    private func frameOfKey(_ view: KeyView) -> CGRect { view.convert(view.face.frame, to: self) }
+
+    /// A key that is held for a while offers what else it can type.
+    private func menuComes(for touch: UITouch, on held: Held) {
+        closeMenu()
+        guard let offered = KeyMenu.held(held.key, endings: endings), let view = held.view else { return }
+        menuFinger = touch
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.menuFinger == touch, self.touches[touch]?.key == held.key else { return }
+            self.bubble.isHidden = true
+            self.menu.show(offered, above: self.frameOfKey(view), in: self.bounds, top: self.highest)
+        }
+        menuIsDue = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + KeyMenu.delay, execute: work)
+    }
+
+    private func closeMenu() {
+        menuIsDue?.cancel()
+        menuIsDue = nil
+        menuFinger = nil
+        menu.hide()
     }
 
     override func touchesEnded(_ ended: Set<UITouch>, with event: UIEvent?) {
@@ -254,11 +309,13 @@ final class KeysView: UIView {
         guard let held = touches.removeValue(forKey: touch) else { return }
         let start = TypingProbe.now()
         defer { TypingProbe.add(types ? "type" : "cancelled", held.key.id, 0, TypingProbe.now() - start) }
+        let choice = touch == menuFinger ? menu.text : nil
+        if touch == menuFinger { closeMenu() }
         // The text first, what the keyboard looks like after it.
         if case .delete = held.key.action {
             onDeleteUp()
         } else if types, !held.hasActed {
-            onTap(held.key.action)
+            onTap(choice.map { .text($0) } ?? held.key.action)
         }
         held.view?.release(now: false)
         bubble.leave()
@@ -466,6 +523,9 @@ private final class KeyView: UIView {
         var enabled = true
         isAccent = false
         switch key.action {
+        case .text:
+            label.font = .systemFont(ofSize: 20 * fit.scale, weight: .regular)
+            lift = 1
         case .character:
             let look = LabelLook.of(key.label)
             let isDot = key.label == "." || key.label == ","
@@ -620,10 +680,8 @@ struct KeyMetrics {
             }
         }
         guard let first = row.first, let last = row.last, row.count >= 3 else { return centred(row.count) }
-        if row.contains(where: { $0.action == .space }) {
-            // The layer key, space, return.
-            let space = (side + layerKey + bottomGap)...(width - side - returnKey - bottomGap)
-            return [side...(side + layerKey), space, (width - side - returnKey)...(width - side)]
+        if last.action == .returnKey {
+            return bottom(row, in: width)
         }
         if last.action == .delete, first.action != last.action, !isCharacter(first) {
             // Shift or a layer key, the row's own keys, delete.
@@ -643,6 +701,24 @@ struct KeyMetrics {
             return [side...(side + sideKey)] + middle + [(width - side - sideKey)...(width - side)]
         }
         return centred(row.count)
+    }
+
+    /// The layer key, what the field has, return. The keys a field adds are where the system keyboard has them, and
+    /// the first one or the space bar also takes the place of its globe and emoji keys. Where the system keyboard has
+    /// its dictation key, return is narrower for posts, and the full stop wider for a search.
+    private func bottom(_ row: [KeyboardKey], in width: CGFloat) -> [ClosedRange<CGFloat>] {
+        let from = side + layerKey + bottomGap
+        var spans = [(width - side - (row.last!.width == 1 ? layerKey : returnKey))...(width - side)]
+        let inner = row.dropFirst().dropLast()
+        // Three keys share what is right of the system's emoji key.
+        let third = (spans[0].lowerBound - from - 2 * (layerKey + bottomGap) - 3 * bottomGap) / 3
+        for key in inner.reversed().dropLast() {
+            let to = spans[0].lowerBound - bottomGap
+            let wide = key.width == 1 ? layerKey : (key.width == 2 ? 2 * layerKey + bottomGap : third)
+            spans.insert((to - wide)...to, at: 0)
+        }
+        spans.insert(from...(spans[0].lowerBound - bottomGap), at: 0)
+        return [side...(side + layerKey)] + spans
     }
 
     private func isCharacter(_ key: KeyboardKey) -> Bool {

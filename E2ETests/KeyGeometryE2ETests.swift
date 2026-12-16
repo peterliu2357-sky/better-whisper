@@ -275,6 +275,78 @@ final class KeyGeometryE2ETests: XCTestCase {
         }
     }
 
+    /// Fields for web addresses, email, posts and web search have keys of their own beside the space bar: at the same
+    /// places, on every page, and they type the same.
+    func testFieldsHaveTheKeysOfTheSystemKeyboard() throws {
+        for (name, type, count) in [("web address", 3, 3), ("email", 7, 2), ("posts", 9, 2), ("web search", 10, 1)] {
+            var typed: [String] = []
+            var places: [[CGRect]] = []
+            for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+                var rows = try show(keyboard, type: type)
+                for page in ["letters", "123", "#+="] {
+                    if page != "letters" {
+                        try tap(point(page == "123" ? "1" : "2", rows))
+                        rows = try read("\(name)-\(page)")
+                    }
+                    let isOurs = keyboard.hasPrefix("com"), last = rows[3].count - 1
+                    // The system has its dictation key where a search has the rest of our wider full stop.
+                    let keys = type == 10 && !isOurs ? [rows[3][last - 2]] : Array(rows[3][(last - count)..<last])
+                    places.append(keys + [rows[3][last]])
+                    // Each is tapped where the system keyboard draws it.
+                    let system = places[isOurs ? places.count - 4 : places.count - 1].dropLast()
+                    let before = field.stringValue
+                    for key in system { try tap(CGPoint(x: key.midX, y: key.midY)) }
+                    typed.append("\(page): " + field.stringValue.dropFirst(before.count))
+                }
+            }
+            E2E.note("\(held) \(name): \(typed)")
+            XCTAssertEqual(Array(typed.suffix(3)), Array(typed.prefix(3)), "\(name): not the same text")
+            for page in 0..<3 {
+                let (its, mine) = (places[page], places[page + 3])
+                for index in its.indices {
+                    // The first key also takes the place of the globe and emoji keys, the one of a search that of dictation.
+                    let place = "\(name), page \(page + 1), key \(index + 1) from the space bar"
+                    if type == 3, index == 0 {
+                        XCTAssertEqual(mine[0].maxX, its[0].maxX, accuracy: 0.7, place)
+                    } else if type == 10, index == 0 {
+                        XCTAssertEqual(mine[0].minX, its[0].minX, accuracy: 0.7, place)
+                    } else {
+                        compare(mine[index], its[index], place)
+                    }
+                }
+            }
+        }
+    }
+
+    /// What held keys offer, and which of it a finger chooses: the same on both keyboards, wherever the finger goes.
+    func testHeldFieldKeysOfferWhatTheSystemKeyboardOffers() throws {
+        // The field, the key counted from the right, and where the finger slides: in keys of the first row.
+        let cases: [(String, Int, Int, CGVector?)] = [
+            (".com", 3, 1, nil), (".com to its left", 3, 1, CGVector(dx: -1.3, dy: -1)), (".com far to the left", 3, 1, CGVector(dx: -4, dy: -1)),
+            (".com to the right", 3, 1, CGVector(dx: 1.6, dy: -1)), (".com to the upper row", 3, 1, CGVector(dx: -4, dy: -2.2)),
+            (". of an address", 3, 3, nil), (". to its right", 3, 3, CGVector(dx: 1.8, dy: -1)),
+            (". of email", 7, 1, nil), (". of email to the left", 7, 1, CGVector(dx: -2.5, dy: -1)), ("@ of email", 7, 2, nil),
+            ("# of posts", 9, 1, nil), (". of a search", 10, 2, nil),
+        ]
+        var typed: [[String]] = []
+        var targets: [CGPoint] = []
+        for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+            typed.append(try cases.enumerated().map { index, one in
+                let (name, type, fromTheRight, slide) = one
+                let rows = try show(keyboard, type: type)
+                let pitch = rows[0][1].midX - rows[0][0].midX, row = rows[1][0].midY - rows[0][0].midY
+                // Both are touched where the system keyboard has the key.
+                if !keyboard.hasPrefix("com") { let key = rows[3][rows[3].count - 1 - fromTheRight]; targets.append(CGPoint(x: key.midX, y: key.midY)) }
+                let start = targets[index], end = slide.map { CGPoint(x: start.x + $0.dx * pitch, y: start.y + $0.dy * row) }
+                let before = field.stringValue
+                _ = try hold(start, "\(keyboard.hasPrefix("com") ? "ours" : "system")-\(name)", for: 0.8, then: end)
+                return "\(name): " + field.stringValue.dropFirst(before.count)
+            })
+        }
+        E2E.note("\(held) held keys: \(typed[0])")
+        for (its, mine) in zip(typed[0], typed[1]) { XCTAssertEqual(mine, its) }
+    }
+
     /// Holding delete: the same characters go at the same moments as on the system keyboard, first one by one, then
     /// two words at a time, whatever the words are made of.
     func testHoldingDeleteTakesWhatTheSystemKeyboardTakesAndWhen() throws {
@@ -447,15 +519,19 @@ final class KeyGeometryE2ETests: XCTestCase {
 
     private func tap(_ point: CGPoint) throws { try play([point]) }
 
-    /// The screen while a key is held.
-    private func hold(_ point: CGPoint, _ name: String) throws -> Pixels {
+    /// The screen while a key is held, or at the end of the slide that follows.
+    private func hold(_ point: CGPoint, _ name: String, for seconds: Double = 0.45, then end: CGPoint? = nil) throws -> Pixels {
         let number = display.index == 0 ? 0 : try XCTUnwrap(XCUIScreen.screens[display.index].value(forKey: "displayID") as? Int)
-        let touch = FastTouch(point: turn(point, display.size), down: 0, up: 0.45), done = DispatchSemaphore(value: 0)
+        let touch = FastTouch(point: turn(point, display.size), down: 0, up: seconds + (end == nil ? 0 : 0.6)), done = DispatchSemaphore(value: 0)
+        if let end {
+            touch.end = turn(end, display.size)
+            touch.slides = seconds
+        }
         DispatchQueue.global().async {
             try? FastTouches.play([touch], onDisplay: Int64(number))
             done.signal()
         }
-        Thread.sleep(forTimeInterval: 0.2)
+        Thread.sleep(forTimeInterval: seconds + (end == nil ? -0.25 : 0.3))
         let shot = XCUIScreen.screens[display.index].screenshot()
         done.wait()
         try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/pressed-\(name).png"))

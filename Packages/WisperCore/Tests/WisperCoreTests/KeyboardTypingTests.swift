@@ -31,10 +31,22 @@ final class KeyboardLayoutTests: XCTestCase {
         XCTAssertEqual(symbols[2].first, "123")
     }
 
+    func testFieldsAddTheirKeys() {
+        func bottom(_ field: FieldKeys, _ layer: KeyboardLayer = .letters) -> [String] {
+            KeyboardLayout.rows(layer: layer, shift: .off, field: field)[3].map(\.label)
+        }
+        XCTAssertEqual(bottom(.webAddress), ["123", ".", "/", ".com", "return"])
+        XCTAssertEqual(bottom(.email), ["123", "space", "@", ".", "return"])
+        XCTAssertEqual(bottom(.posts), ["123", "space", "@", "#", "return"])
+        XCTAssertEqual(bottom(.webSearch), ["123", "space", ".", "return"])
+    }
+
     func testEveryKeyOfALayerHasItsOwnName() {
-        for layer in [KeyboardLayer.letters, .numbers, .symbols] {
-            let ids = KeyboardLayout.rows(layer: layer, shift: .off).flatMap { $0 }.map(\.id)
-            XCTAssertEqual(Set(ids).count, ids.count, "\(layer): \(ids)")
+        for field in [FieldKeys.plain, .webAddress, .email, .posts, .webSearch] {
+            for layer in [KeyboardLayer.letters, .numbers, .symbols] {
+                let ids = KeyboardLayout.rows(layer: layer, shift: .off, field: field).flatMap { $0 }.map(\.id)
+                XCTAssertEqual(Set(ids).count, ids.count, "\(field) \(layer): \(ids)")
+            }
         }
     }
 

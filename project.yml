@@ -108,7 +108,7 @@ targets:
       - AppTests
       # The keys themselves, to be typed on without a keyboard extension around them.
       - path: Keyboard
-        includes: [KeysView.swift, KeyboardModel.swift, KeysWiring.swift, StatusWatch.swift, TypingProbe.swift]
+        includes: [KeysView.swift, KeyMenuView.swift, KeyboardModel.swift, KeysWiring.swift, StatusWatch.swift, TypingProbe.swift]
     dependencies:
       - target: BetterWisper
       - package: WisperCore

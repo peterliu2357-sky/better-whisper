@@ -60,6 +60,14 @@ private final class Typist {
         keys.touchesEnded([down.remove(at: index).finger], with: nil)
     }
 
+    func move(_ id: String, to point: CGPoint) {
+        guard let finger = down.first(where: { $0.id == id })?.finger else { return }
+        finger.point = point
+        keys.touchesMoved([finger], with: nil)
+    }
+
+    func wait(_ seconds: TimeInterval) { RunLoop.main.run(until: Date().addingTimeInterval(seconds)) }
+
     /// Two thumbs: each finger goes down before the one before it lifts.
     func roll(_ ids: [String], at points: [String: CGPoint] = [:]) {
         var before: String?
@@ -235,6 +243,50 @@ final class FastTypingTests: XCTestCase {
         typist.model.fieldIsProse = false
         XCTAssertEqual(afterTH(5), "r", "Where the field wants no corrections the border must not move")
         XCTAssertEqual(afterTH(-5), "e")
+    }
+
+    func testHeldComOffersTheOtherEndings() {
+        let typist = Typist()
+        typist.model.capitalization = .none
+        typist.model.fieldKeys = .webAddress
+        typist.keys.endings = WebEndings(region: "US", languages: ["en-US"])
+        typist.keys.layoutIfNeeded()
+        let com = typist.point("field-.com")
+        func hold(for seconds: TimeInterval, then x: CGFloat?) -> String {
+            typist.type("")
+            typist.press("field-.com")
+            typist.wait(seconds)
+            if let x { typist.move("field-.com", to: CGPoint(x: com.x + x, y: com.y - 56)) }
+            typist.lift("field-.com")
+            return typist.text
+        }
+        XCTAssertEqual(hold(for: 0, then: nil), ".com")
+        XCTAssertEqual(hold(for: 0.7, then: nil), ".com")
+        XCTAssertEqual(hold(for: 0.7, then: -300), ".us")
+        XCTAssertEqual(hold(for: 0.7, then: 100), ".net")
+
+        // A finger that comes down meanwhile does not lose what was chosen.
+        typist.type("")
+        typist.press("field-.com")
+        typist.wait(0.7)
+        typist.move("field-.com", to: CGPoint(x: com.x + 100, y: com.y - 56))
+        typist.press("a"); typist.lift("field-.com"); typist.lift("a")
+        XCTAssertEqual(typist.text, ".neta")
+    }
+
+    /// Going from a field to another one changes the bottom row, under the same letters.
+    func testAnotherFieldAnotherBottomRow() {
+        let typist = Typist()
+        typist.model.capitalization = .none
+        typist.keys.prepareLayers()
+        for (field, ids, text) in [(FieldKeys.email, ["a", "field-@", "b", "field-."], "a@b."), (.posts, ["field-#", "a", "space"], "#a "), (.plain, ["a", "space"], "a ")] as [(FieldKeys, [String], String)] {
+            typist.type("")
+            typist.model.fieldKeys = field
+            typist.keys.layoutIfNeeded()
+            typist.roll(ids)
+            XCTAssertEqual(typist.text, text)
+        }
+        XCTAssertEqual(typist.point("field-@"), .zero, "A key of the last field is still there")
     }
 
     /// The same two points on the digits are the digits that are there.
