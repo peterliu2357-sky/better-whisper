@@ -217,13 +217,29 @@ final class DictationE2ETests: E2ECase {
         assertIsTheSentence(dictateBlind(in: safari, field: address))
 
         reminders.activate()
-        // A limit of the simulator, not of the app: here Reminders comes back with the cursor in the
-        // field and no BetterWisper strip on screen, so there is nothing to tap. On a real iPhone the
-        // keyboard does come back (checked by hand on 2026-12-06: one app, a second app, back to the
-        // first, dictating in each). The simulator runs every app's keyboard in one process, which a
-        // real iPhone does not.
-        XCTExpectFailure("In the simulator, no keyboard is on screen after returning to the first app", strict: false)
-        assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning(from: true)))
+        // In the simulator Reminders mostly comes back with the cursor in the field and no keyboard, whichever keyboard
+        // it is that does not come from Apple: one that only draws a word does the same (docs/evidence/return-to-first-app.md).
+        // A field the cursor was not in brings it up, so go to the notes and back. On a real iPhone it comes back by
+        // itself (checked by hand on 2026-12-06).
+        let title = remindersFieldAfterReturning(from: true)
+        Thread.sleep(forTimeInterval: 2)
+        E2E.note("back in the first app, the keyboard is \(stripIsOnScreen ? "on screen" : "not on screen")")
+        if !stripIsOnScreen {
+            let notes = reminders.descendants(matching: .any).matching(NSPredicate(format: "identifier CONTAINS[c] 'Notes' OR label == 'Notes' OR placeholderValue == 'Notes'")).firstMatch
+            XCTAssertTrue(notes.waitForExistence(timeout: 5), "The reminder has no notes field")
+            // Its left end: the menu that the tap on the title brought up covers the rest.
+            notes.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.5)).tap()
+            Thread.sleep(forTimeInterval: 2)
+            XCTAssertTrue(stripIsOnScreen, "Another field did not bring the keyboard back either")
+            title.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        XCTAssertTrue(stripIsOnScreen, "BetterWisper is not on screen in the first app")
+        let again = remindersFieldAfterReturning(), before = fieldText(again)
+        assertIsTheSentence(dictateBlind(in: reminders, field: again))
+        // The tap can have put the cursor inside the first sentence, so count instead of looking at the end.
+        func sentences(_ text: String) -> Int { text.lowercased().components(separatedBy: "meeting").count - 1 }
+        XCTAssertEqual(sentences(fieldText(again)), sentences(before) + 1, "Not inserted exactly once: \(fieldText(again))")
     }
 
     /// After dictating in another app, the field inside BetterWisper itself works too.
