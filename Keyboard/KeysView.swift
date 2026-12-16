@@ -43,6 +43,7 @@ final class KeysView: UIView {
     /// The finger a menu will open for, or is open for.
     private var menuFinger: UITouch?
     private var menuIsDue: DispatchWorkItem?
+    private var patience = MenuPatience()
     /// The keys the field adds, and the endings of addresses its menus offer.
     private var field = FieldKeys.plain
     var endings = WebEndings(region: nil, languages: [])
@@ -231,11 +232,13 @@ final class KeysView: UIView {
                 touches[touch] = held
                 press(held)
                 onDeleteDown()
+                patience.pressed(.delete, shift: shift)
             case .shift, .layer:
                 // The layer changes under the finger; what it lifts from is no longer this key.
                 held.hasActed = true
                 touches[touch] = held
                 onTap(key.action)
+                patience.pressed(key.action, shift: shift)
                 // As on the system keyboard, only a shift that is now on shows the press. The other page shows none.
                 if key.action == .shift, shift != .off { held.view?.press() }
             default:
@@ -292,7 +295,7 @@ final class KeysView: UIView {
     /// A key that is held for a while offers what else it can type.
     private func menuComes(for touch: UITouch, on held: Held) {
         closeMenu()
-        guard let offered = KeyMenu.held(held.key, endings: endings), let view = held.view else { return }
+        guard let offered = KeyMenu.held(held.key, shift: shift, endings: endings), let view = held.view else { return }
         menuFinger = touch
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.menuFinger == touch, self.touches[touch]?.key == held.key else { return }
@@ -301,10 +304,18 @@ final class KeysView: UIView {
             let letters = self.layerShown.flatMap { self.planes[$0]?.slots.first } ?? []
             let margin = letters.first.map { $0.frame.minX > 30 ? 7 : $0.frame.minX } ?? 0
             self.menu.show(offered, above: self.frameOnSystemKeyboard(held.key, view), isSmall: held.key.width != 5 / 3,
-                           left: (letters.first?.frame.minX ?? 0) - margin, right: (letters.last?.frame.maxX ?? self.bounds.width) + margin, top: self.highest)
+                           left: (letters.first?.frame.minX ?? 0) - margin, right: (letters.last?.frame.maxX ?? self.bounds.width) + margin, top: self.highest, edge: self.edge(of: offered, on: held.key))
         }
         menuIsDue = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + KeyMenu.delay, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + patience.delay(for: held.key.action), execute: work)
+    }
+
+    /// Only in the rows that go from side to side.
+    private func edge(of menu: KeyMenu, on key: KeyboardKey) -> KeyMenu.Edge? {
+        guard let slots = layerShown.flatMap({ planes[$0]?.slots }), let first = slots.first,
+              let row = slots.first(where: { $0.contains { $0.key.id == key.id } }), row.count == first.count,
+              let column = row.firstIndex(where: { $0.key.id == key.id }) else { return nil }
+        return menu.edge(before: column, after: row.count - 1 - column)
     }
 
     private func closeMenu() {
@@ -326,13 +337,15 @@ final class KeysView: UIView {
         guard let held = touches.removeValue(forKey: touch) else { return }
         let start = TypingProbe.now()
         defer { TypingProbe.add(types ? "type" : "cancelled", held.key.id, 0, TypingProbe.now() - start) }
-        let choice = touch == menuFinger ? menu.text : nil
+        // The key itself is typed like any tap on it, with all that follows from that.
+        let choice = touch == menuFinger && !(menu.isOnFirst && KeyMenu.startsWithItself(held.key)) ? menu.text : nil
         if touch == menuFinger { closeMenu() }
         // The text first, what the keyboard looks like after it.
         if case .delete = held.key.action {
             onDeleteUp()
         } else if types, !held.hasActed {
             onTap(choice.map { .text($0) } ?? held.key.action)
+            patience.pressed(held.key.action, shift: shift)
         }
         held.view?.release(now: false)
         bubble.leave()

@@ -250,6 +250,26 @@ Two end-to-end tests compare both keyboards: where the keys are (within 0.8 pt),
 
 **Different on purpose.** Our bar has the globe and the microphone, so the bottom row has no globe, emoji and dictation keys. The key next to 123 takes the place of the first two, and the full stop of a search that of the third. Everything else is where the system has it, so the same tap types the same. In a field for posts the system has no return key on the letters; ours is where its dictation key is.
 
-**Still different.** iOS keeps other keyboards about 7 pt away from the sides of the closed phone held upright, so the widest menu is that much narrower there. On the open phone, a finger that goes about three to four keys far from a held key makes the system keyboard drop the menu and read a swiped word; ours keeps the menu.
+**Still different.** iOS keeps other keyboards about 7 pt away from the sides of the closed phone held upright, so the widest menu is that much narrower there.
+
+**Corrected.** This section used to say that on the open phone the system keyboard drops the menu and reads a swiped word when the finger goes three to four keys far. That was the test's own finger, which began to drift while it should have held still. With a still finger both keyboards keep the menu and choose the same, in both ways of holding the open phone; the end-to-end test now has that slide too.
 
 **Not known.** Which endings other regions and languages add: only the US, alone and with Simplified Chinese, was measured. Elsewhere ours offers the ending of the region. With neither Pinyin nor emoji installed the system's 123 key is wider and its three web address keys are a little wider too; ours stay as they are.
+
+## 14. Held keys
+
+Measured with `bench/key-geometry/holds.py`; branch `feature/accents`. See [side by side](menus-now.png): the system first, then ours.
+
+| | What the system keyboard does, and ours now |
+|---|---|
+| Which keys | 18 of the 26 letters, small and capital, 11 signs and the 0; the list is in `KeyMenu.swift` |
+| When | after 0.5 s. A letter right after shift or delete waits 1.5 s, until something is typed; not with caps lock on |
+| Where | the key's own letter stands above the key. A menu with at least as many choices on one side as there are keys there goes to that edge of the keyboard, though it might fit as it is: e to the right, i to the left |
+| Choosing | the nearest choice sideways, however far up or down the finger is; with two rows also the nearer row |
+| Afterwards | a choice from the apostrophe returns to the letters, as the apostrophe does |
+
+Two end-to-end tests touch both keyboards at the same points and compare what is typed: 64 holds and slides on small letters and signs, 11 on capitals and on the waiting time. All were the same in all four ways of holding the iPhone Duo. The menus of 0, % and = were compared in pictures only.
+
+**Still different.** iOS keeps other keyboards about 7 pt away from the sides of the closed phone held upright, so the menus of u, i, o and e are up to that much narrower there. Nothing can be drawn above our own keyboard, so the two rows of the menu of a are closer together than the system's.
+
+**Not known.** Other languages' keyboards order or add choices differently; only US English was compared.

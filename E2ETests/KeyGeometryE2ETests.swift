@@ -244,6 +244,12 @@ final class KeyGeometryE2ETests: XCTestCase {
         case ".":
             let middle = point(key, rows), half = (rows[2][7].maxX - rows[2][1].minX) / 10 - 4
             return CGRect(x: middle.x - half, y: rows[2][1].minY, width: half * 2, height: rows[2][1].height)
+        case ",", "?", "!", "'":
+            let middle = point(key, rows)
+            return box(of: ".", rows).offsetBy(dx: middle.x - point(".", rows).x, dy: 0)
+        case "-", "/", "$", "&", "\"":
+            let middle = point(key, rows), like = rows[0][0]
+            return CGRect(x: middle.x - like.width / 2, y: rows[1][0].minY, width: like.width, height: like.height)
         default: return letter(Character(key), rows)
         }
     }
@@ -334,10 +340,10 @@ final class KeyGeometryE2ETests: XCTestCase {
 
     /// What held keys offer, and which of it a finger chooses: the same on both keyboards, wherever the finger goes.
     func testHeldFieldKeysOfferWhatTheSystemKeyboardOffers() throws {
-        // The field, the key counted from the right, and where the finger slides: in keys of the first row. On the open
-        // iPhone Duo the system keyboard drops its menu and reads a word when the finger goes as far as four keys.
+        // The field, the key counted from the right, and where the finger slides: in keys of the first row.
         let cases: [(String, Int, Int, CGVector?)] = [
             (".com", 3, 1, nil), (".com to its left", 3, 1, CGVector(dx: -1.3, dy: -1)), (".com further to the left", 3, 1, CGVector(dx: -2.4, dy: -1)),
+            (".com far to the left", 3, 1, CGVector(dx: -4, dy: -1)),
             (".com to the right", 3, 1, CGVector(dx: 1.6, dy: -1)), (".com to the upper row", 3, 1, CGVector(dx: -2.5, dy: -2.2)),
             (". of an address", 3, 3, nil), (". to its right", 3, 3, CGVector(dx: 1.8, dy: -1)),
             (". of email", 7, 1, nil), (". of email to the left", 7, 1, CGVector(dx: -2.5, dy: -1)), ("@ of email", 7, 2, nil),
@@ -359,6 +365,89 @@ final class KeyGeometryE2ETests: XCTestCase {
             })
         }
         E2E.note("\(held) held keys: \(typed[0])")
+        for (its, mine) in zip(typed[0], typed[1]) { XCTAssertEqual(mine, its) }
+    }
+
+    /// Every key that has a menu, held: the key itself without moving, and what is under the finger at both ends of the
+    /// menu and in its upper row. Both keyboards are touched at the same points.
+    func testHeldKeysOfferTheAccentsOfTheSystemKeyboard() throws {
+        // The rows of each menu, as many as they have, and the place of the key itself in the lowest.
+        let letters: [(String, [Int], Int)] = [
+            ("w", [2], 0), ("e", [10], 2), ("r", [2], 0), ("t", [4], 0), ("y", [4], 3), ("u", [11], 7), ("i", [10], 7), ("o", [11], 9), ("a", [6, 6], 0),
+            ("s", [6], 0), ("d", [3], 0), ("g", [3], 0), ("h", [2], 0), ("k", [2], 1), ("l", [4], 3), ("z", [4], 0), ("c", [5], 0), ("n", [5], 4), ("q", [1], 0), ("m", [1], 0),
+        ]
+        let signs: [(String, [Int], Int)] = [("-", [4], 0), ("/", [2], 0), ("$", [7], 3), ("&", [2], 0), ("\"", [6], 5), (".", [2], 0), ("?", [2], 0), ("!", [2], 0), ("'", [4], 3)]
+        var typed: [[String]] = [[], []]
+        for (index, keyboard) in ["en_US", "com.peterliu.wisper.keyboard"].enumerated() {
+            for (page, menus) in [("letters", letters), ("123", signs)] {
+                let rows = try show(keyboard)
+                if page == "123" { try tap(point("1", rows)) }
+                for (key, counts, place) in menus {
+                    let wide = box(of: key, rows).width, middle = point(key, rows), row = rows[1][0].midY - rows[0][0].midY
+                    // A menu is narrowed where it would go beyond the sides, which sideways are a little outside the keys.
+                    let isInset = rows[0][0].minX > 30
+                    let sides = isInset ? (left: rows[0].first!.minX - 5.5, right: rows[0].last!.maxX + 5.5) : (left: 0, right: Double(display.size.width))
+                    let apart = wide > (rows[0][1].midX - rows[0][0].midX) ? wide + 4 : choicesApart(rows)
+                    let pitch = min(apart, (sides.right - sides.left - 20) / Double(counts.max()!)), all = pitch * Double(counts.max()!) + 20
+                    var left = min(max(middle.x - 10 - pitch * (Double(place) + 0.5), sides.left), sides.right - all)
+                    // With as many choices on a side as there are keys it is at that edge, or at the one with more of them.
+                    if let column = rows[0].firstIndex(where: { abs($0.midX - middle.x) < 2 }), counts.count == 1 {
+                        let before = place, after = counts[0] - 1 - place
+                        let toRight = after > 0 && after >= 9 - column, toLeft = before > 0 && before >= column
+                        if toRight, !toLeft || after >= before { left = sides.right - all } else if toLeft { left = sides.left }
+                    }
+                    left += 10
+                    var ends: [CGPoint?] = [nil]
+                    for (up, count) in counts.reversed().enumerated() where count > 1 {
+                        for column in [0, count - 1] where up > 0 || column != place {
+                            ends.append(CGPoint(x: left + pitch * (Double(column) + 0.5), y: middle.y - row - Double(up) * 70))
+                        }
+                    }
+                    for end in ends {
+                        let before = field.stringValue
+                        _ = try hold(middle, "\(index == 0 ? "system" : "ours")-menu-\(page)-\(UnicodeScalar(key)!.value)", for: 0.7, then: end)
+                        // T and 5 share a place, so this says whether the letters are back.
+                        if page == "123" { try tap(point("t", rows)) }
+                        typed[index].append("\(key) held: " + field.stringValue.dropFirst(before.count))
+                        if page == "123", field.stringValue.hasSuffix("t") { try tap(point("1", rows)) }
+                    }
+                }
+            }
+        }
+        E2E.note("\(held) menus: \(typed[0])")
+        for (its, mine) in zip(typed[0], typed[1]) { XCTAssertEqual(mine, its) }
+    }
+
+    /// From a choice to the next in the menu of a letter: 44, 49.4 and 59.2 pt where the keys are 46, 52.3 and 64.2 pt apart.
+    private func choicesApart(_ rows: [[CGRect]]) -> Double { 44 + (rows[0][1].midX - rows[0][0].midX - 46) * 0.835 }
+
+    /// Capitals have menus of their own. After shift and after delete they come later, so a slide that is early for
+    /// them types the key. With caps lock they do not.
+    func testHeldCapitalsOfferTheAccentsOfTheSystemKeyboard() throws {
+        var typed: [[String]] = [[], []]
+        for (index, keyboard) in ["en_US", "com.peterliu.wisper.keyboard"].enumerated() {
+            let rows = try show(keyboard), row = rows[1][0].midY - rows[0][0].midY
+            let shift = CGPoint(x: rows[2][0].midX, y: rows[2][0].midY), delete = CGPoint(x: rows[2].last!.midX, y: rows[2].last!.midY)
+            func choose(_ key: String, _ steps: Double, up: Double = 1, after seconds: Double, _ name: String) throws {
+                let before = field.stringValue, middle = point(key, rows)
+                // The menu of i begins at the left edge, not above the key.
+                let edge = rows[0][0].minX > 30 ? rows[0][0].minX - 5.5 : 0
+                let x = key == "i" ? edge + 13 + (7.5 + steps) * choicesApart(rows) : middle.x + steps * choicesApart(rows)
+                _ = try hold(middle, "\(index == 0 ? "system" : "ours")-\(name)", for: seconds, then: CGPoint(x: x, y: middle.y - row * up))
+                typed[index].append("\(name): " + field.stringValue.dropFirst(before.count))
+            }
+            for (key, steps) in [("e", 1.0), ("s", 2), ("s", 5), ("i", -6), ("a", 1), ("n", -1)] {
+                try tap(shift)
+                try choose(key, steps, after: 1.8, "\(key) \(steps) after shift")
+            }
+            // Slid along the row to the next key: this is typed if the menu has not come.
+            try tap(shift); try choose("e", 1, up: 0, after: 0.9, "early after shift")
+            try tap(point("q", rows)); try tap(delete); try choose("e", 1, up: 0, after: 0.9, "early after delete")
+            try tap(point("q", rows)); try choose("e", 1, up: 0, after: 0.9, "along the row after a letter")
+            try tap(point("q", rows)); try tap(delete); try choose("e", 1, after: 1.8, "late after delete")
+            try tap(point("q", rows)); try choose("e", 1, after: 0.8, "after a letter")
+        }
+        E2E.note("\(held) capitals: \(typed[0])")
         for (its, mine) in zip(typed[0], typed[1]) { XCTAssertEqual(mine, its) }
     }
 

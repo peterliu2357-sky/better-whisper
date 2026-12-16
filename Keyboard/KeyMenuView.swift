@@ -29,10 +29,11 @@ final class KeyMenuView: UIView {
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
     var text: String? { menu.map { $0[chosen] } }
+    var isOnFirst: Bool { chosen == menu?.first }
 
     /// `key` is the key as the system keyboard draws it. The first choice stands above it, as far as the menu stays
-    /// between `left` and `right`.
-    func show(_ menu: KeyMenu, above key: CGRect, isSmall: Bool, left: CGFloat, right: CGFloat, top: CGFloat) {
+    /// between `left` and `right`, unless it belongs at one of these edges.
+    func show(_ menu: KeyMenu, above key: CGRect, isSmall: Bool, left: CGFloat, right: CGFloat, top: CGFloat, edge: KeyMenu.Edge?) {
         self.menu = menu
         chosen = menu.first
         items.joined().forEach { $0.removeFromSuperview() }
@@ -59,11 +60,18 @@ final class KeyMenuView: UIView {
         }
         let size = CGSize(width: longest * wide + 2 * Self.inset, height: rows * high + (rows - 1) * Self.between + 2 * Self.inset)
         let x = key.midX - Self.inset - (CGFloat(menu.first.column) + 0.5) * wide
-        frame = CGRect(x: min(max(x, left), right - size.width), y: key.minY - Self.gap - size.height, width: size.width, height: size.height)
+        let place = switch edge {
+        case .left: left
+        case .right: right - size.width
+        case nil: min(max(x, left), right - size.width)
+        }
+        frame = CGRect(x: place, y: key.minY - Self.gap - size.height, width: size.width, height: size.height)
         for (index, row) in items.enumerated() {
             let left = Self.inset + (longest - CGFloat(row.count)) / 2 * wide
             for (column, label) in row.enumerated() {
                 label.frame = CGRect(x: left + CGFloat(column) * wide, y: Self.inset + CGFloat(index) * (high + Self.between), width: wide, height: high)
+                // A letter is drawn a little above the middle of its place. The places stay as they are.
+                label.bounds.origin.y = isWords ? 0 : 0.8
             }
         }
         layer.shadowPath = UIBezierPath(roundedRect: self.bounds, cornerRadius: layer.cornerRadius).cgPath

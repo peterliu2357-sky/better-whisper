@@ -60,7 +60,7 @@ Biggest effect on accuracy and feel first. Each step is one or more small pull r
 
 | Behaviour | System | Ours | What you feel | Can we? | Size | E2E test |
 |---|---|---|---|---|---|---|
-| Accent and symbol menus | after 0.5 to 0.6 s, slide to choose | **missing** | no é, ñ, €, ° | Own | M | hold each key, compare the list |
+| Accent and symbol menus | after 0.5 s, after shift or delete 1.5 s; slide to choose | **missing** (added, see RESULTS.md section 14) | no é, ñ, €, ° | Own | M | hold each key, compare the list |
 | Hold `.com` or `.` | list of endings; depends on the region and on the keyboards that are installed | **missing** (added, see RESULTS.md section 13) | - | Own | S | hold and choose |
 | Hold space to move the cursor | keys go blank, cursor follows the finger | **missing** | no precise cursor | Yes: `adjustTextPosition` worked in the probe. Up and down by line only approximately, because we see only nearby text | M | hold, slide, type |
 | Hold delete: start | first repeat after 0.47 s | **different**: 0.37 s (fixed, see RESULTS.md section 8) | - | Yes | S | time the first repeats |

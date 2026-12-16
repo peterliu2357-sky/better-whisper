@@ -31,6 +31,8 @@
     record = display ? [record initWithName:@"Fast typing" displayID:display] : [record initWithName:@"Fast typing"];
     for (FastTouch *touch in touches) {
         XCPointerEventPath *path = [[NSClassFromString(@"XCPointerEventPath") alloc] initForTouchAtPoint:touch.point offset:touch.down];
+        // Between two points the finger moves evenly, so without this it would leave the key while it is to hold still.
+        if (touch.slides > 0) [path moveToPoint:touch.point atOffset:touch.slides];
         for (int step = 1; touch.slides > 0 && step <= 5; step++) {
             CGPoint to = CGPointMake(touch.point.x + (touch.end.x - touch.point.x) * step / 5, touch.point.y + (touch.end.y - touch.point.y) * step / 5);
             [path moveToPoint:to atOffset:touch.slides + 0.08 * step];
