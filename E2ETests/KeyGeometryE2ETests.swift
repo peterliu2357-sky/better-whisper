@@ -384,9 +384,13 @@ final class KeyGeometryE2ETests: XCTestCase {
                 if page == "123" { try tap(point("1", rows)) }
                 for (key, counts, place) in menus {
                     let wide = box(of: key, rows).width, middle = point(key, rows), row = rows[1][0].midY - rows[0][0].midY
-                    // A menu is moved or narrowed where it would go beyond the sides.
-                    let pitch = min(wide + 4, (display.size.width - 20) / Double(counts.max()!)), all = pitch * Double(counts.max()!) + 20
-                    let left = min(max(middle.x - 10 - pitch * (Double(place) + 0.5), 0), display.size.width - all) + 10
+                    // A menu is moved or narrowed where it would go beyond the sides, which are a little outside the keys.
+                    let sides = (left: rows[0].first!.minX - 5.5, right: rows[0].last!.maxX + 5.5)
+                    let pitch = min(wide + 4, (sides.right - sides.left - 20) / Double(counts.max()!)), all = pitch * Double(counts.max()!) + 20
+                    let isFull = sides.right - sides.left - all < pitch
+                    var left = middle.x - 10 - pitch * (Double(place) + 0.5)
+                    if left < sides.left { left = isFull ? sides.right - all : sides.left } else if left + all > sides.right { left = isFull ? sides.left : sides.right - all }
+                    left += 10
                     var ends: [CGPoint?] = [nil]
                     for (up, count) in counts.reversed().enumerated() where count > 1 {
                         for column in [0, count - 1] where up > 0 || column != place {

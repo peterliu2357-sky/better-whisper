@@ -60,16 +60,27 @@ final class KeyMenuView: UIView {
         }
         let size = CGSize(width: longest * wide + 2 * Self.inset, height: rows * high + (rows - 1) * Self.between + 2 * Self.inset)
         let x = key.midX - Self.inset - (CGFloat(menu.first.column) + 0.5) * wide
-        frame = CGRect(x: min(max(x, left), right - size.width), y: key.minY - Self.gap - size.height, width: size.width, height: size.height)
+        frame = CGRect(x: Self.place(x, width: size.width, item: wide, left: left, right: right), y: key.minY - Self.gap - size.height, width: size.width, height: size.height)
         for (index, row) in items.enumerated() {
             let left = Self.inset + (longest - CGFloat(row.count)) / 2 * wide
             for (column, label) in row.enumerated() {
                 label.frame = CGRect(x: left + CGFloat(column) * wide, y: Self.inset + CGFloat(index) * (high + Self.between), width: wide, height: high)
+                // A letter is drawn a little above the middle of its place. The places stay as they are.
+                label.bounds.origin.y = isWords ? 0 : 0.8
             }
         }
         layer.shadowPath = UIBezierPath(roundedRect: self.bounds, cornerRadius: layer.cornerRadius).cgPath
         mark.frame = items[chosen.row][chosen.column].frame
         isHidden = false
+    }
+
+    /// Where a menu begins that would best begin at `x`. One that would stick out stops at the edge. But if it is so wide
+    /// that less than an item is free beside it, it goes to the other edge, as on the system keyboard.
+    static func place(_ x: CGFloat, width: CGFloat, item: CGFloat, left: CGFloat, right: CGFloat) -> CGFloat {
+        let isFull = right - left - width < item
+        if x < left { return isFull ? right - width : left }
+        if x + width > right { return isFull ? left : right - width }
+        return x
     }
 
     /// The finger is at `point` of the view this one is in. Until it leaves the key, the first choice stays.
