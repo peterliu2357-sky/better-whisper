@@ -353,6 +353,20 @@ class E2ECase: XCTestCase {
         return added
     }
 
+    /// Whether BetterWisper is on screen, by the blue of its record button. XCUITest cannot look into a keyboard
+    /// that iOS has put to sleep and woken again.
+    var stripIsOnScreen: Bool {
+        let shot = XCUIScreen.main.screenshot().image
+        guard let point = Self.recordPoint, let image = shot.cgImage else { return false }
+        let scale = CGFloat(image.width) / shot.size.width
+        guard let crop = image.cropping(to: CGRect(x: (point.x - 16) * scale, y: (point.y - 16) * scale, width: 32 * scale, height: 32 * scale)) else { return false }
+        var bytes = [UInt8](repeating: 0, count: 16 * 16 * 4)
+        guard let context = CGContext(data: &bytes, width: 16, height: 16, bitsPerComponent: 8, bytesPerRow: 64, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+        context.draw(crop, in: CGRect(x: 0, y: 0, width: 16, height: 16))
+        let blue = stride(from: 0, to: bytes.count, by: 4).filter { bytes[$0] < 90 && bytes[$0 + 2] > 200 }.count
+        return blue > 100
+    }
+
     /// How much of the record button is white right now, from 0 to 1, read off the screen itself.
     /// The waveform's bars are the only white thing in the red button, so this is what the user sees of it.
     func whiteShareOfRecordButton(file: StaticString = #filePath, line: UInt = #line) -> Double {
