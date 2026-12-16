@@ -206,6 +206,29 @@ The end-to-end test compares the colours, the edges of the pop-up and the size a
 
 **Still different.** iOS keeps other keyboards about 7 pt away from the sides of the closed phone held upright, so the pop-ups of Q and P stand that much further in. Above the first row the keyboard ends 3 pt lower than the system's pop-up does, so ours is that much shorter there.
 
-**Found on the way, not changed.** Small letters on the keys sit about 2 pt lower than the system's and look a little bolder, and . , ? ! ' are drawn smaller.
+**Found on the way.** Small letters on the keys sat about 2 pt lower than the system's and looked a little bolder, and . , ? ! ' were drawn smaller: see section 12.
 
 **Not measured.** How fast the pop-up goes after the finger lifts, and pressed keys with a coloured return key.
+
+## 12. What is on the keys
+
+Every letter, small and capital, digit, sign and icon of the four pages, read from pictures of both keyboards in all four ways of holding the iPhone Duo, light and dark: the box around it, and how much is drawn in it. Branch `fix/key-labels`. See [side by side](labels-now.png): the system first, then ours, for the small letters and for the signs.
+
+Before, closed and upright:
+
+| | Off by |
+|---|---|
+| Small letters | 2.7 pt too low, 1 pt too small, 5% too heavy |
+| Capitals and digits | 1 pt too low, 5% too heavy |
+| . , | 2.7 and 3.2 pt too high, a fifth too small |
+| ? ! ' | a sixth too small |
+| / ( ) [ ] { } < > and others | 3 pt too low |
+| * and the bullet | a third too small |
+
+Open, and closed sideways, the letters were also 8 to 14% too small.
+
+Now, in all four ways: within 0.9 pt in height on the key, 1.2 pt sideways, 1.1 pt in height, 1.4 pt in width and 15% in weight; the typical difference is a pixel or two.
+
+**Still different.** The system keyboard is set in another cut of Apple's font (SF Compact, judging by its outlines), which apps cannot ask for and may not bring along. M is therefore up to 1.8 pt wider on ours, / and \ a little steeper, and #+= a little taller. O, Q, C and G are drawn in a narrower width of the font apps have, which is within 1 pt.
+
+**Not compared.** The return key with a word or a colour, capitals with caps lock, and iPhones other than the Duo, for which the sizes are derived from it.
