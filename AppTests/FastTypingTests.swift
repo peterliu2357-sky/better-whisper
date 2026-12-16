@@ -263,13 +263,14 @@ final class FastTypingTests: XCTestCase {
         XCTAssertEqual(hold(for: 0, then: nil), ".com")
         XCTAssertEqual(hold(for: 0.7, then: nil), ".com")
         XCTAssertEqual(hold(for: 0.7, then: -300), ".us")
-        XCTAssertEqual(hold(for: 0.7, then: 80), ".net")
+        // There is no room for .net to the right of the key, so the menu is further to the left, as on the system keyboard.
+        XCTAssertEqual(hold(for: 0.7, then: -45), ".net")
 
         // A finger that comes down meanwhile does not lose what was chosen.
         typist.type("")
         typist.press("field-.com")
         typist.wait(0.7)
-        typist.move("field-.com", to: CGPoint(x: com.x + 80, y: com.y - 56))
+        typist.move("field-.com", to: CGPoint(x: com.x - 45, y: com.y - 56))
         typist.press("a"); typist.lift("field-.com"); typist.lift("a")
         XCTAssertEqual(typist.text, ".neta")
     }
