@@ -142,3 +142,20 @@ The last three are where ours differs most, up to 7 pt. Other pairs are within 4
 **Speed.** In the keyboard itself, over the fast typing tests, a finger going down takes 0.18 ms at the median before and after this change, 0.31 and 0.35 ms at the 95th percentile. Reading the words takes about 6 ms once, after the keys have come up.
 
 **Not known.** Whether Peter makes fewer mistakes: only typing on the phone can tell. The system keyboard also learns from its user, and ours does not. Pinyin typed on these keys gets the odds of English words, within the same limits. The taps were tested closed and upright only.
+
+## 8. Holding delete
+
+Measured with `bench/key-geometry/deletes.py`, closed and upright, on the branch `fix/delete-repeat`.
+
+| | System | Ours before | Ours now |
+|---|---|---|---|
+| First character after the finger goes down | 0.15 s | 0.05 s | 0.05 s |
+| First repeat | 0.64 s | 0.45 s | 0.64 s |
+| Single characters | 21, one each 0.1 s | 19 | 21, one each 0.1 s |
+| Then | two words each 0.35 s, from 2.7 s | one word each 0.1 s, from 2.0 s | two words each 0.35 s, from 2.7 s |
+
+**What counts as a word.** The word with the punctuation and spaces after it; "don't", "3.5" and "1,000" are one, "4:30", "e.g." and "well-known" are two. Punctuation after a space goes alone, and so does each emoji. Chinese goes word by word, cut by the word list built into iOS. In a field that tidies up (`smartInsertDeleteType`, on unless the app turns it off) one space before the word goes too. Eleven recorded texts are unit tests, and the end-to-end test holds delete on both keyboards and compares every step.
+
+**Left different on purpose.** The first character still goes a tenth of a second sooner than on the system keyboard. At the start of a sentence iOS tells other keyboards nothing about what comes before, so there one space stays until the next step.
+
+**Not known.** How it goes with text after the cursor; where the field tidies up there, the system may leave a space that ours takes.

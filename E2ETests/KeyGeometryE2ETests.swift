@@ -87,6 +87,45 @@ final class KeyGeometryE2ETests: XCTestCase {
         }
     }
 
+    /// Holding delete: the same characters go at the same moments as on the system keyboard, first one by one, then
+    /// two words at a time, whatever the words are made of.
+    func testHoldingDeleteTakesWhatTheSystemKeyboardTakesAndWhen() throws {
+        for (name, tidy, text) in [
+            ("no smart delete", false, "Say hello, world! It's 4:30 - okay? (maybe) well-known at 3.5 or so... then one two three four five six seven"),
+            ("English", true, "Say hello, world! It's 4:30 - okay? (maybe) well-known at 3.5 or so... then one two three four five six seven"),
+            ("Chinese", true, "我今天有一个会议，要看一下这个功能。好的 mixed 中文 然后 👍👍 one two three four five six seven"),
+        ] {
+            let system = try holdDelete("en_US", on: text, tidy: tidy), ours = try holdDelete("com.peterliu.wisper.keyboard", on: text, tidy: tidy)
+            E2E.note("holding delete, \(name): system \(system.map { String(format: "%.2f:%d", $0.at, $0.left) }.joined(separator: " "))")
+            E2E.note("holding delete, \(name): ours \(ours.map { String(format: "%.2f:%d", $0.at, $0.left) }.joined(separator: " "))")
+            XCTAssertGreaterThan(system.count, 24, "The system keyboard never came to whole words")
+            XCTAssertLessThanOrEqual(abs(system.count - ours.count), 1, "\(name): not as many steps")
+            for (index, (its, mine)) in zip(system, ours).enumerated() {
+                // Before a sentence iOS tells other keyboards nothing, so the space there goes with the next step.
+                let afterSentence = tidy && text.prefix(its.left).last.map { ".?!".contains($0) } == true
+                XCTAssertTrue(mine.left == its.left || afterSentence && mine.left == its.left + 1, "\(name), step \(index + 1): \(mine.left) characters left instead of \(its.left)")
+                // The system keyboard takes the first character a tenth of a second later than ours.
+                XCTAssertEqual(mine.at, its.at, accuracy: 0.2, "\(name), step \(index + 1): seconds after the first")
+            }
+        }
+    }
+
+    /// Holds delete for five seconds: how many characters were left, and when, after the first one went.
+    private func holdDelete(_ keyboard: String, on text: String, tidy: Bool) throws -> [(at: Double, left: Int)] {
+        let rows = try show(keyboard, text: text, tidy: tidy)
+        let before = field.label.split(separator: " ").count
+        let delete = try XCTUnwrap(rows[2].last)
+        try play([CGPoint(x: delete.midX, y: delete.midY)], held: 5)
+        let changes = field.label.split(separator: " ").dropFirst(before).map { $0.split(separator: ":") }.map { (at: Double($0[0])!, left: Int($0[1])!) }
+        let first = try XCTUnwrap(changes.first?.at, "Nothing was deleted")
+        // Two words at once go character by character, not always in one go: only what is left after them counts.
+        var steps: [(at: Double, left: Int)] = []
+        for change in changes {
+            if let last = steps.last, change.at - first - last.at < (steps.count > 21 ? 0.2 : 0.05) { steps[steps.count - 1].left = change.left } else { steps.append((change.at - first, change.left)) }
+        }
+        return steps
+    }
+
     private func letter(_ letter: Character, _ rows: [[CGRect]]) -> CGRect {
         for (index, letters) in ["qwertyuiop", "asdfghjkl", "⇧zxcvbnm"].enumerated() {
             if let at = Array(letters).firstIndex(of: letter) { return rows[index][at] }
@@ -131,9 +170,9 @@ final class KeyGeometryE2ETests: XCTestCase {
     }
 
     /// Opens the field with this keyboard and returns its rows of keys.
-    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0) throws -> [[CGRect]] {
+    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true) throws -> [[CGRect]] {
         host.terminate()
-        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)"]
+        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0"]
         host.launch()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
         Thread.sleep(forTimeInterval: 2)
@@ -195,10 +234,10 @@ final class KeyGeometryE2ETests: XCTestCase {
     private func tap(_ point: CGPoint) throws { try play([point]) }
 
     /// One finger after the other, about six a second.
-    private func play(_ points: [CGPoint]) throws {
+    private func play(_ points: [CGPoint], held: Double = 0.1) throws {
         let number = display.index == 0 ? 0 : try XCTUnwrap(XCUIScreen.screens[display.index].value(forKey: "displayID") as? Int)
         let touches = points.enumerated().map { index, point in
-            FastTouch(point: turn(point, display.size), down: Double(index) * 0.16, up: Double(index) * 0.16 + 0.1)
+            FastTouch(point: turn(point, display.size), down: Double(index) * 0.16, up: Double(index) * 0.16 + held)
         }
         try FastTouches.play(touches, onDisplay: Int64(number))
         Thread.sleep(forTimeInterval: 0.5)

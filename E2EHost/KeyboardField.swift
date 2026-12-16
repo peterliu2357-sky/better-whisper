@@ -16,7 +16,9 @@ private struct Field: UIViewRepresentable {
     func updateUIView(_ view: KeyboardField, context: Context) {}
 }
 
-private final class KeyboardField: UITextView {
+private final class KeyboardField: UITextView, UITextViewDelegate {
+    private var changes: [String] = []
+
     init() {
         super.init(frame: .zero, textContainer: nil)
         accessibilityIdentifier = "keyboard-field"
@@ -30,12 +32,21 @@ private final class KeyboardField: UITextView {
             smartQuotesType = .no
             smartDashesType = .no
         }
+        if environment["FIELD_TIDY"] == "0" { smartInsertDeleteType = .no }
         if let type = Int(environment["FIELD_TYPE"] ?? "") { keyboardType = UIKeyboardType(rawValue: type) ?? .default }
+        text = environment["FIELD_TEXT"] ?? ""
+        delegate = self
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.becomeFirstResponder() }
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
+
+    /// When the text changed and how long it was then, for the tests to read.
+    func textViewDidChange(_ textView: UITextView) {
+        changes.append(String(format: "%.3f:%d", ProcessInfo.processInfo.systemUptime, text.count))
+        accessibilityLabel = changes.joined(separator: " ")
+    }
 
     override var textInputMode: UITextInputMode? {
         let wanted = environment["FIELD_KEYBOARD"] ?? "en_US"

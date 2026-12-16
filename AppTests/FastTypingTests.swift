@@ -43,6 +43,12 @@ private final class Typist {
         return view.map { CGPoint(x: $0.frame.midX, y: $0.frame.midY) } ?? .zero
     }
 
+    /// Text that is there already.
+    func type(_ text: String) {
+        self.text = text
+        model.fieldChanged()
+    }
+
     func press(_ id: String, at point: CGPoint? = nil) {
         let finger = Finger(point ?? self.point(id))
         down.append((id, finger))
@@ -69,6 +75,37 @@ private final class Typist {
 @MainActor
 final class FastTypingTests: XCTestCase {
     private let letters = "qwertyuiopasdfghjklzxcvbnm".map(String.init)
+
+    /// Some apps tell no more than the sentence the cursor is in, and after "okay? " only the space.
+    func testHoldingDeleteGoesOnAcrossSentences() {
+        let typist = Typist()
+        typist.reported = { [unowned typist] in
+            let end = typist.text.lastIndex { ".?!".contains($0) }.map { typist.text.index(after: $0) }
+            return String(typist.text[(end ?? typist.text.startIndex)...])
+        }
+        typist.type("One two. Three four? Five six! Seven eight nine ten elev")
+        typist.press("delete")
+        RunLoop.main.run(until: Date() + 3.85)
+        typist.lift("delete")
+        // 21 characters, then four times two words.
+        XCTAssertEqual(typist.text, "")
+    }
+
+    /// The app tells the text as it was a moment ago. Two words at a time must not take more than two for that.
+    func testHoldingDeleteTakesWholeWordsWhereTheAppLagsBehind() {
+        let typist = Typist()
+        let words = "alpha bravo charlie delta echo"
+        typist.type(words + " five six seven eight")
+        var heard = typist.text
+        typist.reported = { let last = heard; heard = typist.text; return last }
+        typist.press("delete")
+        RunLoop.main.run(until: Date() + 2.75)
+        typist.lift("delete")
+        // 21 characters one by one leave the words, and the first step of words takes two.
+        XCTAssertEqual(typist.text, "alpha bravo charlie")
+        RunLoop.main.run(until: Date() + 0.5)
+        XCTAssertEqual(typist.text, "alpha bravo charlie", "It went on after the finger lifted")
+    }
 
     func testOverlappingFingersTypeEveryKeyOnceInOrder() {
         let typist = Typist()
@@ -152,7 +189,7 @@ final class FastTypingTests: XCTestCase {
         XCTAssertEqual(typist.text, "AbC")
     }
 
-    /// After two seconds delete takes whole words, for as long as it is held. Apps tell only the last part of their text.
+    /// After two and a half seconds delete takes whole words, two about three times a second, for as long as it is held. Apps tell only the last part of their text.
     func testHoldingDeleteKeepsTakingWords() async throws {
         let typist = Typist()
         typist.model.insertText(String(repeating: "word ", count: 400))
@@ -161,7 +198,7 @@ final class FastTypingTests: XCTestCase {
         typist.press("delete")
         try await Task.sleep(for: .seconds(5))
         typist.lift("delete")
-        XCTAssertGreaterThan(full - typist.text.count, 110, "Held delete fell back to single characters")
+        XCTAssertGreaterThan(full - typist.text.count, 85, "Held delete fell back to single characters")
     }
 
     func testDeletingBackToTheStartBringsTheCapitalBack() {
