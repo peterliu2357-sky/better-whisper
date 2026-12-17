@@ -591,6 +591,9 @@ final class KeyGeometryE2ETests: XCTestCase {
             XCTAssertGreaterThan(space.x, 0)
             for (name, from, way) in slips {
                 for far in [12, 16, 20, 24] as [CGFloat] {
+                    // A letter in between: two spaces in a row would make a full stop.
+                    try tap(point("q", rows))
+                    Thread.sleep(forTimeInterval: 0.2)
                     let before = field.stringValue, touch = FastTouch(point: turn(from, display.size), down: 0, up: 0.1)
                     touch.end = turn(CGPoint(x: from.x + way.dx * far, y: from.y + way.dy * far), display.size)
                     touch.slides = 0.02
