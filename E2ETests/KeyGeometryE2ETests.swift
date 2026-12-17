@@ -626,12 +626,15 @@ final class KeyGeometryE2ETests: XCTestCase {
             // Where it lands, and which way it goes from there.
             let slips: [(String, CGPoint, CGVector)] = [
                 ("g to h", CGPoint(x: border - 5, y: g.y), CGVector(dx: 1, dy: 0)), ("h to g", CGPoint(x: border + 5, y: g.y), CGVector(dx: -1, dy: 0)),
-                ("t to g", CGPoint(x: t.x, y: under - 4), CGVector(dx: 0, dy: 1)), ("g to h, downwards", CGPoint(x: border - 5, y: g.y - 10), CGVector(dx: 1, dy: 1)),
+                ("t to g", CGPoint(x: (t.x + g.x) / 2, y: under - 4), CGVector(dx: 0, dy: 1)), ("g to h, downwards", CGPoint(x: border - 5, y: g.y - 10), CGVector(dx: 1, dy: 1)),
                 ("c to space", CGPoint(x: c.x, y: below - 13), CGVector(dx: 0, dy: 1)), ("space to c", CGPoint(x: c.x, y: below + 3), CGVector(dx: 0, dy: -1)),
             ]
             XCTAssertGreaterThan(space.x, 0)
             for (name, from, way) in slips {
                 for far in [12, 16, 20, 24] as [CGFloat] {
+                    // A letter in between: two spaces in a row would make a full stop.
+                    try tap(point("q", rows))
+                    Thread.sleep(forTimeInterval: 0.2)
                     let before = field.stringValue, touch = FastTouch(point: turn(from, display.size), down: 0, up: 0.1)
                     touch.end = turn(CGPoint(x: from.x + way.dx * far, y: from.y + way.dy * far), display.size)
                     touch.slides = 0.02
