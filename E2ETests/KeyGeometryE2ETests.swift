@@ -575,6 +575,47 @@ final class KeyGeometryE2ETests: XCTestCase {
         return rows
     }
 
+    /// Mistyped words come out as on the system keyboard, and what it leaves alone stays. Delete right after a correction
+    /// brings back what was typed.
+    func testMistakesAreCorrectedAsOnTheSystemKeyboard() throws {
+        let phrases = [
+            "i thibk there is still sowmthing iff", "i juat type as usual and on proginal keyboad iw ont have issue like these", "leta tey to match the original",
+            "i think there is still soemthjng thats missing", "see you tonorrow", "some peopel", "my keyboad", "a probllem", "it isbgood", "i amnhere", "inthe", "thed og", "i dont", "youre right",
+            "well see", "were late", "id like", "see you monday", "my iphone", "i am on ny way", "let ne know",
+            "lol", "gonna", "ok", "use fastapi", "come form work", "the form",
+        ]
+        var lines: [[String]] = [], undone: [[String]] = []
+        for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+            let rows = try show(keyboard, assisted: true)
+            func keys(_ text: String) -> [CGPoint] { text.map { point(String($0), rows) } }
+            let back = CGPoint(x: rows[3].last!.midX, y: rows[3].last!.midY), delete = CGPoint(x: rows[2].last!.midX, y: rows[2].last!.midY)
+            func line() -> String { (field.stringValue.components(separatedBy: "\n").last ?? "").replacingOccurrences(of: "\u{2019}", with: "'") }
+            var mine: [String] = []
+            for phrase in phrases {
+                try play(keys(phrase + " "))
+                Thread.sleep(forTimeInterval: 0.6)
+                mine.append(line())
+                try play([back])
+            }
+            lines.append(mine)
+            try play(keys("i liek "))
+            Thread.sleep(forTimeInterval: 0.6)
+            var steps = [line()]
+            for next in [[delete], keys(" "), keys("it ")] {
+                try play(next)
+                Thread.sleep(forTimeInterval: 0.6)
+                steps.append(line())
+            }
+            undone.append(steps)
+            E2E.note("\(held) corrections, \(keyboard): \(mine) then \(steps)")
+        }
+        for (phrase, (its, mine)) in zip(phrases, zip(lines[0], lines[1])) { XCTAssertEqual(mine, its, phrase) }
+        XCTAssertEqual(undone[1], undone[0], "Taking a correction back")
+        // Else this proves nothing.
+        XCTAssertTrue(lines[0].contains("Thed og") || lines[0].contains("The dog"))
+        XCTAssertTrue(lines[0].contains("See you tomorrow "))
+    }
+
     /// A finger that moves a little while it taps means the key it landed on, and only further away the key it lifts from.
     func testASlipTypesTheSameKeyAsOnTheSystemKeyboard() throws {
         var typed: [[String: String]] = [[:], [:]]
