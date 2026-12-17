@@ -575,6 +575,29 @@ final class KeyGeometryE2ETests: XCTestCase {
         return rows
     }
 
+    /// Whoever starts typing as soon as a field has the cursor loses no more letters than on the system keyboard.
+    func testTheFirstKeyCountsAsSoonAsOnTheSystemKeyboard() throws {
+        var waits: [[Double]] = []
+        for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+            let g = point("g", try show(keyboard))
+            host.terminate()
+            host.launchEnvironment["FIELD_REFOCUS"] = "1"
+            host.launch()
+            XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
+            // Short taps all the time, while the keyboard comes and goes.
+            let taps = (0..<450).map { FastTouch(point: turn(g, display.size), down: Double($0) * 0.05, up: Double($0) * 0.05 + 0.025) }
+            try FastTouches.play(taps, onDisplay: try displayNumber())
+            waits.append(field.label.split(separator: " ").compactMap { entry in
+                let times = entry.split(separator: ">").compactMap { Double($0) }
+                return times.count == 2 ? times[1] - times[0] : nil
+            }.dropFirst().sorted())
+            E2E.note("\(held) the first key after, \(keyboard): \(waits.last!.map { Int($0 * 1000) }) ms")
+            XCTAssertGreaterThanOrEqual(waits.last!.count, 4, "\(keyboard): too few beginnings to judge by")
+        }
+        let middle = waits.map { $0.isEmpty ? 9 : $0[$0.count / 2] }
+        XCTAssertLessThan(middle[1], middle[0] + 0.06, "Seconds until the first key counts")
+    }
+
     /// A finger that moves a little while it taps means the key it landed on, and only further away the key it lifts from.
     func testASlipTypesTheSameKeyAsOnTheSystemKeyboard() throws {
         var typed: [[String: String]] = [[:], [:]]
