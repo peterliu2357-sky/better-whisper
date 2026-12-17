@@ -39,8 +39,11 @@ final class KeyboardViewController: UIInputViewController {
         model.textAfterCursor = { [weak self] in self?.textDocumentProxy.documentContextAfterInput }
         model.fieldHasText = { [weak self] in self?.textDocumentProxy.hasText ?? false }
         model.moveCursor = { [weak self] offset in self?.textDocumentProxy.adjustTextPosition(byCharacterOffset: offset) }
-        // The usual margins beside the text.
-        model.lineWidth = { [weak self] in max(200, (self?.view.bounds.width ?? 440) - 40) }
+        // The usual margins beside the text. On the closed iPhone Duo held upright the camera takes a strip as well.
+        model.lineWidth = { [weak self] in
+            let screen = (self?.view.window?.screen ?? UIScreen.main).bounds.size
+            return screen.width < screen.height && screen.width < 500 && screen.height < 720 ? screen.width - 100 : screen.width - 40
+        }
         let usual = UIFont.systemFont(ofSize: 17)
         var widths: [Character: Double] = [:]
         model.characterWidth = { character in

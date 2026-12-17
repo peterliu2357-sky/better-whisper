@@ -586,6 +586,7 @@ final class KeyGeometryE2ETests: XCTestCase {
             ("fast", line, 0.8, CGVector(dx: -100, dy: 0), 0.4), ("faster", line, 0.8, CGVector(dx: -110, dy: 0), 0.2),
             ("beyond the start", line, 0.8, CGVector(dx: -220, dy: 0), 0.4), ("emoji", "one \u{1F600} two \u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467} three", 0.8, CGVector(dx: -100, dy: 0), 1.5),
             ("a line up", lines, 0.8, CGVector(dx: 0, dy: -20), 0.8), ("two lines up", lines, 0.8, CGVector(dx: 0, dy: -41), 0.8),
+            ("a broken line up", "the quick brown fox jumps over it and on to the next one as if it was not tired of it at all, then it stops and looks around for another", 0.8, CGVector(dx: 0, dy: -20), 0.8),
             ("beyond the start of a line", lines, 0.8, CGVector(dx: -170, dy: 0), 0.4),
         ]
         var places: [[String: Int]] = [[:], [:]]
@@ -610,8 +611,9 @@ final class KeyGeometryE2ETests: XCTestCase {
             }
         }
         E2E.note("\(held) space: " + cases.map { "\($0.0): \(places[0][$0.0]!) \(places[1][$0.0]!)" }.joined(separator: ", "))
+        // No app tells where it breaks a line, so there ours comes only near.
         // The same fast slide takes the system's own cursor two or three characters further one time than another.
-        for (name, its) in places[0] { XCTAssertEqual(Double(places[1][name]!), Double(its), accuracy: name.hasPrefix("fast") ? 3 : 1, "\(held) \(name): characters from the end") }
+        for (name, its) in places[0] { XCTAssertEqual(Double(places[1][name]!), Double(its), accuracy: name.hasPrefix("fast") ? 3 : (name == "a broken line up" ? 12 : 1), "\(held) \(name): characters from the end") }
     }
 
     /// The keys on the screen, row by row: the white boxes of the four lowest rows.
