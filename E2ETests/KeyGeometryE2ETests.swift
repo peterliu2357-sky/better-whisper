@@ -598,7 +598,7 @@ final class KeyGeometryE2ETests: XCTestCase {
                     try FastTouches.play([touch], onDisplay: try displayNumber())
                     Thread.sleep(forTimeInterval: 0.35)
                     let after = field.stringValue
-                    typed[index]["\(name) \(Int(far))"] = after.hasPrefix(before) ? String(after.dropFirst(before.count)) : after
+                    typed[index]["\(name) \(Int(far))"] = after.hasPrefix(before) ? String(after.dropFirst(before.count)) : "now ends in \(after.suffix(3))"
                 }
             }
         }

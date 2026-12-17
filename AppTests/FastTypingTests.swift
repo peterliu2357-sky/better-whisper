@@ -330,7 +330,8 @@ final class FastTypingTests: XCTestCase {
             typist.press("slip", at: from)
             for part in 1...4 { typist.move("slip", to: CGPoint(x: from.x + dx * CGFloat(part) / 4, y: from.y + dy * CGFloat(part) / 4)) }
             typist.lift("slip")
-            return String(typist.text.dropFirst())
+            // The slips before it may have ended a sentence.
+            return typist.text.dropFirst().lowercased()
         }
         let g = typist.point("g"), h = typist.point("h"), border = (g.x + h.x) / 2, nearH = CGPoint(x: border - 12, y: g.y), nearG = CGPoint(x: border + 12, y: g.y)
         for far in [13, 16, 17.5] as [CGFloat] {
