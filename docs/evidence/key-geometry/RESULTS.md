@@ -87,11 +87,11 @@ Two or more letters were typed, then one tap near a border. Letters on the left 
 |---|---|---|
 | Which row | depends on place and text | the nearest row (`KeysView.key(at:)`) |
 | Which key | depends on place and text | the cell the finger is in, fixed |
-| Down or up | the key under the finger when it lifts | the same |
-| Finger slips 4 to 18 pt into the next key | types the next key | the same |
+| Down or up | **corrected, see section 16**: the key the finger landed on, until it is 18 pt away | the key under the finger when it lifts |
+| Finger slips 4 to 18 pt into the next key | it depends on where it landed, see section 16 | types the next key |
 | Place used | not visible from outside | the plain touch location; no correction, no prediction |
 
-The slip test is the same on both, so it does not explain the wrong letters.
+Correction: this section first said that both type the key the finger lifts from, and that slips do not explain wrong letters. Both were wrong. The slips played then began in the middle of a key, 23 pt from its border, so that all of them were 27 pt long or more. Shorter ones had not been tried.
 
 ## 5. What to do
 
@@ -297,3 +297,25 @@ An end-to-end test plays twelve holds and slides on both keyboards and looks whe
 - On the system keyboard a second finger selects text. iOS lets no other keyboard select.
 
 **Not known.** Whether the system gives a tap in the hand when it begins, which a simulator cannot show; ours gives a light one. Fields that tell nothing of their text: there ours moves as if all letters were an n.
+
+## 16. The key is the one the finger landed on
+
+Measured with `bench/key-geometry/slips.py` and `slips2.py`, closed and upright; branch `fix/landing-key`. First noticed in a separate audit of the keyboard, and repeated here. The touches come from `bench/key-geometry/hid`, which keeps the time of every touch; XCTest's own player leaves out the pauses between fingers.
+
+A finger lands 2, 8 or 14 pt before the border of two keys and lifts beyond it:
+
+| The finger has moved | System | Ours before | Ours now |
+|---|---|---|---|
+| 6, 12, 16, 17, 17.5 pt | the key it landed on | the key it lifts from | the key it landed on |
+| 18 pt and more | the key it lifts from | the key it lifts from | the key it lifts from |
+
+- The same from side to side and up and down, between g and h, e and r, t and g, both ways, and for touches of 40, 60, 80, 150 and 300 ms.
+- Across and down count separately: at 45 degrees 25 pt are not enough and 26 are, which is 18 in each.
+- It is the distance from where the finger landed that counts, not how far it is past the border.
+- The space bar and the letters slide into each other by the same rule. Ours did not let a finger leave the space bar.
+
+**Why it matters.** A thumb rolls a few points as it lifts. On the system keyboard that changes nothing. On ours it typed the neighbour whenever the thumb had landed near that side of the key.
+
+**Still different.** A finger that goes to another key and comes back over the border within the same touch: ours then goes by the distance from where it changed, the system at times by something else. From 30 pt on the system may read a slide as a swiped word. Sliding from the space bar onto return types nothing there, and a space here.
+
+**Not known.** How far Peter's thumbs roll. A simulator has no thumbs.

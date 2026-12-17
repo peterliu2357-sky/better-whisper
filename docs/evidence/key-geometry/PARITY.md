@@ -37,7 +37,7 @@ Biggest effect on accuracy and feel first. Each step is one or more small pull r
 | Borders follow the text | up to 7.5 pt sideways, about 12 up or down | **missing** | wrong neighbouring letters | Own | M | same tap after different words |
 | Outer edge of the screen | types | **different**: 7 pt each side dead | a tap on the very edge is lost | No: iOS gives us 452 of 466 pt | - | - |
 | Key chosen when the finger lifts | yes | same | - | - | - | exists in the bench |
-| Short slip into the next key | types the next key | same | - | - | - | exists in the bench |
+| Short slip into the next key | keeps the key it landed on, up to 18 pt | **different** (changed, see RESULTS.md section 16; this table first said: the same) | - | - | - | exists in the bench |
 | Very fast typing, overlapping fingers | nothing lost | same | - | - | - | exists |
 | Swipe typing | yes, also with autocorrect off; one delete removes the word | **missing**: types one letter | swiping does not work | Own, no API | L | swipe paths for a word list |
 

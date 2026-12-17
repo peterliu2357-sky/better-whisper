@@ -575,6 +575,44 @@ final class KeyGeometryE2ETests: XCTestCase {
         return rows
     }
 
+    /// A finger that moves a little while it taps means the key it landed on, and only further away the key it lifts from.
+    func testASlipTypesTheSameKeyAsOnTheSystemKeyboard() throws {
+        var typed: [[String: String]] = [[:], [:]]
+        for (index, keyboard) in ["en_US", "com.peterliu.wisper.keyboard"].enumerated() {
+            let rows = try show(keyboard, text: "x")
+            let g = point("g", rows), h = point("h", rows), t = point("t", rows), c = point("c", rows), space = point(" ", rows)
+            let border = (g.x + h.x) / 2, under = (rows[0][0].maxY + rows[1][0].minY) / 2, below = (rows[2][1].maxY + rows[3][0].minY) / 2
+            // Where it lands, and which way it goes from there.
+            let slips: [(String, CGPoint, CGVector)] = [
+                ("g to h", CGPoint(x: border - 5, y: g.y), CGVector(dx: 1, dy: 0)), ("h to g", CGPoint(x: border + 5, y: g.y), CGVector(dx: -1, dy: 0)),
+                ("t to g", CGPoint(x: t.x, y: under - 4), CGVector(dx: 0, dy: 1)), ("g to h, downwards", CGPoint(x: border - 5, y: g.y - 10), CGVector(dx: 1, dy: 1)),
+                ("c to space", CGPoint(x: c.x, y: below - 13), CGVector(dx: 0, dy: 1)), ("space to c", CGPoint(x: c.x, y: below + 3), CGVector(dx: 0, dy: -1)),
+            ]
+            XCTAssertGreaterThan(space.x, 0)
+            for (name, from, way) in slips {
+                for far in [12, 16, 20, 24] as [CGFloat] {
+                    let before = field.stringValue, touch = FastTouch(point: turn(from, display.size), down: 0, up: 0.1)
+                    touch.end = turn(CGPoint(x: from.x + way.dx * far, y: from.y + way.dy * far), display.size)
+                    touch.slides = 0.02
+                    touch.takes = 0.06
+                    try FastTouches.play([touch], onDisplay: try displayNumber())
+                    Thread.sleep(forTimeInterval: 0.35)
+                    let after = field.stringValue
+                    typed[index]["\(name) \(Int(far))"] = after.hasPrefix(before) ? String(after.dropFirst(before.count)) : "now ends in \(after.suffix(3))"
+                }
+            }
+        }
+        for (name, its) in typed[0].sorted(by: { $0.key < $1.key }) { XCTAssertEqual(typed[1][name], its, "\(held) \(name) points") }
+        E2E.note("\(held) slips, system: \(typed[0].sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" })")
+        // Else this proves nothing.
+        XCTAssertEqual(typed[0]["g to h 12"], "g")
+        XCTAssertEqual(typed[0]["g to h 24"], "h")
+    }
+
+    private func displayNumber() throws -> Int64 {
+        display.index == 0 ? 0 : Int64(try XCTUnwrap(XCUIScreen.screens[display.index].value(forKey: "displayID") as? Int))
+    }
+
     /// The space bar, held, moves the cursor: as far as the finger goes, further when it is fast, and by lines.
     /// Where the cursor is shows in where the next letter goes.
     func testHoldingSpaceMovesTheCursorAsOnTheSystemKeyboard() throws {
