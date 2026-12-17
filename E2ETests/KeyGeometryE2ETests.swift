@@ -585,7 +585,7 @@ final class KeyGeometryE2ETests: XCTestCase {
             // Where it lands, and which way it goes from there.
             let slips: [(String, CGPoint, CGVector)] = [
                 ("g to h", CGPoint(x: border - 5, y: g.y), CGVector(dx: 1, dy: 0)), ("h to g", CGPoint(x: border + 5, y: g.y), CGVector(dx: -1, dy: 0)),
-                ("t to g", CGPoint(x: t.x, y: under - 4), CGVector(dx: 0, dy: 1)), ("g to h, downwards", CGPoint(x: border - 5, y: g.y - 10), CGVector(dx: 1, dy: 1)),
+                ("t to g", CGPoint(x: (t.x + g.x) / 2, y: under - 4), CGVector(dx: 0, dy: 1)), ("g to h, downwards", CGPoint(x: border - 5, y: g.y - 10), CGVector(dx: 1, dy: 1)),
                 ("c to space", CGPoint(x: c.x, y: below - 13), CGVector(dx: 0, dy: 1)), ("space to c", CGPoint(x: c.x, y: below + 3), CGVector(dx: 0, dy: -1)),
             ]
             XCTAssertGreaterThan(space.x, 0)
