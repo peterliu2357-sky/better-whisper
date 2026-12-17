@@ -322,6 +322,55 @@ final class FastTypingTests: XCTestCase {
         watch.cancel()
     }
 
+    /// A thumb rolls as it lifts. The key is the one it landed on, unless the finger went well away from there.
+    func testAFingerThatSlipsTypesTheKeyItLandedOn() {
+        let typist = Typist()
+        func slip(_ from: CGPoint, _ dx: CGFloat, _ dy: CGFloat) -> String {
+            typist.type("x")
+            typist.press("slip", at: from)
+            for part in 1...4 { typist.move("slip", to: CGPoint(x: from.x + dx * CGFloat(part) / 4, y: from.y + dy * CGFloat(part) / 4)) }
+            typist.lift("slip")
+            // The slips before it may have ended a sentence.
+            return typist.text.dropFirst().lowercased()
+        }
+        let g = typist.point("g"), h = typist.point("h"), border = (g.x + h.x) / 2, nearH = CGPoint(x: border - 12, y: g.y), nearG = CGPoint(x: border + 12, y: g.y)
+        for far in [13, 16, 17.5] as [CGFloat] {
+            XCTAssertEqual(slip(nearH, far, 0), "g", "\(far) points to the right")
+            XCTAssertEqual(slip(nearG, -far, 0), "h", "\(far) points to the left")
+        }
+        for far in [18, 24] as [CGFloat] {
+            XCTAssertEqual(slip(nearH, far, 0), "h", "\(far) points to the right")
+            XCTAssertEqual(slip(nearG, -far, 0), "g", "\(far) points to the left")
+        }
+        // Across and down each count for themselves.
+        XCTAssertEqual(slip(nearH, 17, 17), "g")
+        // The space bar and the letters above it, both ways.
+        let c = typist.point("c"), space = typist.point("space")
+        XCTAssertEqual(slip(CGPoint(x: c.x, y: c.y + 14), 0, 16), "c")
+        XCTAssertEqual(slip(CGPoint(x: c.x, y: c.y + 14), 0, 26), " ")
+        XCTAssertEqual(slip(CGPoint(x: c.x, y: space.y - 20), 0, -16), " ")
+        XCTAssertEqual(slip(CGPoint(x: c.x, y: space.y - 20), 0, -26), "c")
+        // Delete and return are not slid onto.
+        let m = typist.point("m")
+        XCTAssertEqual(slip(m, 60, 0), "m")
+    }
+
+    /// Two thumbs, each rolling to the left as it lifts, while the next one is already coming down.
+    func testThumbsThatRollAsTheyLiftTypeWhatTheyLandedOn() {
+        let typist = Typist()
+        typist.type("x")
+        var before: String?
+        for id in ["t", "h", "i", "n", "k", "space", "j", "u", "s", "t"] {
+            let at = typist.point(id)
+            typist.press(id, at: CGPoint(x: at.x - 14, y: at.y))
+            if let before { typist.lift(before) }
+            typist.move(id, to: CGPoint(x: at.x - 30, y: at.y))
+            before = id
+        }
+        if let before { typist.lift(before) }
+        XCTAssertEqual(typist.text, "xthink just")
+    }
+
     /// What was typed moves the border between two keys a little, but only in text, and never to another key's middle.
     func testTheLikelierLetterReachesIntoItsNeighbour() {
         let typist = Typist()

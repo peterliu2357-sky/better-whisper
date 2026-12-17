@@ -65,6 +65,8 @@ final class KeysView: UIView {
         var view: KeyView?
         /// Shift, the layer keys and delete act when the finger goes down, not when it lifts.
         var hasActed: Bool
+        /// Where the finger was when it came to mean this key.
+        var from: CGPoint
     }
 
     /// How tall the four rows are on a screen of this size.
@@ -234,9 +236,10 @@ final class KeysView: UIView {
             if movesCursor { continue }
             // Typing with two thumbs: the next finger is down before the last one is up.
             for earlier in Array(touches.keys) { lift(earlier, types: true) }
-            guard let key = key(at: touch.location(in: self)) else { continue }
+            let point = touch.location(in: self)
+            guard let key = key(at: point) else { continue }
             defer { TypingProbe.add("down", key.id, start - touch.timestamp, TypingProbe.now() - start) }
-            var held = Held(key: key, view: keyView(key), hasActed: false)
+            var held = Held(key: key, view: keyView(key), hasActed: false, from: point)
             switch key.action {
             case .delete:
                 held.hasActed = true
@@ -265,23 +268,29 @@ final class KeysView: UIView {
         for touch in moved {
             if touch == cursorFinger {
                 moveCursor(touch)
-                continue
+                if movesCursor { continue }
             }
             if touch == menuFinger, menu.menu != nil, let view = touches[touch]?.view {
                 menu.follow(touch.location(in: self), from: frameOfKey(view))
                 continue
             }
-            guard let held = touches[touch], !held.hasActed, isCharacter(held.key) else { continue }
-            // Sliding to the neighbour before lifting types the neighbour, as on the system keyboard.
-            guard let key = key(at: touch.location(in: self)), key.id != held.key.id else { continue }
-            guard isCharacter(key) else { continue }
+            guard let held = touches[touch], !held.hasActed else { continue }
+            // As on the system keyboard, the key is the one the finger landed on. A thumb rolls a little as it lifts,
+            // and that means nothing; only a finger that goes well away from there means the key it is on by then.
+            let point = touch.location(in: self)
+            guard max(abs(point.x - held.from.x), abs(point.y - held.from.y)) >= Self.slide else { continue }
+            guard let key = key(at: point), key.id != held.key.id, isCharacter(key) || key.action == .space, isCharacter(held.key) || held.key.action == .space else { continue }
             held.view?.release(now: true)
-            let next = Held(key: key, view: keyView(key), hasActed: false)
+            let next = Held(key: key, view: keyView(key), hasActed: false, from: point)
             touches[touch] = next
             press(next)
-            menuComes(for: touch, on: next)
+            if key.action == .space { closeMenu() } else { menuComes(for: touch, on: next) }
         }
     }
+
+    /// How far a finger goes, across or up and down, before it can mean another key. Measured on the system keyboard:
+    /// 17.5 points is not enough and 18 is, however long the finger is down.
+    private static let slide: CGFloat = 18
 
     private func isCharacter(_ key: KeyboardKey) -> Bool {
         switch key.action {
