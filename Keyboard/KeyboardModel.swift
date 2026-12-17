@@ -81,6 +81,13 @@ final class KeyboardModel: ObservableObject {
     var deleteBackward: () -> Void = {}
     /// The text before the cursor, as far as the app being typed into shares it.
     var textBeforeCursor: () -> String? = { nil }
+    var textAfterCursor: () -> String? = { nil }
+    var fieldHasText: () -> Bool = { false }
+    /// Moves the cursor by so many UTF-16 units.
+    var moveCursor: (Int) -> Void = { _ in }
+    /// How wide the app most likely draws its lines, and a character in them. No app tells.
+    var lineWidth: () -> Double = { 400 }
+    var characterWidth: (Character) -> Double = { _ in 8 }
     var tick: () -> Void = {}
     var openApp: () -> Void = {}
 
@@ -256,6 +263,110 @@ final class KeyboardModel: ObservableObject {
         deleteRepeat = nil
         // Deleting back to the start of a sentence brings the capital back.
         if let typed { settleShift(for: typed.text) }
+    }
+
+    // MARK: Moving the cursor
+
+    private var walk: CursorWalk?
+    /// On the way to where the app tells more of its text.
+    private var reading: Task<Void, Never>?
+    private var cursorFingerIsDown = false
+    /// After this long the app has followed a step of the cursor, and tells what is around it now.
+    private static let following = Duration.milliseconds(35)
+
+    /// The space bar is held: the finger moves the cursor until it lifts.
+    func cursorPressed() {
+        tick()
+        typed = nil
+        reading?.cancel()
+        reading = nil
+        cursorFingerIsDown = true
+        let before = textBeforeCursor() ?? "", after = textAfterCursor() ?? ""
+        if before.isEmpty, after.isEmpty, fieldHasText() {
+            // It does not tell its text at all. The cursor still goes about as far as the finger.
+            let unknown = String(repeating: "n", count: 500)
+            walk = CursorWalk(before: unknown, after: unknown, lineWidth: .infinity, width: characterWidth)
+            walk?.startIsKnown = true
+            walk?.endIsKnown = true
+        } else {
+            walk = CursorWalk(before: before, after: after, lineWidth: lineWidth(), width: characterWidth)
+            walk?.startIsKnown = before.isEmpty
+        }
+        store?.log(.keyboard, "space held to move the cursor (\(before.count) characters known before it, \(after.count) after)")
+    }
+
+    func cursorMoved(dx: Double, dy: Double, seconds: TimeInterval) {
+        walk?.slide(dx: dx, dy: dy, seconds: seconds)
+        follow()
+    }
+
+    private func follow() {
+        guard reading == nil, walk != nil else { return }
+        if let side = walk?.lacks() {
+            reading = Task { [weak self] in
+                await self?.readMore(side)
+                guard let self, !Task.isCancelled else { return }
+                self.reading = nil
+                self.follow()
+                if !self.cursorFingerIsDown, self.reading == nil { self.leaveCursor() }
+            }
+        } else if let way = walk?.follow() {
+            send(way)
+        }
+    }
+
+    private func send(_ way: Int?) { if let way, way != 0 { moveCursor(way) } }
+
+    /// Apps tell little more than the sentence around the cursor, so for more of it the cursor has to go there.
+    private func readMore(_ side: CursorWalk.Side) async {
+        func settled() async -> Bool {
+            try? await Task.sleep(for: Self.following)
+            return !Task.isCancelled && walk != nil
+        }
+        switch side {
+        case .before:
+            send(walk?.goToStart())
+            guard await settled() else { return }
+            // An app that is slower still tells of the place before.
+            for _ in 0..<5 where !startIsAhead { guard await settled() else { return } }
+            let before = textBeforeCursor() ?? ""
+            if before.isEmpty || !startIsAhead { walk?.startIsKnown = true } else { walk?.prepend(before) }
+        case .after:
+            send(walk?.goToEnd())
+            guard await settled() else { return }
+            if let after = textAfterCursor(), !after.isEmpty { walk?.append(after); return }
+            // Nothing is told both at the end of the text and at that of a paragraph, so see whether a step further
+            // leads over a line break. After empty lines that looks the same, until seen from before them.
+            let breaks = walk?.text.reversed().prefix { $0.isNewline }.count ?? 0
+            moveCursor(1)
+            guard await settled() else { return }
+            if breaks > 0 {
+                moveCursor(-breaks)
+                guard await settled() else { return }
+            }
+            let isBreak = textBeforeCursor()?.last?.isNewline == true
+            if isBreak { walk?.append("\n") } else { walk?.endIsKnown = true }
+            walk?.stepped(by: isBreak ? 1 - breaks : -breaks)
+        }
+    }
+
+    /// The app tells that the cursor is where what is known begins.
+    private var startIsAhead: Bool {
+        guard let first = walk?.text.first else { return true }
+        let after = textAfterCursor() ?? ""
+        return first.isNewline ? after.isEmpty || after.first?.isNewline == true : after.first == first
+    }
+
+    func cursorReleased() {
+        cursorFingerIsDown = false
+        if reading == nil { leaveCursor() }
+    }
+
+    private func leaveCursor() {
+        guard walk != nil else { return }
+        walk = nil
+        // The app reports the last step a moment later.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in self?.fieldChanged() }
     }
 
     // MARK: Keys

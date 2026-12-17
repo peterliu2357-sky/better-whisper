@@ -3,6 +3,7 @@
 #   scripts/e2e.sh                      all tests, audio from the bundled recording
 #   BW_E2E_AUDIO=mic scripts/e2e.sh     the Mac speaks into the simulator's microphone (needs a quiet room and the volume up)
 #   scripts/e2e.sh -only-testing:BetterWisperE2E/DictationE2ETests/testWaveformReactsToSound
+# BW_E2E_DEVICE="Other Duo" runs them on that simulator and leaves every other one alone.
 # BW_E2E_KEEP=1 keeps the installed app instead of starting fresh.
 # A test cannot fold or turn the iPhone Duo. After the full run, hold it each of the other three ways
 # (closed sideways, open upright, open sideways) and compare the keys there too:
@@ -48,7 +49,7 @@ xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
       rm -f "$OUT/signal-request"
     fi
     if [ -f "$OUT/keyboard-restart-request" ]; then
-      pkill -9 -f "BetterWisperKeyboard.appex/BetterWisperKeyboard" && echo "$(date +%T) keyboard process ended" >> "$OUT/signals.log"
+      pkill -9 -f "$UDID/.*BetterWisperKeyboard.appex/BetterWisperKeyboard" && echo "$(date +%T) keyboard process ended" >> "$OUT/signals.log"
       rm -f "$OUT/keyboard-restart-request"
     fi
     sleep 0.1

@@ -36,6 +36,22 @@ final class KeyboardViewController: UIInputViewController {
             self?.keyboardEdited(inserted: nil)
         }
         model.textBeforeCursor = { [weak self] in TypingProbe.measure("context") { self?.textDocumentProxy.documentContextBeforeInput } }
+        model.textAfterCursor = { [weak self] in self?.textDocumentProxy.documentContextAfterInput }
+        model.fieldHasText = { [weak self] in self?.textDocumentProxy.hasText ?? false }
+        model.moveCursor = { [weak self] offset in self?.textDocumentProxy.adjustTextPosition(byCharacterOffset: offset) }
+        // The usual margins beside the text. On the closed iPhone Duo held upright the camera takes a strip as well.
+        model.lineWidth = { [weak self] in
+            let screen = (self?.view.window?.screen ?? UIScreen.main).bounds.size
+            return screen.width < screen.height && screen.width < 500 && screen.height < 720 ? screen.width - 100 : screen.width - 40
+        }
+        let usual = UIFont.systemFont(ofSize: 17)
+        var widths: [Character: Double] = [:]
+        model.characterWidth = { character in
+            if let known = widths[character] { return known }
+            let width = (String(character) as NSString).size(withAttributes: [.font: usual]).width
+            widths[character] = width
+            return width
+        }
         let haptic = UIImpactFeedbackGenerator(style: .light)
         model.tick = { haptic.impactOccurred() }
 

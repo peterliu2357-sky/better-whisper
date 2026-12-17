@@ -110,7 +110,7 @@ final class KeyBench: XCTestCase {
             app.terminate()
             app.launchEnvironment.merge(["BENCH_KEEP": "1"]) { _, b in b }
             let extra = one["env"] as? [String: String] ?? [:]
-            for key in ["BENCH_TYPE", "BENCH_CAPITALS", "BENCH_RETURN", "BENCH_LOOK", "BENCH_AUTO_RETURN", "BENCH_SECURE", "BENCH_PLAIN", "BENCH_SMART", "BENCH_QUOTES", "BENCH_DASHES", "BENCH_ASSISTED", "BENCH_TEXT"] { app.launchEnvironment[key] = extra[key] }
+            for key in ["BENCH_TYPE", "BENCH_CAPITALS", "BENCH_RETURN", "BENCH_LOOK", "BENCH_AUTO_RETURN", "BENCH_SECURE", "BENCH_PLAIN", "BENCH_SMART", "BENCH_QUOTES", "BENCH_DASHES", "BENCH_ASSISTED", "BENCH_TEXT", "BENCH_FONT", "BENCH_HEIGHT"] { app.launchEnvironment[key] = extra[key] }
             app.launch()
             sleep(2)
             var texts: [[String: Any]] = []

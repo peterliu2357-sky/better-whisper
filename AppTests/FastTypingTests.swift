@@ -17,6 +17,8 @@ private final class Typist {
     let model = KeyboardModel()
     let keys = KeysView()
     private(set) var text = ""
+    /// What is after the cursor.
+    private(set) var rest = ""
     /// What the app says is before the cursor. A real app is always a few keystrokes behind.
     var reported: () -> String? = { nil }
     private var down: [(id: String, finger: Finger)] = []
@@ -28,6 +30,13 @@ private final class Typist {
         model.insertText = { [unowned self] in text += $0 }
         model.deleteBackward = { [unowned self] in if !text.isEmpty { text.removeLast() } }
         model.textBeforeCursor = { [unowned self] in reported() }
+        model.textAfterCursor = { [unowned self] in rest.first?.isNewline == false ? rest.split(separator: "\n").first.map(String.init) : nil }
+        model.moveCursor = { [unowned self] way in
+            let all = text + rest, at = text.utf16.count + way
+            let index = String.Index(utf16Offset: min(max(at, 0), all.utf16.count), in: all)
+            (text, rest) = (String(all[..<index]), String(all[index...]))
+        }
+        model.characterWidth = { _ in 10 }
         keys.frame = window.bounds
         window.addSubview(keys)
         window.isHidden = false
@@ -83,6 +92,93 @@ private final class Typist {
 @MainActor
 final class FastTypingTests: XCTestCase {
     private let letters = "qwertyuiopasdfghjklzxcvbnm".map(String.init)
+
+    func testHoldingSpaceMovesTheCursorAndTypesNoSpace() {
+        let typist = Typist()
+        typist.type("one two three")
+        let space = typist.point("space")
+        typist.press("space")
+        typist.wait(0.6)
+        for step in 1...20 {
+            typist.move("space", to: CGPoint(x: space.x - CGFloat(step) * 2, y: space.y))
+            typist.wait(0.04)
+        }
+        // Another finger means no key now.
+        typist.roll(["a"])
+        typist.lift("space")
+        XCTAssertEqual(typist.text, "one two t")
+        XCTAssertEqual(typist.rest, "hree")
+        typist.roll(["a"])
+        XCTAssertEqual(typist.text, "one two ta")
+    }
+
+    /// The cursor goes on where the app tells only the sentence it is in.
+    func testTheCursorGoesOnBeyondWhatTheAppTold() {
+        let typist = Typist()
+        typist.reported = { [unowned typist] in
+            let end = typist.text.dropLast().lastIndex { ".".contains($0) }.map { typist.text.index(after: $0) }
+            return String(typist.text[(end ?? typist.text.startIndex)...])
+        }
+        typist.type("One two. Three. Four")
+        let space = typist.point("space")
+        typist.press("space")
+        typist.wait(0.6)
+        for step in 1...40 {
+            typist.move("space", to: CGPoint(x: space.x - CGFloat(step) * 3, y: space.y))
+            typist.wait(0.04)
+        }
+        typist.lift("space")
+        typist.wait(0.4)
+        XCTAssertGreaterThan(typist.rest.count, 10)
+        XCTAssertEqual(typist.text + typist.rest, "One two. Three. Four")
+    }
+
+    /// Between lines, also empty ones, and no further than the text goes.
+    func testTheCursorGoesUpAndDownByLines() {
+        let typist = Typist()
+        // As a real field does: the line it is in and, at its beginning, the break before that.
+        typist.reported = { [unowned typist] in
+            let line = typist.text.split(separator: "\n", omittingEmptySubsequences: false).last.map(String.init) ?? ""
+            return line.isEmpty && !typist.text.isEmpty ? "\n" : line
+        }
+        typist.type("abcdef\n\nab\nabcdef")
+        let space = typist.point("space")
+        typist.press("space")
+        typist.wait(0.6)
+        var at = space
+        func go(_ dy: CGFloat) -> String {
+            for _ in 1...10 {
+                at.y += dy / 10
+                typist.move("space", to: at)
+                typist.wait(0.04)
+            }
+            typist.wait(0.5)
+            return typist.text
+        }
+        XCTAssertEqual(go(-20), "abcdef\n\nab")
+        XCTAssertEqual(go(-20), "abcdef\n")
+        XCTAssertEqual(go(-20), "abcdef")
+        XCTAssertEqual(go(-30), "abcdef")
+        XCTAssertEqual(go(31), "abcdef\n")
+        XCTAssertEqual(go(20), "abcdef\n\nab")
+        XCTAssertEqual(go(20), "abcdef\n\nab\nabcdef")
+        XCTAssertEqual(go(30), "abcdef\n\nab\nabcdef")
+        typist.lift("space")
+        XCTAssertEqual(typist.rest, "")
+    }
+
+    func testAFingerThatSlidesOffTheSpaceBarMovesNothing() {
+        let typist = Typist()
+        typist.type("one")
+        let space = typist.point("space")
+        typist.press("space")
+        typist.move("space", to: CGPoint(x: space.x - 30, y: space.y))
+        typist.wait(0.6)
+        typist.move("space", to: CGPoint(x: space.x - 60, y: space.y))
+        typist.lift("space")
+        XCTAssertEqual(typist.text, "one ")
+        XCTAssertEqual(typist.rest, "")
+    }
 
     /// Some apps tell no more than the sentence the cursor is in, and after "okay? " only the space.
     func testHoldingDeleteGoesOnAcrossSentences() {

@@ -12,6 +12,10 @@ final class KeysView: UIView {
     /// The letters of the word being typed, for which the likelier next letters reach a little into their
     /// neighbours. Nil where that could only hurt, as in an address: then every border stays where it is.
     var word: () -> String? = { nil }
+    /// The space bar is held: from now until the finger lifts it moves the cursor, by these many points at a time.
+    var onCursorDown: () -> Void = {}
+    var onCursorMoved: (CGVector, TimeInterval) -> Void = { _, _ in }
+    var onCursorUp: () -> Void = {}
     /// A finger went down on a key: the moment for the click.
     var onKeyDown: () -> Void = {}
 
@@ -44,6 +48,11 @@ final class KeysView: UIView {
     private var menuFinger: UITouch?
     private var menuIsDue: DispatchWorkItem?
     private var patience = MenuPatience()
+    /// The finger that moves the cursor, or will when it has been held for long enough; and where it was last.
+    private var cursorFinger: UITouch?
+    private var cursorIsDue: DispatchWorkItem?
+    private var cursorFrom: (point: CGPoint, at: TimeInterval)?
+    private var movesCursor = false
     /// The keys the field adds, and the endings of addresses its menus offer.
     private var field = FieldKeys.plain
     var endings = WebEndings(region: nil, languages: [])
@@ -221,6 +230,8 @@ final class KeysView: UIView {
         // Two fingers reported at once still came down one after the other.
         for touch in began.count > 1 ? began.sorted(by: { $0.timestamp < $1.timestamp }) : Array(began) {
             let start = TypingProbe.now()
+            // The keys are blank, so another finger does not mean any of them.
+            if movesCursor { continue }
             // Typing with two thumbs: the next finger is down before the last one is up.
             for earlier in Array(touches.keys) { lift(earlier, types: true) }
             guard let key = key(at: touch.location(in: self)) else { continue }
@@ -244,7 +255,7 @@ final class KeysView: UIView {
             default:
                 touches[touch] = held
                 press(held)
-                menuComes(for: touch, on: held)
+                if key.action == .space { cursorComes(for: touch) } else { menuComes(for: touch, on: held) }
             }
             onKeyDown()
         }
@@ -252,6 +263,10 @@ final class KeysView: UIView {
 
     override func touchesMoved(_ moved: Set<UITouch>, with event: UIEvent?) {
         for touch in moved {
+            if touch == cursorFinger {
+                moveCursor(touch)
+                continue
+            }
             if touch == menuFinger, menu.menu != nil, let view = touches[touch]?.view {
                 menu.follow(touch.location(in: self), from: frameOfKey(view))
                 continue
@@ -272,6 +287,59 @@ final class KeysView: UIView {
         switch key.action {
         case .character, .text: true
         default: false
+        }
+    }
+
+    // MARK: The space bar as a trackpad
+
+    /// How long the space bar is held, and how far the finger may stray meanwhile. Measured on the system keyboard.
+    private static let cursorDelay: TimeInterval = 0.375, stillness: CGFloat = 17
+
+    private func cursorComes(for touch: UITouch) {
+        closeMenu()
+        cursorFinger = touch
+        cursorFrom = (touch.location(in: self), touch.timestamp)
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.cursorFinger == touch, let held = self.touches[touch] else { return }
+            self.movesCursor = true
+            self.cursorFrom = (touch.location(in: self), touch.timestamp)
+            held.view?.release(now: true)
+            self.showBlank(true)
+            self.onCursorDown()
+        }
+        cursorIsDue = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.cursorDelay, execute: work)
+    }
+
+    private func moveCursor(_ touch: UITouch) {
+        guard let from = cursorFrom else { return }
+        let point = touch.location(in: self)
+        let way = CGVector(dx: point.x - from.point.x, dy: point.y - from.point.y)
+        if movesCursor {
+            onCursorMoved(way, touch.timestamp - from.at)
+            cursorFrom = (point, touch.timestamp)
+        } else if hypot(way.dx, way.dy) > Self.stillness {
+            // Not a finger that is being held.
+            leaveCursor()
+        }
+    }
+
+    private func leaveCursor() {
+        cursorIsDue?.cancel()
+        cursorIsDue = nil
+        cursorFinger = nil
+        cursorFrom = nil
+        guard movesCursor else { return }
+        movesCursor = false
+        showBlank(false)
+        onCursorUp()
+    }
+
+    /// The keys show nothing while they are a trackpad.
+    private func showBlank(_ isBlank: Bool) {
+        let views = planes.values.flatMap(\.keyViews.values)
+        UIView.animate(withDuration: 0.15, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+            for view in views { view.isBlank = isBlank }
         }
     }
 
@@ -336,6 +404,12 @@ final class KeysView: UIView {
     private func lift(_ touch: UITouch, types: Bool) {
         guard let held = touches.removeValue(forKey: touch) else { return }
         let start = TypingProbe.now()
+        if touch == cursorFinger {
+            let moved = movesCursor
+            leaveCursor()
+            // The space was not meant.
+            if moved { return }
+        }
         defer { TypingProbe.add(types ? "type" : "cancelled", held.key.id, 0, TypingProbe.now() - start) }
         // The key itself is typed like any tap on it, with all that follows from that.
         let choice = touch == menuFinger && !(menu.isOnFirst && KeyMenu.startsWithItself(held.key)) ? menu.text : nil
@@ -504,6 +578,15 @@ private final class KeyView: UIView {
     private var isAccent = false
 
     private var isPressed = false { didSet { if isPressed != oldValue { paint() } } }
+    /// While the keys are a trackpad.
+    var isBlank = false {
+        didSet {
+            guard isBlank != oldValue else { return }
+            label.alpha = isBlank ? 0 : 1
+            icon.alpha = isBlank ? 0 : 1
+            paint()
+        }
+    }
     private var pressedAt: CFTimeInterval = 0
 
     func press() {
@@ -633,7 +716,10 @@ private final class KeyView: UIView {
         let pressed = popsUp
             ? UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.315) : UIColor(white: 0.9, alpha: 1) }
             : UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.44) : UIColor(red: 197 / 255, green: 197 / 255, blue: 201 / 255, alpha: 1) }
-        if isAccent {
+        let blank = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 1, alpha: 0.095) : UIColor(red: 242 / 255, green: 242 / 255, blue: 247 / 255, alpha: 1) }
+        if isBlank {
+            face.backgroundColor = blank
+        } else if isAccent {
             face.backgroundColor = isPressed ? UIColor.systemBlue.withAlphaComponent(0.7) : .systemBlue
             label.textColor = .white
             icon.tintColor = .white

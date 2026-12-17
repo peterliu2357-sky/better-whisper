@@ -273,3 +273,27 @@ Two end-to-end tests touch both keyboards at the same points and compare what is
 **Still different.** iOS keeps other keyboards about 7 pt away from the sides of the closed phone held upright, so the menus of u, i, o and e are up to that much narrower there. Nothing can be drawn above our own keyboard, so the two rows of the menu of a are closer together than the system's.
 
 **Not known.** Other languages' keyboards order or add choices differently; only US English was compared.
+
+## 15. The space bar as a trackpad
+
+Measured with `bench/key-geometry/pad.py`; branch `feature/trackpad`. See [held](trackpad-now.png): the system first, then ours.
+
+| | What the system keyboard does, and ours now |
+|---|---|
+| When | the space bar held between 0.35 and 0.4 s (ours 0.375 s), while the finger strays no more than 17 pt. A shorter touch types a space, a longer one none |
+| Looks | the keys go blank within 0.15 s: 242,242,247 in the light, 74,74,74 in the dark |
+| How far | as far as a slow finger in points, not in letters. Faster goes further: 1.1 times at 107 pt a second, 1.6 at 275, 1.7 at 320, more than 2 at 530 |
+| Up and down | by lines of 20 pt, at the same rate; a short line in between does not lose the column |
+| Line ends | the cursor stops at them. At the start of the text what the finger does beyond is forgotten, so the way back begins at once |
+| Afterwards | the page stays: after a 5 on the 123 page, the next key is still a digit |
+
+An end-to-end test plays twelve holds and slides on both keyboards and looks where the next letter goes. In all four ways of holding the iPhone Duo slow slides end within one character of the system's, fast ones within two.
+
+**How it knows the text.** iOS tells a keyboard only the sentence around the cursor, and nothing beyond a line break. So when the finger wants to leave it, the cursor first goes to the end of what is known, where the app tells the next piece, and then to its place. That takes about 0.04 s for each piece, in which the cursor can be seen at that end.
+
+**Still different.**
+- No app tells a keyboard where it breaks a long line. Ours guesses, with text of the usual size across the whole screen, so going up or down inside a long paragraph ends near the system's place: 6 to 8 characters away in the test, further where the text is larger or its field narrower. Sideways ours goes on over such a break; the system stops there.
+- A flick of 40 pt in a tenth of a second takes the system's cursor almost twice as far as ours.
+- On the system keyboard a second finger selects text. iOS lets no other keyboard select.
+
+**Not known.** Whether the system gives a tap in the hand when it begins, which a simulator cannot show; ours gives a light one. Fields that tell nothing of their text: there ours moves as if all letters were an n.

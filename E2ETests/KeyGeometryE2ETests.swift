@@ -557,9 +557,11 @@ final class KeyGeometryE2ETests: XCTestCase {
     }
 
     /// Opens the field with this keyboard and returns its rows of keys.
-    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false, dark: Bool = false) throws -> [[CGRect]] {
+    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false, dark: Bool = false, asParagraphs: Bool = false) throws -> [[CGRect]] {
         host.terminate()
         host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0", "FIELD_DARK": dark ? "1" : "0"]
+        // In the size apps usually have, and with room for several lines.
+        if asParagraphs { host.launchEnvironment.merge(["FIELD_FONT": "17", "FIELD_HEIGHT": "110"]) { $1 } }
         host.launch()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
         Thread.sleep(forTimeInterval: 2)
@@ -571,6 +573,47 @@ final class KeyGeometryE2ETests: XCTestCase {
         let rows = try read("\(keyboard.hasPrefix("com") ? "ours" : "system")-letters")
         try findTheTurn(rows)
         return rows
+    }
+
+    /// The space bar, held, moves the cursor: as far as the finger goes, further when it is fast, and by lines.
+    /// Where the cursor is shows in where the next letter goes.
+    func testHoldingSpaceMovesTheCursorAsOnTheSystemKeyboard() throws {
+        let line = "the quick brown fox jumps over it and on", lines = "one two three four\nfive six\nseven eight nine ten"
+        // The name, the text, how long the space bar is held, where the finger goes then, and how long that takes.
+        let cases: [(String, String, Double, CGVector?, Double)] = [
+            ("a short touch", line, 0.3, nil, 0), ("held", line, 1, nil, 0),
+            ("slowly", line, 0.8, CGVector(dx: -80, dy: 0), 2), ("at once", line, 0.45, CGVector(dx: -60, dy: 0), 0.6),
+            ("fast", line, 0.8, CGVector(dx: -100, dy: 0), 0.4), ("faster", line, 0.8, CGVector(dx: -110, dy: 0), 0.2),
+            ("beyond the start", line, 0.8, CGVector(dx: -220, dy: 0), 0.4), ("emoji", "one \u{1F600} two \u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467} three", 0.8, CGVector(dx: -100, dy: 0), 1.5),
+            ("a line up", lines, 0.8, CGVector(dx: 0, dy: -20), 0.8), ("two lines up", lines, 0.8, CGVector(dx: 0, dy: -41), 0.8),
+            ("a broken line up", "the quick brown fox jumps over it and on to the next one as if it was not tired of it at all, then it stops and looks around for another", 0.8, CGVector(dx: 0, dy: -20), 0.8),
+            ("beyond the start of a line", lines, 0.8, CGVector(dx: -170, dy: 0), 0.4),
+        ]
+        var places: [[String: Int]] = [[:], [:]]
+        for (index, keyboard) in ["en_US", "com.peterliu.wisper.keyboard"].enumerated() {
+            for (name, text, seconds, way, takes) in cases {
+                let rows = try show(keyboard, text: text, asParagraphs: true)
+                let space = point(" ", rows), before = field.stringValue
+                let pixels = try hold(space, "\(index == 0 ? "system" : "ours")-space \(name)", for: seconds, then: way.map { CGPoint(x: space.x + $0.dx, y: space.y + $0.dy) }, taking: takes)
+                if name == "held" || name == "slowly" {
+                    for key in [rows[1][4], rows[0][0], rows[2][0], rows[2].last!, rows[3].last!] {
+                        let colour = pixels.colour(CGPoint(x: key.minX + 6, y: key.midY)), (drawn, _) = pixels.drawing(on: key)
+                        XCTAssertNil(drawn, "\(held) \(name): the keys are not blank")
+                        for (a, b) in zip(colour, [242, 242, 247]) { XCTAssertEqual(Double(a), Double(b), accuracy: 3, "\(held) \(name): the colour of blank keys is \(colour)") }
+                    }
+                }
+                XCTAssertEqual(field.stringValue, name == "a short touch" ? before + " " : before, "\(held) \(name)")
+                let held = field.stringValue
+                try tap(point("x", rows))
+                let after = field.stringValue
+                XCTAssertEqual(after.count, held.count + 1, "\(held) \(name): the next letter")
+                places[index][name] = held.count - held.commonPrefix(with: after).count
+            }
+        }
+        E2E.note("\(held) space: " + cases.map { "\($0.0): \(places[0][$0.0]!) \(places[1][$0.0]!)" }.joined(separator: ", "))
+        // No app tells where it breaks a line, so there ours comes only near.
+        // The same fast slide takes the system's own cursor two or three characters further one time than another.
+        for (name, its) in places[0] { XCTAssertEqual(Double(places[1][name]!), Double(its), accuracy: name.hasPrefix("fast") ? 3 : (name == "a broken line up" ? 12 : 1), "\(held) \(name): characters from the end") }
     }
 
     /// The keys on the screen, row by row: the white boxes of the four lowest rows.
@@ -624,18 +667,19 @@ final class KeyGeometryE2ETests: XCTestCase {
     private func tap(_ point: CGPoint) throws { try play([point]) }
 
     /// The screen while a key is held, or at the end of the slide that follows.
-    private func hold(_ point: CGPoint, _ name: String, for seconds: Double = 0.45, then end: CGPoint? = nil) throws -> Pixels {
+    private func hold(_ point: CGPoint, _ name: String, for seconds: Double = 0.45, then end: CGPoint? = nil, taking slide: Double = 0.4) throws -> Pixels {
         let number = display.index == 0 ? 0 : try XCTUnwrap(XCUIScreen.screens[display.index].value(forKey: "displayID") as? Int)
-        let touch = FastTouch(point: turn(point, display.size), down: 0, up: seconds + (end == nil ? 0 : 0.8)), done = DispatchSemaphore(value: 0)
+        let touch = FastTouch(point: turn(point, display.size), down: 0, up: seconds + (end == nil ? 0 : slide + 0.4)), done = DispatchSemaphore(value: 0)
         if let end {
             touch.end = turn(end, display.size)
             touch.slides = seconds
+            touch.takes = slide
         }
         DispatchQueue.global().async {
             try? FastTouches.play([touch], onDisplay: Int64(number))
             done.signal()
         }
-        Thread.sleep(forTimeInterval: end != nil ? seconds + 0.5 : (seconds > 0.5 ? seconds - 0.1 : 0.2))
+        Thread.sleep(forTimeInterval: end != nil ? seconds + slide + 0.1 : (seconds > 0.5 ? seconds - 0.1 : 0.2))
         let shot = XCUIScreen.screens[display.index].screenshot()
         done.wait()
         try? shot.pngRepresentation.write(to: URL(fileURLWithPath: "\(E2E.directory)/pressed-\(name).png"))
