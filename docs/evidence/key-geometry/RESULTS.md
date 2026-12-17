@@ -319,3 +319,28 @@ A finger lands 2, 8 or 14 pt before the border of two keys and lifts beyond it:
 **Still different.** A finger that goes to another key and comes back over the border within the same touch: ours then goes by the distance from where it changed, the system at times by something else. From 30 pt on the system may read a slide as a swiped word. Sliding from the space bar onto return types nothing there, and a space here.
 
 **Not known.** How far Peter's thumbs roll. A simulator has no thumbs.
+
+**Sentences typed by rolling thumbs.** Letters wrong with corrections off, closed and upright, 8 to 12 pt of roll to the left while lifting (`thumbs.py`, true timing):
+
+| Where the thumb lands | Before | Now | System |
+|---|---|---|---|
+| spread by 8 pt, rolls 12 | 15 of 462 | 1 | 1 |
+| 6 pt left, spread by 8, rolls 8 | 29 of 462 | 0 | 10 |
+| 12 pt left, spread by 10, rolls 8 | 85 of 462 | 26 | 14 |
+| always 22 pt left, rolls 8 | 95 of 154 | 11 | 3 |
+
+The last two rows are what is left: the system seems to get used to a thumb that always lands to one side.
+
+## 17. The first key after a field gets the cursor
+
+Taps on g every 40 ms, all the time, while a field is left and entered again (`first.py`; milliseconds from the field getting the cursor to the first letter, eleven times each, closed and upright, our keyboard still running):
+
+| | Middle value | Range |
+|---|---|---|
+| System | 249 | 217 to 292 |
+| Ours before | 382 | 350 to 400 |
+| Ours now | 264 | 214 to 265 |
+
+**Cause.** The keys come up with an animation of 0.2 s, and an animated view takes no touches unless it is told to. Now it is told to. No letter was lost after the first one in any of them.
+
+**From nothing.** With our process ended before, the first letter comes 936 to 953 ms after the cursor (four times). That includes iOS starting the process; what a bare extension takes in this test was not measured.
