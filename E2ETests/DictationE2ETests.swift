@@ -1183,6 +1183,57 @@ final class DictationE2ETests: E2ECase {
         XCTAssertFalse(key("space").exists, "Back in the first app the keys were shown again")
     }
 
+    /// Off by default, and then nothing of what is typed is kept. On, it counts every key typed in any app.
+    func testTypingIsRecordedOnlyWhileTheUserWantsIt() {
+        app.activate()
+        let record = app.switches["record-typing"].firstMatch, clear = app.buttons["clear-typing"].firstMatch
+        func turn(_ on: Bool) {
+            // The row is wide; only its switch, at the right end, turns it.
+            XCTAssertTrue(record.waitForExistence(timeout: 10))
+            let inner = record.switches.firstMatch
+            (inner.exists ? inner : record).tap()
+            Thread.sleep(forTimeInterval: 0.7)
+            XCTAssertEqual(record.stringValue, on ? "1" : "0", "The switch did not turn")
+            XCTAssertEqual(clear.exists, on)
+        }
+        func openHome() {
+            app.activate()
+            for _ in 0..<6 where !(record.exists && record.isHittable) { app.swipeUp(velocity: .slow) }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        func type(_ ids: [String]) {
+            let (reminders, _) = focusRemindersField()
+            showStrip(in: reminders)
+            showKeys(true)
+            for id in ids { key(id).tap() }
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        addTeardownBlock { [self] in
+            if record.exists, record.stringValue == "1" { turn(false) }
+            if expandButton.exists, expandButton.stringValue == "expanded" { expandButton.tap() }
+        }
+        openHome()
+        XCTAssertEqual(record.stringValue, "0", "Recording is on without anybody having asked for it")
+        type(["c", "a", "t"])
+        openHome()
+        turn(true)
+        XCTAssertEqual(clear.label, "Clear 0 recorded keys", "Keys were kept while recording was off")
+        type(["d", "o", "g", "delete"])
+        openHome()
+        XCTAssertEqual(clear.label, "Clear 4 recorded keys")
+        clear.tap()
+        Thread.sleep(forTimeInterval: 0.5)
+        XCTAssertEqual(clear.label, "Clear 0 recorded keys")
+        type(["s", "o"])
+        openHome()
+        XCTAssertEqual(clear.label, "Clear 2 recorded keys", "After clearing, recording goes on")
+        turn(false)
+        type(["n", "o"])
+        openHome()
+        turn(true)
+        XCTAssertEqual(clear.label, "Clear 0 recorded keys", "Turning it off did not delete the keys, or did not stop the recording")
+    }
+
     /// After a dictation the bar is what it was before it: no Undo (cancel covers a dictation gone wrong,
     /// the delete key covers edits), and its keys all there, on screen and apart from each other.
     func testNoUndoAfterADictation() {

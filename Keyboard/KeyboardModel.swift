@@ -102,6 +102,11 @@ final class KeyboardModel: ObservableObject {
     private var store: SharedStore?
     private var statusObserver: DarwinNotifier?
     private var poll: StatusWatch?
+    /// Only there while the user has typing recorded.
+    private(set) var recorder: StrokeRecorder? {
+        didSet { if (recorder == nil) != (oldValue == nil) { recorderChanged() } }
+    }
+    var recorderChanged: () -> Void = {}
     private var levelPoll: Timer?
     /// The text before the cursor as these keys have left it. The app being typed into hears of every key
     /// a moment later and reports back later still, so while someone types, what it says is old.
@@ -173,6 +178,7 @@ final class KeyboardModel: ObservableObject {
     }
 
     func stop() {
+        recorder?.write()
         statusObserver = nil
         poll?.stop()
         poll = nil
@@ -509,6 +515,7 @@ final class KeyboardModel: ObservableObject {
         // Only what is different is announced: the bar draws itself again each time.
         let latest = store.status
         if status != latest { status = latest }
+        if store.recordsKeyStrokes != (recorder != nil) { recorder = recorder == nil ? StrokeRecorder(store: store) : nil }
         pollLevels(status.phase == .recording)
         if let since = presumedDeadSince, let heartbeat = store.heartbeat, heartbeat > since {
             // It was only stalled. What it says counts again.

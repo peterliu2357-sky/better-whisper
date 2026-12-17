@@ -18,6 +18,9 @@ final class KeysView: UIView {
     var onCursorUp: () -> Void = {}
     /// A finger went down on a key: the moment for the click.
     var onKeyDown: () -> Void = {}
+    /// Every key with the place of its finger. Nil unless the user has typing recorded.
+    var onStroke: ((KeyStroke) -> Void)?
+    private var strokeBefore: TimeInterval?
 
     /// The keys of one layer. They are made once and then only shown and hidden: making thirty views
     /// while someone is typing takes longer than the next finger does to come down.
@@ -65,6 +68,8 @@ final class KeysView: UIView {
         var view: KeyView?
         /// Shift, the layer keys and delete act when the finger goes down, not when it lifts.
         var hasActed: Bool
+        /// For the record of typing: where and when the finger came down, and the key the fixed grid has there.
+        var landed: (point: CGPoint, at: TimeInterval, grid: String)?
     }
 
     /// How tall the four rows are on a screen of this size.
@@ -212,14 +217,19 @@ final class KeysView: UIView {
     // MARK: Touches
 
     private func key(at point: CGPoint) -> KeyboardKey? {
+        let key = gridKey(at: point)
+        guard let layerShown, layerShown == .letters, let plane = planes[layerShown], let key, let target = plane.targets[key.id], let word = word(),
+              let meant = targets?.key(at: point, in: target, among: plane.allTargets, after: word), meant.symbol != target.symbol else { return key }
+        return plane.rows.joined().first { plane.targets[$0.id]?.symbol == meant.symbol }
+    }
+
+    /// The key whose cell this is, whatever was typed before.
+    private func gridKey(at point: CGPoint) -> KeyboardKey? {
         guard let layerShown, let plane = planes[layerShown], !plane.slots.isEmpty else { return nil }
         // Above the first row or below the last still means that row: fingers are not precise.
         let row = plane.borders.filter { $0 <= point.y }.count
         // Beside a short row, the nearest key of it.
-        let key = plane.slots[min(row, plane.slots.count - 1)].min { distance(point.x, to: $0.frame) < distance(point.x, to: $1.frame) }?.key
-        guard layerShown == .letters, let key, let target = plane.targets[key.id], let word = word(),
-              let meant = targets?.key(at: point, in: target, among: plane.allTargets, after: word), meant.symbol != target.symbol else { return key }
-        return plane.rows.joined().first { plane.targets[$0.id]?.symbol == meant.symbol }
+        return plane.slots[min(row, plane.slots.count - 1)].min { distance(point.x, to: $0.frame) < distance(point.x, to: $1.frame) }?.key
     }
 
     private func distance(_ x: CGFloat, to frame: CGRect) -> CGFloat {
@@ -237,6 +247,10 @@ final class KeysView: UIView {
             guard let key = key(at: touch.location(in: self)) else { continue }
             defer { TypingProbe.add("down", key.id, start - touch.timestamp, TypingProbe.now() - start) }
             var held = Held(key: key, view: keyView(key), hasActed: false)
+            if onStroke != nil {
+                let point = touch.location(in: self)
+                held.landed = (point, touch.timestamp, gridKey(at: point)?.id ?? key.id)
+            }
             switch key.action {
             case .delete:
                 held.hasActed = true
@@ -276,7 +290,8 @@ final class KeysView: UIView {
             guard let key = key(at: touch.location(in: self)), key.id != held.key.id else { continue }
             guard isCharacter(key) else { continue }
             held.view?.release(now: true)
-            let next = Held(key: key, view: keyView(key), hasActed: false)
+            var next = Held(key: key, view: keyView(key), hasActed: false)
+            if let landed = held.landed { next.landed = (landed.point, landed.at, gridKey(at: touch.location(in: self))?.id ?? key.id) }
             touches[touch] = next
             press(next)
             menuComes(for: touch, on: next)
@@ -423,6 +438,16 @@ final class KeysView: UIView {
         }
         held.view?.release(now: false)
         bubble.leave()
+        if types { tell(held, touch) }
+    }
+
+    private func tell(_ held: Held, _ touch: UITouch) {
+        guard let onStroke, let landed = held.landed, let view = held.view else { return }
+        let face = frameOfKey(view), up = touch.location(in: self)
+        func fromMiddle(_ point: CGPoint) -> CGPoint { CGPoint(x: point.x - face.midX, y: point.y - face.midY) }
+        onStroke(KeyStroke(key: held.key.id, grid: landed.grid, down: fromMiddle(landed.point), up: fromMiddle(up),
+                           since: strokeBefore.map { landed.at - $0 }, held: max(0, touch.timestamp - landed.at)))
+        strokeBefore = landed.at
     }
 
     /// VoiceOver and Switch Control activate a key without touching it.
