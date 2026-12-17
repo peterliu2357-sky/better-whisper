@@ -149,6 +149,23 @@ final class KeyboardViewController: UIInputViewController {
         if let own = languages.firstIndex(where: { $0 == attributes?["PrimaryLanguage"] as? String }) { languages.remove(at: own) }
         keys.endings = WebEndings(region: Locale.current.region?.identifier, languages: languages)
         keys.prepareLayers()
+        prepareCorrections()
+    }
+
+    private var correctionsArePrepared = false
+
+    /// The dictionary takes a moment to open, so it is asked its first words while nobody is typing yet.
+    private func prepareCorrections() {
+        guard !correctionsArePrepared else { return }
+        correctionsArePrepared = true
+        let corrector = Corrector(words: phoneDictionary())
+        _ = TypingProbe.measure("dictionary") { corrector.correction(of: "keyboadr") }
+        model.corrector = corrector
+        // The user's own text replacements, and the names in their contacts.
+        requestSupplementaryLexicon { [weak self] lexicon in
+            let entries = Dictionary(lexicon.entries.map { ($0.userInput.lowercased(), $0.documentText) }) { first, _ in first }
+            DispatchQueue.main.async { self?.model.corrector?.lexicon = entries }
+        }
     }
 
     override func textDidChange(_ textInput: UITextInput?) {

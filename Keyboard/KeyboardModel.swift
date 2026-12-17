@@ -188,7 +188,7 @@ final class KeyboardModel: ObservableObject {
         guard deleteRepeat == nil else { return }
         tick()
         typing.deleteWasPressed()
-        delete(1)
+        if !takeCorrectionBack() { delete(1) }
         deleteStep = 0
         deleteOwed = 0
         deleteDue = Date()
@@ -383,6 +383,7 @@ final class KeyboardModel: ObservableObject {
     /// The text goes out first; the keys and the log come after it.
     func keyTapped(_ action: KeyAction) {
         if case .returnKey = action, !returnIsEnabled { return }
+        let correction = correct(atThe: action)
         var next = typing
         let edits = next.tap(action, before: before, capitalization: capitalization, punctuation: punctuation, now: Date())
         for edit in edits {
@@ -393,7 +394,44 @@ final class KeyboardModel: ObservableObject {
         }
         if case .returnKey = action { insert("\n") }
         typing = next
+        if let correction, let before { corrected = (correction, before) }
         if case .returnKey = action { store?.log(.keyboard, "key return (\(returnKey.rawValue))") }
+    }
+
+    // MARK: Corrections
+
+    /// Knows what a mistyped word was meant to be. Without it words stay as they are.
+    var corrector: Corrector?
+    /// The correction made where the last word ended, and the text right after it.
+    private var corrected: (Corrector.Correction, text: String)?
+
+    /// A key that ends a word corrects it first.
+    private func correct(atThe action: KeyAction) -> Corrector.Correction? {
+        switch action {
+        case .space, .returnKey: break
+        case .character(let text), .text(let text): guard Corrector.endsWord(text) else { return nil }
+        default: return nil
+        }
+        // This word may show that the correction of the last one was half of a mistake: "thed og".
+        let last = corrected?.0
+        corrected = nil
+        guard fieldIsProse, let corrector, let before,
+              let correction = (TypingProbe.measure("correct") { corrector.correction(of: String(before.suffix(80)), after: last) }) else { return nil }
+        delete(correction.typed.count)
+        insert(correction.meant)
+        return correction
+    }
+
+    /// Delete right after a correction takes it back, and that word is not corrected again.
+    private func takeCorrectionBack() -> Bool {
+        guard let (correction, text) = corrected else { return false }
+        corrected = nil
+        guard before == text, let place = text.range(of: correction.meant, options: .backwards) else { return false }
+        delete(text.distance(from: place.lowerBound, to: text.endIndex))
+        insert(correction.typed)
+        for word in correction.typed.split(separator: " ") { corrector?.kept.insert(word.lowercased()) }
+        settleShift(for: before)
+        return true
     }
 
     /// The text or the cursor changed, or another field got the keyboard: the next letter may need a capital.
@@ -535,6 +573,7 @@ final class KeyboardModel: ObservableObject {
         if let result = store.takeResult(now: now) {
             store.log(.keyboard, "insert \(result.text.count) characters (keyboard \(instanceID.uuidString.prefix(4)))")
             insertText(result.text)
+            corrected = nil
             typed = nil
             settledFor = nil
         }
