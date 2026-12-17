@@ -40,14 +40,40 @@ private final class KeyboardField: UITextView, UITextViewDelegate {
         if let size = Double(environment["FIELD_FONT"] ?? "") { font = .systemFont(ofSize: size) }
         text = environment["FIELD_TEXT"] ?? ""
         delegate = self
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.becomeFirstResponder() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            self.becomeFirstResponder()
+            if environment["FIELD_REFOCUS"] == "1" { self.focusAgain() }
+        }
     }
+
+    /// Leaves the field and comes back to it, over and over, and writes down when it got the cursor and when the first
+    /// letter after that arrived: "12.345>12.678".
+    private func focusAgain() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            self.resignFirstResponder()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                self.text = ""
+                self.focusedAt = ProcessInfo.processInfo.systemUptime
+                self.becomeFirstResponder()
+                self.focusAgain()
+            }
+        }
+    }
+
+    private var focusedAt: TimeInterval?
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("not from a nib") }
 
     /// When the text changed and how long it was then, for the tests to read.
     func textViewDidChange(_ textView: UITextView) {
+        if environment["FIELD_REFOCUS"] == "1" {
+            guard let began = focusedAt else { return }
+            focusedAt = nil
+            changes.append(String(format: "%.3f>%.3f", began, ProcessInfo.processInfo.systemUptime))
+            accessibilityLabel = changes.joined(separator: " ")
+            return
+        }
         changes.append(String(format: "%.3f:%d", ProcessInfo.processInfo.systemUptime, text.count))
         accessibilityLabel = changes.joined(separator: " ")
     }

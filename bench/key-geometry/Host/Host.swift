@@ -49,10 +49,25 @@ final class LoggedField: UITextView, UITextViewDelegate {
         if let text = env["BENCH_TEXT"] { self.text = text }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             self.write("modes", UITextInputMode.activeInputModes.map { $0.value(forKey: "identifier") as? String ?? "?" }.joined(separator: " "))
+            self.write("focus", "")
             self.becomeFirstResponder()
+            if let every = Double(env["BENCH_REFOCUS"] ?? "") { self.focusAgain(every) }
         }
     }
     required init?(coder: NSCoder) { fatalError() }
+
+    /// Leaves the field and comes back to it, over and over, to see how soon the keyboard takes keys.
+    private func focusAgain(_ every: Double) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + every) {
+            self.resignFirstResponder()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                self.text = ""
+                self.write("focus", "")
+                self.becomeFirstResponder()
+                self.focusAgain(every)
+            }
+        }
+    }
 
     /// Brings up the keyboard asked for, whichever was used last.
     override var textInputMode: UITextInputMode? {

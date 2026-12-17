@@ -105,7 +105,8 @@ final class KeyboardViewController: UIInputViewController {
             keys.isHidden = !expanded
             return
         }
-        UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .curveEaseInOut]) {
+        // An animated view takes no touches unless it is told to, and people type before the keyboard is all there.
+        UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .curveEaseInOut, .allowUserInteraction]) {
             self.view.superview?.layoutIfNeeded()
             self.view.layoutIfNeeded()
         } completion: { _ in
