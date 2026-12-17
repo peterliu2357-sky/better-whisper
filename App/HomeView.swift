@@ -68,25 +68,6 @@ struct HomeView: View {
                     Text("If dictation misbehaves, send this log. It lists what the app and the keyboard did, with no audio and no transcribed text.\(recordsKeyStrokes ? " While typing is recorded, it also has the keys you typed." : "")")
                 }
 
-                Section {
-                    Toggle("Record typing diagnostics", isOn: $recordsKeyStrokes)
-                        .accessibilityIdentifier("record-typing")
-                        .onChange(of: recordsKeyStrokes) {
-                            SharedStore.appGroup.recordsKeyStrokes = recordsKeyStrokes
-                            readDiagnostics()
-                        }
-                    if recordsKeyStrokes {
-                        Button("Clear \(keyStrokes) recorded keys", role: .destructive) {
-                            SharedStore.appGroup.clearKeyStrokes()
-                            readDiagnostics()
-                        }
-                        .disabled(keyStrokes == 0)
-                        .accessibilityIdentifier("clear-typing")
-                    }
-                } footer: {
-                    Text("Helps find out why wrong letters come out. While this is on, the BetterWisper keyboard records which keys you type in any app, where your finger was and when, so what you wrote can be read from it. The last \(SharedStore.mostKeyStrokes) keys stay on this iPhone. Nobody gets them unless you share the diagnostics log. Turning this off deletes them.")
-                }
-
                 Section("Try it") {
                     Button(action: toggleRecording) {
                         Label(engine.state == .recording ? "Stop" : "Record", systemImage: engine.state == .recording ? "stop.circle.fill" : "mic.circle.fill")
@@ -118,6 +99,25 @@ struct HomeView: View {
                     #if DEBUG
                     if QuietField.isWanted { QuietField().frame(height: 44) }
                     #endif
+                }
+
+                Section {
+                    Toggle("Record typing diagnostics", isOn: $recordsKeyStrokes)
+                        .accessibilityIdentifier("record-typing")
+                        .onChange(of: recordsKeyStrokes) {
+                            SharedStore.appGroup.recordsKeyStrokes = recordsKeyStrokes
+                            readDiagnostics()
+                        }
+                    if recordsKeyStrokes {
+                        Button("Clear \(keyStrokes) recorded keys", role: .destructive) {
+                            SharedStore.appGroup.clearKeyStrokes()
+                            readDiagnostics()
+                        }
+                        .disabled(keyStrokes == 0)
+                        .accessibilityIdentifier("clear-typing")
+                    }
+                } footer: {
+                    Text("Helps find out why wrong letters come out. While this is on, the BetterWisper keyboard records which keys you type in any app, where your finger was and when, so what you wrote can be read from it. The last \(SharedStore.mostKeyStrokes) keys stay on this iPhone. Nobody gets them unless you share the diagnostics log. Turning this off deletes them.")
                 }
             }
             .navigationTitle("BetterWisper")

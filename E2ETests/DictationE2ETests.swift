@@ -1207,11 +1207,10 @@ final class DictationE2ETests: E2ECase {
             showKeys(true)
             for id in ids { key(id).tap() }
             Thread.sleep(forTimeInterval: 1.5)
+            // Left as the other tests expect them, while the keyboard is still on screen.
+            showKeys(false)
         }
-        addTeardownBlock { [self] in
-            if record.exists, record.stringValue == "1" { turn(false) }
-            if expandButton.exists, expandButton.stringValue == "expanded" { expandButton.tap() }
-        }
+        addTeardownBlock { if record.exists, record.stringValue == "1" { turn(false) } }
         openHome()
         XCTAssertEqual(record.stringValue, "0", "Recording is on without anybody having asked for it")
         type(["c", "a", "t"])

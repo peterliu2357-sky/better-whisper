@@ -278,6 +278,9 @@ final class FastTypingTests: XCTestCase {
         typist.roll(["e"])
         XCTAssertEqual(strokes, [])
         typist.keys.onStroke = { strokes.append($0) }
+        typist.keys.prepareLayers()
+        // Once the typing has paused, the keys go by what the app says is there.
+        typist.wait(0.5)
         typist.type("th")
         let e = typist.point("e"), r = typist.point("r"), between = CGPoint(x: (e.x + r.x) / 2 + 3, y: e.y + 2)
         typist.press("e", at: between)
