@@ -65,7 +65,7 @@ struct HomeView: View {
                     ShareLink("Share diagnostics log", item: diagnostics)
                         .accessibilityIdentifier("share-diagnostics")
                 } footer: {
-                    Text("If dictation misbehaves, send this log. It lists what the app and the keyboard did, with no audio and no transcribed text.\(recordsKeyStrokes ? " While typing is recorded, it also has the keys you typed." : "")")
+                    Text("If dictation misbehaves, send this log. It lists what the app and the keyboard did, with no audio and no transcribed text. While typing is recorded (the switch at the end of this page), it also has the keys you typed.")
                 }
 
                 Section("Try it") {
@@ -108,14 +108,13 @@ struct HomeView: View {
                             SharedStore.appGroup.recordsKeyStrokes = recordsKeyStrokes
                             readDiagnostics()
                         }
-                    if recordsKeyStrokes {
-                        Button("Clear \(keyStrokes) recorded keys", role: .destructive) {
-                            SharedStore.appGroup.clearKeyStrokes()
-                            readDiagnostics()
-                        }
-                        .disabled(keyStrokes == 0)
-                        .accessibilityIdentifier("clear-typing")
+                    // Always there: a list that changes length under the finger jumps, and takes the switch off the screen.
+                    Button("Clear \(keyStrokes) recorded keys", role: .destructive) {
+                        SharedStore.appGroup.clearKeyStrokes()
+                        readDiagnostics()
                     }
+                    .disabled(keyStrokes == 0)
+                    .accessibilityIdentifier("clear-typing")
                 } footer: {
                     Text("Helps find out why wrong letters come out. While this is on, the BetterWisper keyboard records which keys you type in any app, where your finger was and when, so what you wrote can be read from it. The last \(SharedStore.mostKeyStrokes) keys stay on this iPhone. Nobody gets them unless you share the diagnostics log. Turning this off deletes them.")
                 }

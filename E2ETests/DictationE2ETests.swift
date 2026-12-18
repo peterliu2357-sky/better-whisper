@@ -1193,12 +1193,17 @@ final class DictationE2ETests: E2ECase {
             let inner = record.switches.firstMatch
             (inner.exists ? inner : record).tap()
             Thread.sleep(forTimeInterval: 0.7)
+            // The page stays where it is, with the switch under the finger.
+            XCTAssertTrue(record.exists && record.isHittable, "Turning the switch moved it off the screen")
             XCTAssertEqual(record.stringValue, on ? "1" : "0", "The switch did not turn")
-            XCTAssertEqual(clear.exists, on)
+            if !on {
+                XCTAssertEqual(clear.label, "Clear 0 recorded keys", "Turning it off did not delete the keys")
+                XCTAssertFalse(clear.isEnabled)
+            }
         }
         func openHome() {
             app.activate()
-            for _ in 0..<6 where !(record.exists && record.isHittable) { app.swipeUp(velocity: .slow) }
+            for _ in 0..<6 where !(record.exists && record.isHittable && clear.exists && clear.isHittable) { app.swipeUp(velocity: .slow) }
             Thread.sleep(forTimeInterval: 1)
         }
         func type(_ ids: [String]) {
@@ -1231,6 +1236,9 @@ final class DictationE2ETests: E2ECase {
         openHome()
         turn(true)
         XCTAssertEqual(clear.label, "Clear 0 recorded keys", "Turning it off did not delete the keys, or did not stop the recording")
+        // Off again for the tests that follow, from where the switch is known to be in reach.
+        openHome()
+        turn(false)
     }
 
     /// After a dictation the bar is what it was before it: no Undo (cancel covers a dictation gone wrong,
