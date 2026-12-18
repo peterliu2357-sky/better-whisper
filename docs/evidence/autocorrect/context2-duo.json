@@ -1,0 +1,611 @@
+[
+{
+"typed": "were there any problems",
+"kind": "were",
+"meant": "",
+"system": "were there any problems",
+"ours_before": "we're there any problems"
+},
+{
+"typed": "were all the tickets sold",
+"kind": "were",
+"meant": "",
+"system": "were all the tickets sold",
+"ours_before": "we're all the tickets sold"
+},
+{
+"typed": "were the kids ok",
+"kind": "were",
+"meant": "",
+"system": "were the kids ok",
+"ours_before": "we're the kids ok"
+},
+{
+"typed": "were your parents there",
+"kind": "were",
+"meant": "",
+"system": "were your parents there",
+"ours_before": "we're your parents there"
+},
+{
+"typed": "were my keys in the car",
+"kind": "were",
+"meant": "",
+"system": "were my keys in the car",
+"ours_before": "we're my keys in the car"
+},
+{
+"typed": "were a lot of people there",
+"kind": "were",
+"meant": "",
+"system": "we're a lot of people there",
+"ours_before": "we're a lot of people there"
+},
+{
+"typed": "were so many people there",
+"kind": "were",
+"meant": "",
+"system": "we're so many people there",
+"ours_before": "we're so many people there"
+},
+{
+"typed": "were you there",
+"kind": "were",
+"meant": "",
+"system": "were you there",
+"ours_before": "were you there"
+},
+{
+"typed": "were they late",
+"kind": "were",
+"meant": "",
+"system": "were they late",
+"ours_before": "were they late"
+},
+{
+"typed": "were going to be late",
+"kind": "were",
+"meant": "",
+"system": "we're going to be late",
+"ours_before": "we're going to be late"
+},
+{
+"typed": "were almost done",
+"kind": "were",
+"meant": "",
+"system": "we're almost done",
+"ours_before": "we're almost done"
+},
+{
+"typed": "were both of them there",
+"kind": "were",
+"meant": "",
+"system": "were both of them there",
+"ours_before": "were both of them there"
+},
+{
+"typed": "were not coming",
+"kind": "were",
+"meant": "",
+"system": "we're not coming",
+"ours_before": "we're not coming"
+},
+{
+"typed": "were here now",
+"kind": "were",
+"meant": "",
+"system": "we're here now",
+"ours_before": "we're here now"
+},
+{
+"typed": "well let me think",
+"kind": "well",
+"meant": "",
+"system": "well let me think",
+"ours_before": "we'll let me think"
+},
+{
+"typed": "well never mind",
+"kind": "well",
+"meant": "",
+"system": "we'll never mind",
+"ours_before": "we'll never mind"
+},
+{
+"typed": "well come on",
+"kind": "well",
+"meant": "",
+"system": "well come on",
+"ours_before": "we'll come on"
+},
+{
+"typed": "well look at that",
+"kind": "well",
+"meant": "",
+"system": "well look at that",
+"ours_before": "we'll look at that"
+},
+{
+"typed": "well tell me about it",
+"kind": "well",
+"meant": "",
+"system": "well tell me about it",
+"ours_before": "we'll tell me about it"
+},
+{
+"typed": "well wait a minute",
+"kind": "well",
+"meant": "",
+"system": "we'll wait a minute",
+"ours_before": "we'll wait a minute"
+},
+{
+"typed": "well just say it",
+"kind": "well",
+"meant": "",
+"system": "well just say it",
+"ours_before": "we'll just say it"
+},
+{
+"typed": "well see you later",
+"kind": "well",
+"meant": "",
+"system": "we'll see you later",
+"ours_before": "we'll see you later"
+},
+{
+"typed": "well also need milk",
+"kind": "well",
+"meant": "",
+"system": "well also need milk",
+"ours_before": "we'll also need milk"
+},
+{
+"typed": "well thanks anyway",
+"kind": "well",
+"meant": "",
+"system": "well thanks anyway",
+"ours_before": "well thanks anyway"
+},
+{
+"typed": "well ok then",
+"kind": "well",
+"meant": "",
+"system": "well ok then",
+"ours_before": "well ok then"
+},
+{
+"typed": "well i think so",
+"kind": "well",
+"meant": "",
+"system": "well I think so",
+"ours_before": "well I think so"
+},
+{
+"typed": "well that was fun",
+"kind": "well",
+"meant": "",
+"system": "well that was fun",
+"ours_before": "well that was fun"
+},
+{
+"typed": "well do it tomorrow",
+"kind": "well",
+"meant": "",
+"system": "well do it tomorrow",
+"ours_before": "we'll do it tomorrow"
+},
+{
+"typed": "well probably be late",
+"kind": "well",
+"meant": "",
+"system": "we'll probably be late",
+"ours_before": "we'll probably be late"
+},
+{
+"typed": "well have to see",
+"kind": "well",
+"meant": "",
+"system": "we'll have to see",
+"ours_before": "we'll have to see"
+},
+{
+"typed": "well be there at six",
+"kind": "well",
+"meant": "",
+"system": "we'll be there at six",
+"ours_before": "we'll be there at six"
+},
+{
+"typed": "in its early stages",
+"kind": "its",
+"meant": "",
+"system": "in its early stages",
+"ours_before": "in it's early stages"
+},
+{
+"typed": "on its very first day",
+"kind": "its",
+"meant": "",
+"system": "on its very first day",
+"ours_before": "on it's very first day"
+},
+{
+"typed": "its only purpose is",
+"kind": "its",
+"meant": "",
+"system": "it's only purpose is",
+"ours_before": "it's only purpose is"
+},
+{
+"typed": "at its best",
+"kind": "its",
+"meant": "",
+"system": "at its best",
+"ours_before": "at its best"
+},
+{
+"typed": "its good side",
+"kind": "its",
+"meant": "",
+"system": "it's good side",
+"ours_before": "it's good side"
+},
+{
+"typed": "its true value",
+"kind": "its",
+"meant": "",
+"system": "it's true value",
+"ours_before": "it's true value"
+},
+{
+"typed": "its important role",
+"kind": "its",
+"meant": "",
+"system": "it's important role",
+"ours_before": "it's important role"
+},
+{
+"typed": "its own way",
+"kind": "its",
+"meant": "",
+"system": "its own way",
+"ours_before": "its own way"
+},
+{
+"typed": "the company and its people",
+"kind": "its",
+"meant": "",
+"system": "the company and its people",
+"ours_before": "the company and its people"
+},
+{
+"typed": "its about time",
+"kind": "its",
+"meant": "",
+"system": "it's about time",
+"ours_before": "it's about time"
+},
+{
+"typed": "its not here",
+"kind": "its",
+"meant": "",
+"system": "it's not here",
+"ours_before": "it's not here"
+},
+{
+"typed": "its all over",
+"kind": "its",
+"meant": "",
+"system": "it's all over",
+"ours_before": "it's all over"
+},
+{
+"typed": "its pretty design",
+"kind": "its",
+"meant": "",
+"system": "it's pretty design",
+"ours_before": "it's pretty design"
+},
+{
+"typed": "its real name",
+"kind": "its",
+"meant": "",
+"system": "it's real name",
+"ours_before": "its real name"
+},
+{
+"typed": "a life of its own",
+"kind": "its",
+"meant": "",
+"system": "a life of its own",
+"ours_before": "a life of its own"
+},
+{
+"typed": "its great success",
+"kind": "its",
+"meant": "",
+"system": "it's great success",
+"ours_before": "it's great success"
+},
+{
+"typed": "its just a phase",
+"kind": "its",
+"meant": "",
+"system": "it's just a phase",
+"ours_before": "it's just a phase"
+},
+{
+"typed": "its time to go",
+"kind": "its",
+"meant": "",
+"system": "it's time to go",
+"ours_before": "it's time to go"
+},
+{
+"typed": "its like magic",
+"kind": "its",
+"meant": "",
+"system": "it's like magic",
+"ours_before": "it's like magic"
+},
+{
+"typed": "its been a while",
+"kind": "its",
+"meant": "",
+"system": "it's been a while",
+"ours_before": "it's been a while"
+},
+{
+"typed": "every dog has its day",
+"kind": "its",
+"meant": "",
+"system": "every dog has its day",
+"ours_before": "every dog has its day"
+},
+{
+"typed": "its no big deal",
+"kind": "its",
+"meant": "",
+"system": "it's no big deal",
+"ours_before": "it's no big deal"
+},
+{
+"typed": "its already late",
+"kind": "its",
+"meant": "",
+"system": "it's already late",
+"ours_before": "it's already late"
+},
+{
+"typed": "its done",
+"kind": "its",
+"meant": "",
+"system": "it's done",
+"ours_before": "it's done"
+},
+{
+"typed": "ill be late",
+"kind": "ill",
+"meant": "",
+"system": "I'll be late",
+"ours_before": "I'll be late"
+},
+{
+"typed": "i was ill all week",
+"kind": "ill",
+"meant": "",
+"system": "I was ill all week",
+"ours_before": "I was ill all week"
+},
+{
+"typed": "ill never tell",
+"kind": "ill",
+"meant": "",
+"system": "I'll never tell",
+"ours_before": "I'll never tell"
+},
+{
+"typed": "she felt ill and went home",
+"kind": "ill",
+"meant": "",
+"system": "she felt ill and went home",
+"ours_before": "she felt ill and went home"
+},
+{
+"typed": "ill call you",
+"kind": "ill",
+"meant": "",
+"system": "I'll call you",
+"ours_before": "I'll call you"
+},
+{
+"typed": "ill health",
+"kind": "ill",
+"meant": "",
+"system": "I'll health",
+"ours_before": "ill health"
+},
+{
+"typed": "ill take it",
+"kind": "ill",
+"meant": "",
+"system": "I'll take it",
+"ours_before": "I'll take it"
+},
+{
+"typed": "id rather not",
+"kind": "id",
+"meant": "",
+"system": "I'd rather not",
+"ours_before": "I'd rather not"
+},
+{
+"typed": "show me your id",
+"kind": "id",
+"meant": "",
+"system": "show me your id",
+"ours_before": "show me your id"
+},
+{
+"typed": "id love to",
+"kind": "id",
+"meant": "",
+"system": "I'd love to",
+"ours_before": "I'd love to"
+},
+{
+"typed": "my id is in the car",
+"kind": "id",
+"meant": "",
+"system": "my id is in the car",
+"ours_before": "my id is in the car"
+},
+{
+"typed": "id say so",
+"kind": "id",
+"meant": "",
+"system": "I'd say so",
+"ours_before": "I'd say so"
+},
+{
+"typed": "id be happy to",
+"kind": "id",
+"meant": "",
+"system": "I'd be happy to",
+"ours_before": "I'd be happy to"
+},
+{
+"typed": "id have to check",
+"kind": "id",
+"meant": "",
+"system": "I'd have to check",
+"ours_before": "I'd have to check"
+},
+{
+"typed": "google it",
+"kind": "misc",
+"meant": "",
+"system": "google it",
+"ours_before": "Google it"
+},
+{
+"typed": "fine china",
+"kind": "misc",
+"meant": "",
+"system": "fine china",
+"ours_before": "fine China"
+},
+{
+"typed": "an august day",
+"kind": "misc",
+"meant": "",
+"system": "an august day",
+"ours_before": "an August day"
+},
+{
+"typed": "a may day",
+"kind": "misc",
+"meant": "",
+"system": "a May Day",
+"ours_before": "a may day"
+},
+{
+"typed": "march on",
+"kind": "misc",
+"meant": "",
+"system": "march on",
+"ours_before": "march on"
+},
+{
+"typed": "polish the table",
+"kind": "misc",
+"meant": "",
+"system": "polish the table",
+"ours_before": "polish the table"
+},
+{
+"typed": "turkey for dinner",
+"kind": "misc",
+"meant": "",
+"system": "turkey for dinner",
+"ours_before": "turkey for dinner"
+},
+{
+"typed": "in japan",
+"kind": "misc",
+"meant": "",
+"system": "in Japan",
+"ours_before": "in Japan"
+},
+{
+"typed": "i am french",
+"kind": "misc",
+"meant": "",
+"system": "I am French",
+"ours_before": "I am French"
+},
+{
+"typed": "speak english",
+"kind": "misc",
+"meant": "",
+"system": "speak English",
+"ours_before": "speak English"
+},
+{
+"typed": "on monday",
+"kind": "misc",
+"meant": "",
+"system": "on Monday",
+"ours_before": "on Monday"
+},
+{
+"typed": "next april",
+"kind": "misc",
+"meant": "",
+"system": "next April",
+"ours_before": "next April"
+},
+{
+"typed": "us and them",
+"kind": "misc",
+"meant": "",
+"system": "is and them",
+"ours_before": "us and them"
+},
+{
+"typed": "the us team",
+"kind": "misc",
+"meant": "",
+"system": "the us team",
+"ours_before": "the us team"
+},
+{
+"typed": "it is ok",
+"kind": "misc",
+"meant": "",
+"system": "it is ok",
+"ours_before": "it is ok"
+},
+{
+"typed": "no am not",
+"kind": "misc",
+"meant": "",
+"system": "no am not",
+"ours_before": "no am not"
+},
+{
+"typed": "pm me",
+"kind": "misc",
+"meant": "",
+"system": "pm me",
+"ours_before": "pm me"
+},
+{
+"typed": "the tv is on",
+"kind": "misc",
+"meant": "",
+"system": "the tv is on",
+"ours_before": "the tv is on"
+}
+]

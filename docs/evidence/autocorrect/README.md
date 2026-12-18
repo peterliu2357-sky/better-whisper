@@ -25,15 +25,70 @@ What the rules do now, each checked against these two files in `CorrectorTests`:
   dictionary cannot say what a name is: it has `Nad`, `Btu` and 119 more of the 3769 one-slip typos of the 400
   commonest words with a capital.
 - About 60 abbreviations (`cto`, `atm`, `ide`, `mit`, `thu`) stay as typed.
-- In a word of three letters or fewer, only what a finger does by itself is corrected: a neighbouring key, two
-  letters swapped, one doubled or left out. `thu` is not `the`, `teh` still is.
-- A word with a letter three times in a row stays (`heyyy`, `plsss`), and so does `okayy`.
+- A word with a letter three times in a row stays (`heyyy`, `plsss`, also `beeen`): Apple's left 60 of 60.
+  With two at the end (`pleasee`, `thankss`) it is shortened; `okayy` and `yayy` stay.
 - `lets` gets its apostrophe where a sentence begins with it or a verb follows (`lets go`), not in `it lets me`.
-- A space is not moved into a name (`hi tim`), not out of a word that is right (`in ot`), and not where the
-  second word is two swapped letters after a word that is right (`the nwe phone` is `the new phone`).
+- A space is not moved into a name (`hi tim`), and not where the second word is a slip of its own after an
+  everyday word (`the nwe phone` is `the new phone`, `he rold` is not `her old`).
 
 Of those 3769 one-slip typos, 2657 became the word they came from before and 2705 do now; the 18 that no longer
 do are names (`tim`, `luke`) and stretched words (`heee`).
+
+## One slip per word, and slips around the space bar (2026-12-18)
+
+More lists from the same re-audit, each typed on Apple's keyboard on the iPhone Duo simulator; `system` is
+Apple's result, `ours_before` ours as of main 2f1107b (for `spaces` and `stretch` computed on the Mac):
+`sample-duo.json` (286 words with one slip each after a word that is right), `spaces-duo.json` (249 slips
+around the space bar, from their `out/spaces-apple.json`), `stretch-duo.json` (120 words said long or typed
+short, from `out/stretch-apple.json`) and `context2-duo.json` (87 phrases with were, well, its, ill, id).
+
+The rules that came out of them:
+
+- A letter too many in front of a word, after a word that is right: the word before is never changed. A letter
+  typed twice, or one of c v b n m (the thumb takes them along with the space), is dropped: `i nneed` is
+  `I need`, `the nbaby` is `the baby`. A key next to the one meant is dropped where four letters or more are
+  left (`it sagain`), otherwise both words stay (`give nme`, `no tyet`).
+- A space one key late is moved back: `trains hould`, `it hink`, `looksa mazing`.
+- A space one key early is moved only after a word that is none as typed, or where what is left is a long word
+  (`die dhalfway`, `a numbrella`).
+- A word of five letters or more is not cut to a shorter word by dropping its last letter (`fastr` is not
+  `fast`); it stays unless a longer reading wins.
+- `were`, `well` and `its` get their apostrophe where a sentence begins and not before the words where Apple's
+  leaves them (`were there any`, `well let me think`, `in its early stages`).
+
+Measured on the Mac with the Mac's dictionary (the iPhone's differs; single cases were checked in the
+simulator, the totals were not):
+
+| | main | now | Apple's |
+|---|---|---|---|
+| sample: came out as meant, of 286 | 205 | 228 | 245 |
+| sample: neither meant, nor as typed, nor Apple's | 33 | 6 | |
+| spaces: came out as meant, of 249 | 173 | 220 | 192 |
+| spaces: letter too many, word before changed, of 59 | | 0 | 0 |
+| spaces: letter too many, put right, of 59 | 19 | 54 | 47 |
+| spaces: space one key late, put right, of 30 | 21 | 27 | 27 |
+| 19,889 one-slip typos (their `bigscreen.py`): put right | 80.1% | 80.7% | |
+| same: left as typed | 14.5% | 15.3% | |
+| same: another word | 5.5% | 4.1% | |
+
+Of the 19,889, 112 that main put right are no longer (66 of them have a letter three times and stay, as on
+Apple's), and 237 are new. 13 that main left or put right now become another word: most are a space one key
+early after an everyday word, where the letter is now dropped (`a tthe` gives `a the`, `the nback` gives
+`the back`, `i nfront` gives `I front`), and `thei` gives `the`, `toa` gives `to`, `the aby` gives `the any`,
+`the tarden` gives `the trade`, `i stoo` gives `I stop`.
+
+### Open after this change
+
+- Missed corrections: Apple's puts right about 6 points more of one-slip typos (a missing space, a wrong first
+  letter, a dropped letter: `mesage`, `thanks fo`, `keyson`).
+- Still neither meant nor as typed in the sample: `thanks fo` (thanks of), `it grets` (it great), `the neach`
+  (the each), `keyson` (key son), `i rtried` (I retried), `the dotor` (the door). All but `the neach` are as
+  on main.
+- A space one key late after a word that stays a word still changes that word, as on Apple's: `feels uch`
+  gives `feel such`.
+- `web ooked` gives `web looked` (Apple's: `we booked`).
+- Doubled last letter: Apple's leaves `heyy` and `nicee` and what it has learned; ours shortens them.
+- `ask okk` gives `ask on`.
 
 ### Still different from Apple's keyboard
 
