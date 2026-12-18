@@ -704,6 +704,8 @@ final class DictationE2ETests: E2ECase {
 
         // 15 "minutes": on at first, off once they have passed.
         app.buttons["15 min"].firstMatch.tap()
+        // Said here, so that a session that later stays on is not blamed for a choice that was never made.
+        XCTAssertTrue(app.buttons["15 min"].firstMatch.wait(for: \.isSelected, toEqual: true, timeout: 3), "15 min was tapped and is not chosen")
         turnOn.tap()
         XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
         XCTAssertTrue(end.waitForExistence(timeout: 3), "Home does not say when the session ends")
