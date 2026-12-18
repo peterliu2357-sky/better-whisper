@@ -77,9 +77,9 @@ targets:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
           NSExtensionAttributes:
-            IsASCIICapable: false
+            IsASCIICapable: true
             PrefersRightToLeft: false
-            PrimaryLanguage: zh-Hans
+            PrimaryLanguage: en-US
             RequestsOpenAccess: true
     entitlements:
       path: Keyboard/BetterWisperKeyboard.entitlements

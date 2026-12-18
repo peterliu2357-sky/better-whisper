@@ -284,7 +284,7 @@ final class KeyGeometryE2ETests: XCTestCase {
     /// Fields for web addresses, email, posts and web search have keys of their own beside the space bar: at the same
     /// places, with the same on them, and they type the same. Only a search has them on the other pages too.
     func testFieldsHaveTheKeysOfTheSystemKeyboard() throws {
-        for (name, type, count) in [("web address", 3, 3), ("email", 7, 2), ("posts", 9, 2), ("web search", 10, 1)] {
+        for (name, type, count) in [("web address", 3, 3), ("email", 7, 2), ("posts", 9, 2), ("web search", 10, 1), ("English letters alone", 1, 0)] {
             var typed: [[String]] = [[], []], system: [[CGRect]] = []
             var drawn: [[[(box: CGRect, mark: CGRect?, ink: Double)]]] = [[], []]
             for (index, keyboard) in ["en_US", "com.peterliu.wisper.keyboard"].enumerated() {
@@ -336,6 +336,38 @@ final class KeyGeometryE2ETests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// Fields that take the letters of English alone have our keyboard too, when it is the one in use, and it types there.
+    func testFieldsForEnglishLettersAloneGetOurKeyboard() throws {
+        for (name, type) in [("web address", 3), ("email", 7), ("English letters alone", 1)] {
+            // In use it is once it was shown in a field for anything.
+            _ = try show("com.peterliu.wisper.keyboard")
+            host.terminate()
+            host.launchEnvironment = ["FIELD_KEYBOARD": "the last one", "FIELD_TYPE": "\(type)"]
+            host.launch()
+            XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
+            Thread.sleep(forTimeInterval: 2)
+            guard E2E.keyboard.buttons["expand-button"].firstMatch.waitForExistence(timeout: 6) else { XCTFail("\(name): another keyboard came up in place of BetterWisper's"); continue }
+            let rows = try read("ours-\(name)")
+            for key in ["g", "o"] { try tap(point(key, rows)) }
+            Thread.sleep(forTimeInterval: 0.5)
+            XCTAssertEqual(field.stringValue.lowercased(), "go", name)
+        }
+    }
+
+    /// When our keyboard's process ends while it is on screen, the system puts one of its own there. It is the English
+    /// one, on which what is typed stays what it is.
+    func testTheEnglishKeyboardStandsInWhenOursIsGone() throws {
+        let rows = try show("com.peterliu.wisper.keyboard", asked: false)
+        E2E.restartKeyboardProcess()
+        Thread.sleep(forTimeInterval: 5)
+        XCTAssertFalse(E2E.keyboard.buttons["expand-button"].firstMatch.exists, "BetterWisper's keyboard is still there, so this shows nothing")
+        // The keys of both are in the same places. Pinyin would make a character of this, or wait for one to be chosen.
+        for key in ["n", "i", " ", "h", "a", "o", " "] { try tap(point(key, rows)) }
+        Thread.sleep(forTimeInterval: 0.8)
+        let text = field.stringValue.lowercased()
+        XCTAssertTrue(text.hasSuffix("ni hao "), "Typed on what stands in: \(text)")
     }
 
     /// What held keys offer, and which of it a finger chooses: the same on both keyboards, wherever the finger goes.
@@ -558,11 +590,14 @@ final class KeyGeometryE2ETests: XCTestCase {
     }
 
     /// Opens the field with this keyboard and returns its rows of keys.
-    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false, dark: Bool = false, asParagraphs: Bool = false, guessing: Bool = true) throws -> [[CGRect]] {
+    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false, dark: Bool = false, asParagraphs: Bool = false, guessing: Bool = true, asked: Bool = true) throws -> [[CGRect]] {
         host.terminate()
-        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0", "FIELD_DARK": dark ? "1" : "0", "FIELD_INLINE": guessing ? "1" : "0"]
+        // Not asked for, the keyboard is the one used last, if the system lets it into this kind of field.
+        host.launchEnvironment = ["FIELD_KEYBOARD": asked ? keyboard : "the last one", "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0", "FIELD_DARK": dark ? "1" : "0", "FIELD_INLINE": guessing ? "1" : "0"]
         // In the size apps usually have, and with room for several lines.
         if asParagraphs { host.launchEnvironment.merge(["FIELD_FONT": "17", "FIELD_HEIGHT": "110"]) { $1 } }
+        // Both are keyboards for English, and a field that asks for one of them gets the one that was used last.
+        if asked { E2E.useForEnglish(keyboard.hasPrefix("com") ? keyboard : "en_US@sw=QWERTY;hw=Automatic") }
         host.launch()
         XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
         Thread.sleep(forTimeInterval: 2)
@@ -572,6 +607,17 @@ final class KeyGeometryE2ETests: XCTestCase {
             if keys.stringValue != "expanded" { keys.tap(); Thread.sleep(forTimeInterval: 1) }
         }
         let rows = try read("\(keyboard.hasPrefix("com") ? "ours" : "system")-letters")
+        // Comparing a keyboard with itself would prove nothing. Ours has its blue button above the keys, the system's has none.
+        if asked, let pixels = Pixels(XCUIScreen.screens[display.index].screenshot().image, upsideDown: isUpsideDown), let top = rows[0].map(\.minY).min() {
+            var blue = 0
+            for y in stride(from: top - 70, to: top - 4, by: 2) {
+                for x in stride(from: 0, to: display.size.width, by: 2) {
+                    let colour = pixels.colour(CGPoint(x: x, y: y))
+                    if colour[2] > 200, colour[0] < 70 { blue += 1 }
+                }
+            }
+            XCTAssertEqual(blue >= 30, keyboard.hasPrefix("com"), "Asked for \(keyboard), and the other keyboard came up (\(blue) blue points above the keys)")
+        }
         try findTheTurn(rows)
         return rows
     }

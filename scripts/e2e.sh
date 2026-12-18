@@ -52,6 +52,10 @@ xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
       pkill -9 -f "$UDID/.*BetterWisperKeyboard.appex/BetterWisperKeyboard" && echo "$(date +%T) keyboard process ended" >> "$OUT/signals.log"
       rm -f "$OUT/keyboard-restart-request"
     fi
+    if [ -f "$OUT/keyboard-choice-request" ]; then
+      xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences KeyboardLastUsedForLanguage -dict-add en_US "$(cat "$OUT/keyboard-choice-request")"
+      rm -f "$OUT/keyboard-choice-request"
+    fi
     sleep 0.1
   done ) &
 HELPER=$!

@@ -25,6 +25,21 @@ final class KeyMenuTests: XCTestCase {
         XCTAssertEqual(menu("field-.com", .webAddress, region: nil)!.rows, [[".edu", ".com", ".net", ".org"]])
     }
 
+    /// BetterWisper declares English. A user who also types Chinese keeps the Chinese endings, and one who has only
+    /// BetterWisper beside the English keyboard gets no more than before.
+    func testOurOwnKeyboardSaysNothingAboutTheLanguages() {
+        XCTAssertEqual(WebEndings.languages(ofKeyboards: ["en-US", "zh-Hans", "en-US"], own: "en-US"), ["zh-Hans", "en-US"])
+        XCTAssertEqual(WebEndings.languages(ofKeyboards: ["zh-Hans", "en-US"], own: "en-US"), ["zh-Hans"])
+        XCTAssertEqual(WebEndings.languages(ofKeyboards: ["en-US", "en-US"], own: "en-US"), ["en-US"])
+        XCTAssertEqual(WebEndings.languages(ofKeyboards: ["en-US"], own: nil), ["en-US"])
+        let withChinese = WebEndings(region: "US", languages: WebEndings.languages(ofKeyboards: ["en-US", "zh-Hans", "en-US"], own: "en-US"))
+        XCTAssertEqual(withChinese, WebEndings(region: "US", languages: ["en-US", "zh-Hans"]))
+        XCTAssertTrue(withChinese.near.contains(".cn"))
+        // Only Apple's Chinese keyboard and ours: the endings are still Chinese, as when ours declared Chinese itself.
+        XCTAssertTrue(WebEndings(region: "US", languages: WebEndings.languages(ofKeyboards: ["zh-Hans", "en-US"], own: "en-US")).near.contains(".cn"))
+        XCTAssertFalse(WebEndings(region: "US", languages: WebEndings.languages(ofKeyboards: ["en-US", "en-US"], own: "en-US")).near.contains(".cn"))
+    }
+
     /// In an email address the full stop offers the endings, in a web address, where .com has a key, an ellipsis.
     func testTheFullStop() {
         XCTAssertEqual(menu("field-.", .email), menu("field-.com", .webAddress))

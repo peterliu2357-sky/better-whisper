@@ -61,6 +61,15 @@ enum E2E {
         while FileManager.default.fileExists(atPath: request), Date() < deadline { usleep(50_000) }
     }
 
+    /// Has the Mac tell the simulator which keyboard was used last for English. A field that asks for an English keyboard
+    /// gets that one, and BetterWisper's keyboard is one for English like Apple's.
+    static func useForEnglish(_ identifier: String) {
+        let request = "\(directory)/keyboard-choice-request"
+        try? identifier.write(toFile: request, atomically: true, encoding: .utf8)
+        let deadline = Date().addingTimeInterval(5)
+        while FileManager.default.fileExists(atPath: request), Date() < deadline { usleep(50_000) }
+    }
+
     /// The shared event log both the app and the keyboard write, copied next to the dumps by the script.
     static func note(_ text: String) {
         let line = "\(Date()) \(text)\n"
