@@ -209,6 +209,8 @@ final class DictationE2ETests: E2ECase {
     /// A field that takes the letters of English alone has our keyboard, and what is dictated there is inserted.
     /// (Its name comes after that of the fresh user's test, which has to run first on a new install.)
     func testLettersOfEnglishAloneFieldTakesADictation() {
+        // The test before this one leaves the app scrolled down to its own field, where "Recording" is not on screen.
+        app.terminate()
         let (reminders, _) = focusRemindersField()
         showStrip(in: reminders)
         ensureSessionIsOn(in: reminders)
