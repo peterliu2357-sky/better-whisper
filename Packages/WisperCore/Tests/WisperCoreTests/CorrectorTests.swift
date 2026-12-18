@@ -60,5 +60,23 @@ import Testing
         mine.kept = ["teh"]
         #expect(typed("teh ", with: mine) == "teh ")
     }
+
+    /// The 74 phrases of docs/evidence/autocorrect, as Apple's keyboard left them on the iPhone Duo.
+    @Test func theSystemsOwnAnswers() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../docs/evidence/autocorrect/system-duo.json")
+        let system = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: file))
+        var mine = corrector
+        mine.lexicon = ["omw": "On my way!"]
+        var different: [String: String] = [:]
+        for (phrase, theirs) in system {
+            let ours = typed(phrase, with: mine)
+            if ours != theirs.replacingOccurrences(of: "\u{2019}", with: "'") { different[phrase] = ours }
+        }
+        print("differs from the system:", different.sorted { $0.key < $1.key }.map { "\($0.key)> ours \($0.value)> system \(system[$0.key] ?? "")" })
+        #expect(different == Self.onPurpose)
+    }
+
+    /// Where the system's answer is not what the writer meant, ours leaves the words alone or does better.
+    static let onPurpose: [String: String] = [:]
 }
 #endif
