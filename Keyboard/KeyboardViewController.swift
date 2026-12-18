@@ -193,6 +193,7 @@ final class KeyboardViewController: UIInputViewController {
         case .allCharacters: model.capitalization = .allCharacters
         default: model.capitalization = .sentences
         }
+        model.fieldHoldsSecrets = SecretField.isOne(content: proxy.textContentType ?? nil, keyboard: proxy.keyboardType, isSecure: proxy.isSecureTextEntry)
         switch proxy.keyboardType ?? .default {
         case .numberPad, .decimalPad, .phonePad, .numbersAndPunctuation, .asciiCapableNumberPad: model.fieldWantsNumbers = true
         default: model.fieldWantsNumbers = false

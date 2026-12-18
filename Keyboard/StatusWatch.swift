@@ -10,6 +10,7 @@ final class StatusWatch: @unchecked Sendable {
         var isListening: Bool
         var isOnScreen: Bool
         var resultIsWaiting: Bool
+        var recordsKeyStrokes: Bool
     }
 
     private let timer: DispatchSourceTimer
@@ -34,7 +35,8 @@ final class StatusWatch: @unchecked Sendable {
                 status: status,
                 isListening: store.isAppListening(now: Date()),
                 isOnScreen: isOnScreen,
-                resultIsWaiting: isOnScreen && status.lastResult != nil && status.lastResult?.id != store.consumedResultID
+                resultIsWaiting: isOnScreen && status.lastResult != nil && status.lastResult?.id != store.consumedResultID,
+                recordsKeyStrokes: store.recordsKeyStrokes
             )
             guard news != self.last || news.resultIsWaiting || self.isBusy else { return }
             self.last = news
