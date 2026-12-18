@@ -353,7 +353,11 @@ Taps on g every 40 ms, all the time, while a field is left and entered again (`f
 
 **Side by side** (`testMistakesAreCorrectedAsOnTheSystemKeyboard`, iPhone Duo simulator, closed and upright, the same touches on both keyboards): 27 phrases, among them the four sentences above, came out the same on both, letter for letter. Among them are words the system leaves alone and we do too: `lol`, `gonna`, `ok`, `fastapi`, `come form work`.
 
-**The audit's list.** `docs/evidence/autocorrect/system-duo.json` has what Apple's keyboard made of 74 phrases (taken over from the keyboard re-audit, not measured here). `theSystemsOwnAnswers` reads it with the Mac's dictionary standing in for the iPhone's.
+**The audit's list.** `docs/evidence/autocorrect/system-duo.json` has what Apple's keyboard made of 74 phrases (taken over from the keyboard re-audit, not measured here). `theSystemsOwnAnswers` reads it with the Mac's dictionary standing in for the iPhone's. 70 come out the same. The other four are `hellow`, `xiaoyu` and `amh ere` (see below), and `importnt`, which the system left as typed and ours makes "important".
+
+**Random letters stay.** A touch test types `Gwhyh` and a space. An earlier state of this branch made "Why" of it; the system keyboard leaves it. Now a reading may be one letter longer or shorter than what was typed, no more, and it stays.
+
+**What it costs.** The word is read again when the space or the punctuation is typed, on the main thread. In the simulator, with a build for debugging, over 359 word ends: nine in ten took under 12 ms, 95 in 100 under 21 ms, 99 in 100 under 35 ms, one 183 ms. The dictionary's first answer after the keyboard starts took 40 to 90 ms and is asked for before the first key. The keyboard's memory with the dictionary open was 41 MB in the simulator (29 to 35 MB without). None of this was measured on a phone.
 
 **Taking a correction back.** The brief asked that the delete key right after a correction brings back what was typed. Apple's keyboard does not do that: delete removes the space and the corrected word stays (`I like ` gives `I like`). What it does: when the corrected word is deleted and typed the same way again, it stays as typed, and is not corrected from then on (`liek`, measured on the first run; on later runs the system had learned it). Ours does the same, and remembers such words in the keyboard's own storage on the iPhone.
 
