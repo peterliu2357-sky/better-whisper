@@ -91,6 +91,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         model.expansionChanged = { [weak self] expanded in self?.showKeys(expanded) }
         connect(keys, to: model).store(in: &watching)
+        model.correctorIsNeeded = { [weak self] in self?.finishPreparing() }
     }
 
     /// The keyboard grows by the keys, or shrinks back to the bar.
@@ -144,32 +145,60 @@ final class KeyboardViewController: UIInputViewController {
     /// Only for a user who has the keys open: the bar alone should stay as light as it is.
     private func prepareKeys() {
         guard keysAreShown else { return }
+        guard !keysArePrepared else { return TypingProbe.measure("endings") { readLanguages() } }
+        keysArePrepared = true
+        // The words the user typed again after a correction. They stay in the keyboard's own storage on this iPhone.
+        let store = UserDefaults.standard, name = "kept-words"
+        model.wordsWereKept = { store.set(Array($0.sorted().prefix(2000)), forKey: name) }
+        var dictionary: Corrector.Words?
+        preparations = [
+            { [weak self] in self?.readLanguages() },
+            { [weak self] in self?.keys.prepareLayer(.letters) },
+            { [weak self] in self?.keys.prepareLayer(.numbers) },
+            { [weak self] in self?.keys.prepareLayer(.symbols) },
+            // The dictionary takes a moment to open, and a moment more for each thing it is asked the first time.
+            { dictionary = phoneDictionary() },
+            { _ = dictionary?.has("keyboard") },
+            { _ = dictionary?.has("keyboadr") },
+            { _ = dictionary?.offers("keyboadr") },
+            { [weak self] in
+                guard let self, let dictionary else { return }
+                var corrector = Corrector(words: dictionary)
+                corrector.kept = Set(store.stringArray(forKey: name) ?? [])
+                self.model.corrector = corrector
+                // The user's own text replacements, and the names in their contacts.
+                self.requestSupplementaryLexicon { [weak self] lexicon in
+                    let entries = Dictionary(lexicon.entries.map { ($0.userInput.lowercased(), $0.documentText) }) { first, _ in first }
+                    DispatchQueue.main.async { self?.model.corrector?.lexicon = entries }
+                }
+            },
+        ]
+        prepareMore()
+    }
+
+    /// The user's other keyboards say which endings of web addresses to offer.
+    private func readLanguages() {
         // BetterWisper is one of the user's keyboards too, and says nothing about the addresses they type.
         let attributes = (Bundle.main.infoDictionary?["NSExtension"] as? [String: Any])?["NSExtensionAttributes"] as? [String: Any]
         let languages = WebEndings.languages(ofKeyboards: UITextInputMode.activeInputModes.compactMap(\.primaryLanguage), own: attributes?["PrimaryLanguage"] as? String)
         keys.endings = WebEndings(region: Locale.current.region?.identifier, languages: languages)
-        keys.prepareLayers()
-        prepareCorrections()
     }
 
-    private var correctionsArePrepared = false
+    private var keysArePrepared = false
+    /// What is left to make ready, in order. Each step is short, and touches are let in between two of them:
+    /// all at once they held a key back for a twentieth of a second and more.
+    private var preparations: [() -> Void] = []
 
-    /// The dictionary takes a moment to open, so it is asked its first words while nobody is typing yet.
-    private func prepareCorrections() {
-        guard !correctionsArePrepared else { return }
-        correctionsArePrepared = true
-        var corrector = Corrector(words: phoneDictionary())
-        // The words the user typed again after a correction. They stay in the keyboard's own storage on this iPhone.
-        let store = UserDefaults.standard, name = "kept-words"
-        corrector.kept = Set(store.stringArray(forKey: name) ?? [])
-        model.wordsWereKept = { store.set(Array($0.sorted().prefix(2000)), forKey: name) }
-        _ = TypingProbe.measure("dictionary") { corrector.correction(of: "keyboadr") }
-        model.corrector = corrector
-        // The user's own text replacements, and the names in their contacts.
-        requestSupplementaryLexicon { [weak self] lexicon in
-            let entries = Dictionary(lexicon.entries.map { ($0.userInput.lowercased(), $0.documentText) }) { first, _ in first }
-            DispatchQueue.main.async { self?.model.corrector?.lexicon = entries }
-        }
+    private func prepareMore() {
+        guard !preparations.isEmpty else { return }
+        TypingProbe.measure("prepare") { preparations.removeFirst()() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { [weak self] in self?.prepareMore() }
+    }
+
+    /// A word may end before all of it is done, or has begun. It is corrected all the same.
+    private func finishPreparing() {
+        prepareKeys()
+        while !preparations.isEmpty { preparations.removeFirst()() }
     }
 
     override func textDidChange(_ textInput: UITextInput?) {

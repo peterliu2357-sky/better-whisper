@@ -112,7 +112,22 @@ final class FastTypingTests: XCTestCase {
         XCTAssertEqual(typist.text, "one two ta")
     }
 
-    /// What Peter typed on 1.0 (12), with the wrong keys that he hit, through the keys and the phone's own dictionary.
+    /// The dictionary is made ready a moment after the keyboard appears. A word that ends before that asks for it,
+    /// and is corrected like any other.
+    func testAWordThatEndsBeforeTheDictionaryIsReadyIsCorrected() {
+        let typist = Typist()
+        var asked = 0
+        typist.model.correctorIsNeeded = {
+            asked += 1
+            typist.model.corrector = Corrector(words: phoneDictionary())
+        }
+        typist.type("")
+        for character in "see teh end " { typist.roll([character == " " ? "space" : String(character)]) }
+        XCTAssertEqual(typist.text, "See the end ")
+        XCTAssertEqual(asked, 1)
+    }
+
+
     func testMistakesAreCorrectedAsTheyAreTyped() {
         let typist = Typist()
         typist.model.corrector = Corrector(words: phoneDictionary())

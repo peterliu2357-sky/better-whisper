@@ -52,6 +52,28 @@ xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
       pkill -9 -f "$UDID/.*BetterWisperKeyboard.appex/BetterWisperKeyboard" && echo "$(date +%T) keyboard process ended" >> "$OUT/signals.log"
       rm -f "$OUT/keyboard-restart-request"
     fi
+    if [ -f "$OUT/process-request" ]; then
+      # "end Name" ends a keyboard's process, "ids Name" only looks; either way the test is told the process ids there were.
+      read -r WHAT NAME < "$OUT/process-request"
+      IDS=$(pgrep -f "$UDID/.*$NAME.appex/$NAME" | tr '\n' ' ')
+      [ "$WHAT" = end ] && for ID in $IDS; do kill -9 "$ID"; done
+      echo "$IDS" > "$OUT/process-reply"
+      rm -f "$OUT/process-request"
+    fi
+    if [ -f "$OUT/keyboard-list-request" ]; then
+      # "add id" puts a keyboard among the simulator's keyboards, "remove id" takes it out again.
+      read -r WHAT ID < "$OUT/keyboard-list-request"
+      LIST=$(xcrun simctl spawn "$UDID" defaults read -g AppleKeyboards | grep -v '^[()]' | sed -E 's/^ *"?//; s/"?,?$//' | grep -vxF "$ID")
+      [ "$WHAT" = add ] && LIST="$LIST"$'\n'"$ID"
+      echo "$LIST" | tr '\n' '\0' | xargs -0 xcrun simctl spawn "$UDID" defaults write -g AppleKeyboards -array
+      rm -f "$OUT/keyboard-list-request"
+    fi
+    if [ -f "$OUT/probe-request" ]; then
+      # What the keyboard wrote down about how long each key waited (debug builds only).
+      PROBE=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" groups 2>/dev/null | awk '{print $2}' | head -1)/Dictation/typing-probe.log
+      cp "$PROBE" "$OUT/probe-reply" 2>/dev/null || : > "$OUT/probe-reply"
+      rm -f "$OUT/probe-request"
+    fi
     if [ -f "$OUT/keyboard-choice-request" ]; then
       xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences KeyboardLastUsedForLanguage -dict-add en_US "$(cat "$OUT/keyboard-choice-request")"
       rm -f "$OUT/keyboard-choice-request"

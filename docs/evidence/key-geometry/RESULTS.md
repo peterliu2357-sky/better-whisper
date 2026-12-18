@@ -376,3 +376,25 @@ Taps on g every 40 ms, all the time, while a field is left and entered again (`f
 **What it means for the tests.** iOS remembers one keyboard per language as the one used last, and a field that asks for an English keyboard gets that one. As long as ours was Chinese, asking for `en_US` always brought Apple's. Now both are English, and after ours was used, asking for Apple's brought ours: a comparison of the keyboard with itself. So the tests set which one was used last (`E2E.useForEnglish`, served by `scripts/e2e.sh`), and `show` fails when the keyboard on screen is not the one asked for (ours has its blue button above the keys).
 
 **Not verified.** All of it is from the simulator. On a phone, which keyboard stands in may also depend on the keyboards the user has and their order. `mul` was not tried. The limit on a keyboard's memory was not measured (in the simulator ours takes 29 to 41 MB, and the simulator enforces no limit).
+
+## 20. Starting from nothing
+
+iOS ends the keyboard's process when it has been out of use for a while, and the next field has to start it again.
+
+**How long that takes.** iPhone Duo simulator, closed and upright, with touches played from the Mac at 20 a second into an app that was just opened; from the field taking the cursor to the first letter in it, 5 starts each (the first after an installation left out). Each time the process ids before and after show that the keyboard's process was a new one. An earlier round of these numbers compared with a bare keyboard whose process had not been ended, and was wrong.
+
+| | process ended | process still there |
+|---|---|---|
+| BetterWisper's keyboard | 870 to 1014 ms | 484 to 565 ms |
+| a keyboard with one key and nothing else | 771 to 851 ms | 423 to 542 ms |
+| Apple's keyboard | 611 to 665 ms (it has no process of its own to start) | |
+
+So any keyboard that is not Apple's is about 0.17 s behind it after a start from nothing, and ours about 0.13 s more. Of those: the process reaches our first line about 40 ms later than the bare one's (a larger program), and building the bar and the keys takes about 95 ms more than building one key. A release build measured the same as a debug build.
+
+**What changed.** A fifth of a second after the keyboard appeared, it made its other layers, read the user's keyboards and opened the dictionary, all in one go on the main thread. A key pressed at that moment waited 65 to 80 ms for its turn (113 to 123 ms under a test, which reads the keys out). The dictionary cannot be opened on another thread: `UITextChecker` belongs to the main one. The work is now done in nine short steps with touches let in between, the longest about 30 ms. And a word that ends before the dictionary is ready asks for it there and then: it used to stay as typed.
+
+**Tests.** `testStartedFromNothingTheFirstKeyIsNotFarBehindABareKeyboard` (ours against the one-key keyboard in `E2EBare`, process ids checked; under the test both take about 2.3 s, ours 0.1 to 0.18 s more, and the limit is 0.3 s), `testStartedFromNothingNoKeyWaitsForTheDictionary` (the longest any key waited: 18 to 64 ms now, limit 80), `testStartedFromNothingTheFirstWordIsCorrected`, and in the app's tests `testAWordThatEndsBeforeTheDictionaryIsReadyIsCorrected`.
+
+**Seen on the way, not looked into yet.** With taps 50 ms apart on two keys in turn, the tap right after the first one that counts is sometimes missing after a start from nothing (`gg g g` for g and space, `ggmgm` for g and m). Apple's keyboard lost none in six tries; it was not started from nothing. It may be the way the test plays touches.
+
+**Not checked.** On a phone: how long the process takes to start there, and how often iOS ends it.

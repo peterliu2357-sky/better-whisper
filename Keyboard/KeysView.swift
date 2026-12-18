@@ -131,12 +131,16 @@ final class KeysView: UIView {
 
     /// Makes the layers that are not on screen, so that going to one costs nothing while typing.
     func prepareLayers() {
+        for layer in [KeyboardLayer.letters, .numbers, .symbols] { prepareLayer(layer) }
+    }
+
+    /// One of them: each takes long enough that a key pressed meanwhile would wait for all three.
+    func prepareLayer(_ layer: KeyboardLayer) {
         if targets == nil { targets = KeyTargets() }
-        for layer in [KeyboardLayer.letters, .numbers, .symbols] where planes[layer] == nil {
-            let plane = plane(layer)
-            refresh(plane)
-            arrange(plane)
-        }
+        guard planes[layer] == nil else { return }
+        let plane = plane(layer)
+        refresh(plane)
+        arrange(plane)
     }
 
     private func plane(_ layer: KeyboardLayer) -> Plane {

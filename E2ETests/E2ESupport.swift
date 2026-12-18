@@ -70,6 +70,32 @@ enum E2E {
         while FileManager.default.fileExists(atPath: request), Date() < deadline { usleep(50_000) }
     }
 
+    /// Asks the Mac for something only it can do, and waits until it has.
+    private static func ask(_ request: String, _ text: String = "") {
+        let path = "\(directory)/\(request)"
+        try? text.write(toFile: path, atomically: true, encoding: .utf8)
+        let deadline = Date().addingTimeInterval(8)
+        while FileManager.default.fileExists(atPath: path), Date() < deadline { usleep(50_000) }
+    }
+
+    /// The ids of the processes of a keyboard as the Mac sees them, by the name of its program. `ending` them as well
+    /// leaves the keyboard to start from nothing the next time, and the ids say that it did.
+    static func keyboardProcesses(_ name: String, ending: Bool = false) -> [String] {
+        try? FileManager.default.removeItem(atPath: "\(directory)/process-reply")
+        ask("process-request", "\(ending ? "end" : "ids") \(name)\n")
+        return ((try? String(contentsOfFile: "\(directory)/process-reply", encoding: .utf8)) ?? "?").split(whereSeparator: \.isWhitespace).map(String.init)
+    }
+
+    /// Puts a keyboard among the simulator's keyboards, or takes it out again.
+    static func list(keyboard identifier: String, _ listed: Bool) { ask("keyboard-list-request", "\(listed ? "add" : "remove") \(identifier)\n") }
+
+    /// What BetterWisper's keyboard wrote down about its keys: one line for each thing it did, with how long that
+    /// waited for its turn after the finger and how long it took, in milliseconds. It writes a second after the last key.
+    static func typingProbe() -> [Substring] {
+        ask("probe-request")
+        return ((try? String(contentsOfFile: "\(directory)/probe-reply", encoding: .utf8)) ?? "").split(separator: "\n")
+    }
+
     /// The shared event log both the app and the keyboard write, copied next to the dumps by the script.
     static func note(_ text: String) {
         let line = "\(Date()) \(text)\n"

@@ -142,6 +142,28 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+    dependencies:
+      - target: BetterWisperE2EBare
+  # A keyboard with one key and nothing else, to compare how soon after its process starts a keyboard can type. Only for the end-to-end tests.
+  BetterWisperE2EBare:
+    type: app-extension
+    platform: iOS
+    sources: [E2EBare]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.e2e.field.bare
+    info:
+      path: E2EBare/Info.plist
+      properties:
+        CFBundleDisplayName: Bare
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).BareKeyboard
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
+            RequestsOpenAccess: false
 schemes:
   BetterWisperE2E:
     build:
