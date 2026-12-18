@@ -148,8 +148,13 @@ final class KeyboardViewController: UIInputViewController {
         guard !keysArePrepared else { return TypingProbe.measure("endings") { readLanguages() } }
         keysArePrepared = true
         // The words the user typed again after a correction. They stay in the keyboard's own storage on this iPhone.
-        let store = UserDefaults.standard, name = "kept-words"
-        model.wordsWereKept = { store.set(Array($0.sorted().prefix(2000)), forKey: name) }
+        // Opening that storage is the longest wait of all, and it does not have to be on the thread the keys are on.
+        let name = "kept-words"
+        model.wordsWereKept = { UserDefaults.standard.set(Array($0.sorted().prefix(2000)), forKey: name) }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let kept = Set(UserDefaults.standard.stringArray(forKey: name) ?? [])
+            DispatchQueue.main.async { [weak self] in self?.keptWords = kept }
+        }
         var dictionary: Corrector.Words?
         preparations = [
             { [weak self] in self?.readLanguages() },
@@ -164,7 +169,7 @@ final class KeyboardViewController: UIInputViewController {
             { [weak self] in
                 guard let self, let dictionary else { return }
                 var corrector = Corrector(words: dictionary)
-                corrector.kept = Set(store.stringArray(forKey: name) ?? [])
+                corrector.kept = self.keptWords ?? Set(UserDefaults.standard.stringArray(forKey: name) ?? [])
                 self.model.corrector = corrector
                 // The user's own text replacements, and the names in their contacts.
                 self.requestSupplementaryLexicon { [weak self] lexicon in
@@ -173,7 +178,8 @@ final class KeyboardViewController: UIInputViewController {
                 }
             },
         ]
-        prepareMore()
+        // Not the first step at once: iOS has work of its own where the keyboard has just appeared, and a key would wait for both.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) { [weak self] in self?.prepareMore() }
     }
 
     /// The user's other keyboards say which endings of web addresses to offer.
@@ -185,6 +191,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private var keysArePrepared = false
+    private var keptWords: Set<String>?
     /// What is left to make ready, in order. Each step is short, and touches are let in between two of them:
     /// all at once they held a key back for a twentieth of a second and more.
     private var preparations: [() -> Void] = []
