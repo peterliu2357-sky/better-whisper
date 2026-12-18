@@ -76,9 +76,22 @@ public struct Corrector {
             guard !Self.isStretched(rest), movable && rest.count > 2 ? isKnown(rest) : ranks[rest] != nil else { return nil }
             // "A numbrella" is the one place where the n is wanted before the space.
             if before == "a", letters[0] == UInt8(ascii: "n"), "aeiou".utf8.contains(letters[1]) { return nil }
+            let twice = letters[0] == letters[1], thumb = movable && "cvbnm".utf8.contains(letters[0])
+            guard twice || thumb || Self.slip(letters[0], letters[1]) < 4 else { return nil }
+            if movable {
+                // The letter belongs to the word before where that makes the commoner word ("tea mand"), or where
+                // what is left cannot follow the word as it stands: "i nthe", "a tthe", "no tthat".
+                let longer = before + lower.prefix(1)
+                if let rank = ranks[longer], rank < (before == "i" ? 0 : ranks[before] ?? 9999) { return nil }
+                if !Self.canFollow(rest, before) { return nil }
+                // "A mgoing", "a mstill": what follows "am".
+                if before == "a", letters[0] == UInt8(ascii: "m"), rest.hasSuffix("ing") || Self.afterIs.contains(rest) || rest == "sure" || rest == "glad" { return nil }
+            }
+            // A key next to the one meant only, after any other word: the space is as likely where it makes an
+            // everyday word, and it keeps every letter ("you rtime", "late rthis").
+            if movable, !twice, !thumb, !["i", "a", "an", "the", "no"].contains(before), (ranks[before + lower.prefix(1)] ?? 9999) < 900 { return nil }
             // Twice, or one of the keys above the space bar, which the thumb takes along: that letter was not meant.
-            if letters[0] == letters[1] || movable && "cvbnm".utf8.contains(letters[0]) { return .some(rest.count > 2 ? result(rest) : nil) }
-            guard Self.slip(letters[0], letters[1]) < 4 else { return nil }
+            if twice || thumb { return .some(rest.count > 2 ? result(rest) : nil) }
             // A key next to the one meant, where the space could be moved as well ("no tyet", "the yupdate"): nobody can tell.
             return .some(rest.count < 4 ? nil : result(rest))
         }
@@ -107,7 +120,7 @@ public struct Corrector {
         }
         // And without a space to move, where what is left is too long to be a word by chance: "i rtried".
         let alone = single(word, after: earlier.word?.lowercased())
-        if alone.map({ ranks[$0.lowercased()] == nil }) ?? true, let before = earlier.word?.lowercased(), earlier.gap == " ", let slip = slipped(after: before, movable: false) { return slip }
+        if alone.map({ ranks[$0.lowercased()] == nil && $0.lowercased() != lower }) ?? true, let before = earlier.word?.lowercased(), earlier.gap == " ", let slip = slipped(after: before, movable: false) { return slip }
         return alone.flatMap(result)
     }
 
@@ -165,13 +178,13 @@ public struct Corrector {
             // counts there, a key next to the one meant, two in the wrong order, one doubled or left out.
             // What was typed without its last letter is a word often enough by chance: "fastr", "tok".
             let cut = letters.count == typed.count - 1 && typed.starts(with: letters) && typed[typed.count - 1] != typed[typed.count - 2] && !"cvbnm".utf8.contains(typed[typed.count - 1]) && typed.count <= 4 ? 1.5 : 0
-            if cut > 0, typed.count == 4 { continue }
+            if cut > 0 { continue }
             offer(Self.contractions[candidate] ?? candidate, distance + cut + Self.rarity(rank) - Self.fit(candidate, after: previous))
         }
         let isPinyin = Self.looksLikePinyin(word) || Self.pinyin.contains(word)
         // Asking the dictionary takes the longest, and the everyday words settle most mistakes.
         if typed.count > 3, !isPinyin, (found.values.min() ?? .infinity) > 5.6 {
-            for (place, meant) in words.offers(word).prefix(6).enumerated() where meant.allSatisfy({ $0.isASCII && $0.isLetter }) && abs(meant.count - typed.count) <= 1 {
+            for (place, meant) in words.offers(word).prefix(6).enumerated() where meant.allSatisfy({ $0.isASCII && $0.isLetter }) && abs(meant.count - typed.count) <= 1 && !(typed.count <= 4 && meant.lowercased() == String(word.dropLast())) {
                 // "iPhone" is written the same but for its capitals.
                 offer(meant, Self.distance(typed, Array(meant.lowercased().utf8), atMost: most) + (meant.lowercased() == word ? 0 : ranks[meant].map(Self.rarity) ?? 5.2 + 0.5 * Double(place)))
             }
@@ -230,7 +243,7 @@ public struct Corrector {
                     let beside = slip(typed[i - 1], meant[j - 1]) < 4
                     // The thumb takes a key above the space bar along with the space.
                     let withSpace = i == n && j == m && n > 3 && (99...110).contains(typed[i - 1]) && "cvbnm".utf8.contains(typed[i - 1])
-                    cost = min(cost, one[j] + (twice ? 2 : (withSpace ? 2.4 : (beside ? 3.4 : 4.5))))
+                    cost = min(cost, one[j] + (twice ? 2 : (beside ? 3.4 : 4.5)))
                     cost = min(cost, now[j - 1] + missing(meant, j - 1))
                     if i > 1, j > 1, typed[i - 1] == meant[j - 2], typed[i - 2] == meant[j - 1], typed[i - 1] != typed[i - 2] { cost = min(cost, two[j - 2] + 2) }
                     // Swapped, and one of the two on a neighbour as well: "sowmthing".
@@ -291,15 +304,23 @@ public struct Corrector {
         // After a word that is right, a slip inside the next one is likelier than a space in the wrong place:
         // "the nwe phone", "he rold".
         let everyday = ranks[first] != nil || first == "i"
-        if everyday, second.count >= 3, isSwapped(second) { return nil }
+        // "I few" is no start of a sentence, so "i fwe" is "if we".
+        func follows(_ word: String) -> Bool { Self.canFollow(word.lowercased(), first) }
+        if everyday, second.count >= 3, isSwapped(second), single(second, after: first).map(follows) ?? true { return nil }
         // "In ot" is "in to" before it is "I not".
         if everyday, second.count == 2, ranks[String(second.reversed())] != nil { return nil }
+        func everydayWord(_ word: String) -> Bool { (ranks[word] ?? 9999) < 900 }
+        // Both everyday words with the space a key later: "ar emoving" is "are moving" before it is "a removing".
+        if !before, second.count > 2, everydayWord(first + second.prefix(1)), everydayWord(String(second.dropFirst())) {
+            return Self.joined(first + String(second.prefix(1)), String(second.dropFirst()))
+        }
         // The space a key late: "trains hould", "it hink".
         if first.count > 1 {
             let (a, b) = (String(first.dropLast()), String(first.suffix(1)) + second)
             if common(a), common(b) || !before && b.count > 4 && isKnown(b) { return Self.joined(Self.contractions[a] ?? a, Self.contractions[b] ?? b) }
         }
-        if everyday, second.count >= 3, let alone = single(second, after: first), alone.count == second.count { return nil }
+        if everyday, second.count >= 3, let alone = single(second, after: first), alone.count == second.count, follows(alone),
+           (ranks[alone.lowercased()] ?? 9999) <= (ranks[String(second.dropFirst())] ?? 9999) { return nil }
         // And "die dhalfway": what is left of the second word is too long to be a word by chance.
         if before, second.count > 6 {
             let (a, b) = (first + String(second.prefix(1)), String(second.dropFirst()))
@@ -326,6 +347,20 @@ public struct Corrector {
     private func isKnown(_ word: String) -> Bool {
         word.count == 1 ? word == "a" || word == "i" : ranks[word] != nil || Self.contractions[word] != nil || Self.slang.contains(word) || Self.abbreviations.contains(word) || Self.givenNames.contains(word) || Self.names.contains(word) || words.has(word)
     }
+
+    /// Whether a word can come after i, a, an, the or no as they stand. After any other word, anything can.
+    private static func canFollow(_ word: String, _ before: String) -> Bool {
+        switch before {
+        case "i": return afterWill.contains(word) || afterI.contains(word) || word.hasSuffix("ed") || contractions[word] != nil
+        // "A error" and "an time" are not said.
+        case "a": return !functionWords.contains(word) && !"aeio".contains(word.first ?? "x")
+        case "an": return !functionWords.contains(word) && "aeiou".contains(word.first ?? "x")
+        case "the", "no": return !functionWords.contains(word)
+        default: return true
+        }
+    }
+    private static let afterI: Set<String> = Set("am was were will would could should can cannot might may must shall do did does had has got went came saw said told took made knew thought felt found left kept gave heard meant met paid sent lost won ran sat stood read bought brought caught taught forgot wrote spoke ate drank slept woke want like love hate hope guess mean feel wish miss agree believe remember forget understand wonder suppose doubt prefer enjoy work live play run walk eat drink sleep feel hear say speak read sing help learn love really still already actually usually often sometimes too only even almost hardly barely totally literally honestly simply truly sure".split(separator: " ").map(String.init))
+    private static let functionWords: Set<String> = Set("the this that these those a an my your his her our their its we you i he she it they me him us them is are was were am be been to of in on at for from with by and or but if not so do did does have has had can will would could should when where what who why how there here just now out up go about also then".split(separator: " ").map(String.init))
 
     private static func joined(_ first: String, _ second: String) -> String {
         func written(_ word: String) -> String { word == "i" ? "I" : (names.contains(word) ? word.withCapital : word) }

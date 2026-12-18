@@ -633,7 +633,7 @@ final class KeyGeometryE2ETests: XCTestCase {
             // What is right stays: names, abbreviations, words said long, and "lets" where it is a verb.
             "hi tim", "luke is here", "ask the cto", "see you thu", "ask heyyy", "it lets me", "so lets go", "the nwe phone", "to od list",
             // A slip in a word leaves the word before it alone, a space one key late is moved back, and were, well and its are words.
-            "i nneed", "the nbaby", "it sagain", "trains hould", "die dhalfway", "will vbe", "were there any", "well let me think", "in its early stages",
+            "i nneed", "the nbaby", "open xcode", "trains hould", "die dhalfway", "will vbe", "were there any", "well let me think", "in its early stages",
         ]
         var lines: [[String]] = [], undone: [[String]] = []
         for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {

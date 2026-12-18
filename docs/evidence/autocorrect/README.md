@@ -44,10 +44,13 @@ short, from `out/stretch-apple.json`) and `context2-duo.json` (87 phrases with w
 
 The rules that came out of them:
 
-- A letter too many in front of a word, after a word that is right: the word before is never changed. A letter
-  typed twice, or one of c v b n m (the thumb takes them along with the space), is dropped: `i nneed` is
-  `I need`, `the nbaby` is `the baby`. A key next to the one meant is dropped where four letters or more are
-  left (`it sagain`), otherwise both words stay (`give nme`, `no tyet`).
+- A letter too many in front of a word, after an everyday word, where the space could be moved as well. The
+  space is moved where that makes the commoner word (`tea mand` is `team and`), or where what is left cannot
+  follow i, a, an, the or no as they stand (`i nthe` is `in the`, `a tthe` is `at the`, `no tthat`). Otherwise
+  a letter typed twice, or one of c v b n m (the thumb takes them along with the space), is dropped and the
+  word before stays: `i nneed` is `I need`, `the nbaby` is `the baby`, `see nthe` is `see the`. A key next to
+  the one meant is dropped after i, a, an, the and no (`the yupdate`); after another word the space is moved
+  where that makes an everyday word (`you rtime`, `late rthis`).
 - A space one key late is moved back: `trains hould`, `it hink`, `looksa mazing`.
 - A space one key early is moved only after a word that is none as typed, or where what is left is a long word
   (`die dhalfway`, `a numbrella`).
@@ -62,28 +65,37 @@ simulator, the totals were not):
 | | main | now | Apple's |
 |---|---|---|---|
 | sample: came out as meant, of 286 | 205 | 228 | 245 |
-| sample: neither meant, nor as typed, nor Apple's | 33 | 6 | |
-| spaces: came out as meant, of 249 | 173 | 220 | 192 |
-| spaces: letter too many, word before changed, of 59 | | 0 | 0 |
-| spaces: letter too many, put right, of 59 | 19 | 54 | 47 |
+| sample: neither meant, nor as typed, nor Apple's | 33 | 7 | |
+| spaces: letter too many, word before changed, of 59 | | 3 | 0 |
+| spaces: letter too many, put right, of 59 | 19 | 52 | 47 |
 | spaces: space one key late, put right, of 30 | 21 | 27 | 27 |
-| 19,889 one-slip typos (their `bigscreen.py`): put right | 80.1% | 80.7% | |
-| same: left as typed | 14.5% | 15.3% | |
-| same: another word | 5.5% | 4.1% | |
+| early-pairs: space one key early, right, of 303 | 240 | 223 | |
+| early-pairs: another phrase | 9 | 24 | |
+| correct-words: changed, of 764 | 48 | 7 | |
+| 19,889 one-slip typos (their `bigscreen.py`): put right | 80.1% | 80.8% | |
+| same: left as typed | 14.5% | 15.2% | |
+| same: another word | 5.5% | 4.0% | |
 
-Of the 19,889, 112 that main put right are no longer (66 of them have a letter three times and stay, as on
-Apple's), and 237 are new. 13 that main left or put right now become another word: most are a space one key
-early after an everyday word, where the letter is now dropped (`a tthe` gives `a the`, `the nback` gives
-`the back`, `i nfront` gives `I front`), and `thei` gives `the`, `toa` gives `to`, `the aby` gives `the any`,
-`the tarden` gives `the trade`, `i stoo` gives `I stop`.
+`early-pairs.json` (303 pairs of everyday words with the space one key early) and `correct-words.json` (764
+words and names that are right) are the re-audit's `audit/pairs.json` and `audit/names.json`; they have no
+answers from Apple's keyboard.
+
+Of the 19,889, 101 that main put right are no longer (66 of them have a letter three times and stay, as on
+Apple's), and 250 are new. 4 that main left or put right now become another word: `battery diex` (does),
+`the aby` (the any), `you rtwenty` (your twenty), `the nback` (the back, as on Apple's).
 
 ### Open after this change
 
 - Missed corrections: Apple's puts right about 6 points more of one-slip typos (a missing space, a wrong first
   letter, a dropped letter: `mesage`, `thanks fo`, `keyson`).
 - Still neither meant nor as typed in the sample: `thanks fo` (thanks of), `it grets` (it great), `the neach`
-  (the each), `keyson` (key son), `i rtried` (I retried), `the dotor` (the door). All but `the neach` are as
-  on main.
+  (the each), `keyson` (key son), `i rtried` (I retried), `the dotor` (the door), `it sagain` (its again). All
+  but `the neach` are as on main.
+- A space one key early against a letter too many. The two cannot be told apart by the keys alone. Of the 303
+  early pairs ours has 223 right where main had 240: the rest are a letter typed twice (`a ttwo`, `a ssoon`,
+  `of ffor`) or taken along by the thumb (`see nthe`, `the nback`, `the mback`), which ours drops as Apple's
+  does in the cases measured (`see nthe`, `the nback`, 27 of 27 doubled letters). The other way, three of the
+  59 stray letters still change the word before: `it sagain`, `you rtwenty`, `you rtomorrow`.
 - A space one key late after a word that stays a word still changes that word, as on Apple's: `feels uch`
   gives `feel such`.
 - `web ooked` gives `web looked` (Apple's: `we booked`).
