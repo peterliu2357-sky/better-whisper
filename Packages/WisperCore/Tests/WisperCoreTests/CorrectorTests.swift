@@ -47,7 +47,7 @@ import Testing
     ]) func mistakesAreCorrected(from: String, to: String) { #expect(typed(from, with: corrector) == to) }
 
     @Test(arguments: [
-        "lol ", "haha ", "gonna ", "pls ", "btw ", "ok ", "on tv ", "use fastapi ", "the repo betterwisper ", "come form work ", "what it this ", "the form ",
+        "lol ", "haha ", "gonna ", "pls ", "btw ", "ok ", "on tv ", "gwhyb ", "gqgtv ", "gwhyv a ", "use fastapi ", "the repo betterwisper ", "come form work ", "what it this ", "the form ",
         "we met xiaoyu ", "nihao ", "ni hao ma ", "wo bu zhidao ", "xiexie ni ", "women mingtian zai shuo ", "hao de meiyou wenti ", "beijing shanghai ", "wo xiang chi fan ", "kubectl ", "its color ", "my favourite colour ", "the neighbours ", "and o ", "they were late ", "he is well ", "feel ill ", "the id ", "a1b2 ", "foo@bar ", "www.gooogle ",
         "ask Jiaxin ", "the NYSE ", "McDonald ", "asdfgh ", "zorvex ", "she's here ", "you can't ", "we were there ", "there were going ",
     ]) func whatIsRightStays(text: String) { #expect(typed(text, with: corrector) == text) }

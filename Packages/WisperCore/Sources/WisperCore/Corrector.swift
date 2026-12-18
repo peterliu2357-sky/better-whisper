@@ -125,13 +125,13 @@ public struct Corrector {
         let typed = Array(word.utf8), most = Self.most(typed.count)
         var found: [String: Double] = [:]
         func offer(_ meant: String, _ cost: Double) { if cost <= most, cost < found[meant] ?? .infinity { found[meant] = cost } }
-        for (candidate, letters, rank) in spellings where abs(letters.count - typed.count) <= 2 {
+        for (candidate, letters, rank) in spellings where abs(letters.count - typed.count) <= 1 {
             offer(Self.contractions[candidate] ?? candidate, Self.distance(typed, letters, atMost: most) + Self.rarity(rank) - Self.fit(candidate, after: previous))
         }
         let isPinyin = Self.looksLikePinyin(word) || Self.pinyin.contains(word)
         // Asking the dictionary takes the longest, and the everyday words settle most mistakes.
         if typed.count > 3, !isPinyin, (found.values.min() ?? .infinity) > 5.6 {
-            for (place, meant) in words.offers(word).prefix(6).enumerated() where meant.allSatisfy({ $0.isASCII && $0.isLetter }) {
+            for (place, meant) in words.offers(word).prefix(6).enumerated() where meant.allSatisfy({ $0.isASCII && $0.isLetter }) && abs(meant.count - typed.count) <= 1 {
                 // "iPhone" is written the same but for its capitals.
                 offer(meant, Self.distance(typed, Array(meant.lowercased().utf8), atMost: most) + (meant.lowercased() == word ? 0 : ranks[meant].map(Self.rarity) ?? 5.2 + 0.5 * Double(place)))
             }
