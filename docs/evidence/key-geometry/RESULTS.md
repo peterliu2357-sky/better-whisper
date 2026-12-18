@@ -398,3 +398,17 @@ So any keyboard that is not Apple's is about 0.17 s behind it after a start from
 **Seen on the way, not looked into yet.** With taps 50 ms apart on two keys in turn, the tap right after the first one that counts is sometimes missing after a start from nothing (`gg g g` for g and space, `ggmgm` for g and m). Apple's keyboard lost none in six tries; it was not started from nothing. It may be the way the test plays touches.
 
 **Not checked.** On a phone: how long the process takes to start there, and how often iOS ends it.
+
+## 21. A touch that got lost while the keyboard came up
+
+**Seen.** With taps 50 ms apart on two keys in turn, running while the keyboard comes up, one tap near the beginning was missing: `gg g g` for g and space, `ggmgm` or `mggm` for g and m. Played from the Mac with no test reading along, iPhone Duo simulator, closed and upright: 8 of 11 starts from nothing lost one, and 1 of 3 with the keyboard's process still there. Apple's keyboard lost none in 6, and neither did a keyboard with one key in 14 (6 typing when the finger comes down, 8 when it lifts, as ours does).
+
+**Why.** The lost touch never reached the keyboard's process: its views were not even asked where it landed. While it came up, the keyboard slid from the height iOS gives a keyboard at first (224 points here) to its own (288 points, the bar and the keys) over a fifth of a second. Until the slide was over, iOS did not send it every touch. It was not the settings of the window's gesture recognizers and not the click of the keys: without either, the touch was still lost.
+
+**Now.** While the keyboard comes up it has its height at once. Opening and closing the keys with the button still slides. 8 of 8 starts from nothing lost nothing, and the first key can be the space as well as a letter, which it never was before.
+
+**Tests.** `testStartedFromNothingTheLowerKeysCountAsSoonAsTheUpperOnes`: 3 of 6 starts lost a tap before the change, none of 6 after.
+
+**What it showed in another test.** Typing "teh " over and over from the start can now begin `h teh the the`: the keyboard comes in at the h, and the space after it is no longer lost. After a stray letter the next word stays as typed, by the rule and as on the system keyboard, so `testStartedFromNothingTheFirstWordIsCorrected` does not judge that one word. (The first full run failed on exactly this, 64 of 65.)
+
+**Not checked.** On a phone. Other ways of holding the Duo. Whether the same happens when the keys are opened with the button while typing with the other hand.
