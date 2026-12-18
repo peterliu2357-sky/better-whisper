@@ -11,6 +11,8 @@ final class KeyboardInputView: UIInputView, UIInputViewAudioFeedback {
 final class KeyboardViewController: UIInputViewController {
     private let model = KeyboardModel()
     private let keys = KeysView()
+    /// On the screen, and done coming up.
+    private var hasAppeared = false
     private var heightConstraint: NSLayoutConstraint?
     private var keysHeightConstraint: NSLayoutConstraint?
     private var watching: Set<AnyCancellable> = []
@@ -102,7 +104,9 @@ final class KeyboardViewController: UIInputViewController {
         if expanded { keys.isHidden = false }
         keysHeightConstraint?.constant = keysHeight
         heightConstraint?.constant = Self.barHeight + keysHeight
-        guard view.window != nil else {
+        // Only a keyboard that is there slides open or shut. While it comes up it has its height at once: until a slide
+        // is over, iOS sends no touches to the keys that are not yet in their place, and people type before that.
+        guard view.window != nil, hasAppeared else {
             keys.isHidden = !expanded
             return
         }
@@ -132,6 +136,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        hasAppeared = true
         // iOS holds back touches near the edges of the screen for its own gestures, and a lift until no tap or
         // pan can come of it. On a keyboard that is a wait for every key out there, and letters out of order.
         for recognizer in view.window?.gestureRecognizers ?? [] {
@@ -294,6 +299,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        hasAppeared = false
         model.stop()
     }
 
