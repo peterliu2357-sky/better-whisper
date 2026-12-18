@@ -1073,7 +1073,7 @@ final class DictationE2ETests: E2ECase {
             FastTouches.playing([FastTouch(point: point, down: 0, up: 0.06)])
             usleep(700_000)
             let text = fieldText(field)
-            E2E.note("touch \(name) at \(point): \(text.count - length) character(s)")
+            E2E.note("touch \(name) at \(point): \(text.count - length) character(s), now \"\(text)\"")
             // One character more, unless it was a space that corrected the letters before it: then the text is another.
             if text.count != length + 1, !(text.hasSuffix(" ") && text != last) { silent.append(name) }
             length = text.count
