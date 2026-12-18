@@ -42,7 +42,11 @@ private final class KeyboardField: UITextView, UITextViewDelegate {
         if let size = Double(environment["FIELD_FONT"] ?? "") { font = .systemFont(ofSize: size) }
         text = environment["FIELD_TEXT"] ?? ""
         delegate = self
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+        // A test that is typing already when the keyboard starts says how many seconds to wait with the cursor, and
+        // reads when the field took it and when the first letter arrived: "12.345>12.678".
+        let first = Double(environment["FIELD_FIRST"] ?? "")
+        DispatchQueue.main.asyncAfter(deadline: .now() + (first ?? 0.5)) {
+            if first != nil { self.focusedAt = ProcessInfo.processInfo.systemUptime }
             self.becomeFirstResponder()
             if environment["FIELD_REFOCUS"] == "1" { self.focusAgain() }
         }
@@ -69,7 +73,7 @@ private final class KeyboardField: UITextView, UITextViewDelegate {
 
     /// When the text changed and how long it was then, for the tests to read.
     func textViewDidChange(_ textView: UITextView) {
-        if environment["FIELD_REFOCUS"] == "1" {
+        if environment["FIELD_REFOCUS"] == "1" || environment["FIELD_FIRST"] != nil {
             guard let began = focusedAt else { return }
             focusedAt = nil
             changes.append(String(format: "%.3f>%.3f", began, ProcessInfo.processInfo.systemUptime))

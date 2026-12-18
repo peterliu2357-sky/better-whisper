@@ -695,6 +695,115 @@ final class KeyGeometryE2ETests: XCTestCase {
         XCTAssertLessThan(middle[1], middle[0] + 0.06, "Seconds until the first key counts")
     }
 
+    /// Starts a keyboard from nothing under a stream of taps, and says what the field got and how long after it took the
+    /// cursor its first letter came. The process ids show that the keyboard really was not running before.
+    private func startFromNothing(_ keyboard: String, process: String, taps: [CGPoint], every gap: Double, assisted: Bool = false) throws -> (text: String, wait: Double?) {
+        host.terminate()
+        let ended = E2E.keyboardProcesses(process, ending: true)
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertEqual(E2E.keyboardProcesses(process), [], "\(process) was to be ended and is still running")
+        // The field waits with taking the cursor until the taps are well under way.
+        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_FIRST": "3", "FIELD_ASSISTED": assisted ? "1" : "0"]
+        E2E.useForEnglish(keyboard)
+        host.launch()
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
+        XCTAssertEqual(E2E.keyboardProcesses(process), [], "\(process) started before the field had the cursor")
+        let count = Int(9 / gap)
+        try FastTouches.play((0..<count).map { FastTouch(point: turn(taps[$0 % taps.count], display.size), down: Double($0) * gap, up: Double($0) * gap + gap / 2) }, onDisplay: try displayNumber())
+        let now = E2E.keyboardProcesses(process)
+        XCTAssertEqual(now.count, 1, "\(process) should be the keyboard that typed")
+        XCTAssertTrue(Set(now).isDisjoint(with: ended), "\(process) is the process from before")
+        let times = field.label.split(separator: " ").first?.split(separator: ">").compactMap { Double($0) } ?? []
+        return (field.stringValue, times.count == 2 ? times[1] - times[0] : nil)
+    }
+
+    private static let ours = "com.peterliu.wisper.keyboard", bare = "com.peterliu.wisper.e2e.field.bare"
+
+    /// When iOS has ended the keyboard's process, the next field has to start it again. BetterWisper's keyboard then types
+    /// its first letter not much later than a keyboard with a single key and nothing else would.
+    func testStartedFromNothingTheFirstKeyIsNotFarBehindABareKeyboard() throws {
+        let g = point("g", try show(Self.ours))
+        E2E.list(keyboard: Self.bare, true)
+        defer { E2E.list(keyboard: Self.bare, false) }
+        // The simulator takes a moment to know of it.
+        Thread.sleep(forTimeInterval: 2)
+        var middle: [Double] = []
+        for (keyboard, process) in [(Self.bare, "BetterWisperE2EBare"), (Self.ours, "BetterWisperKeyboard")] {
+            var waits: [Double] = []
+            for _ in 0..<6 {
+                let start = try startFromNothing(keyboard, process: process, taps: [g], every: 0.05)
+                if let wait = start.wait, start.text.hasPrefix("ggg") { waits.append(wait) }
+            }
+            E2E.note("\(held) the first letter after the cursor, \(process) started from nothing: \(waits.map { Int($0 * 1000) }) ms")
+            // The first start after an installation is slower than any after it.
+            waits = waits.dropFirst().sorted()
+            XCTAssertGreaterThanOrEqual(waits.count, 4, "\(process): too few starts to judge by")
+            middle.append(waits.isEmpty ? 9 : waits[waits.count / 2])
+        }
+        // Under a test both take about a second and a half longer than in a person's hands, and BetterWisper's about
+        // 0.18 s longer than the bare one, of which its many keys being read out to the test is a part.
+        XCTAssertLessThan(middle[1], middle[0] + 0.3, "Seconds from the cursor to the first letter, started from nothing")
+    }
+
+    /// While the keyboard gets its other layers and the dictionary ready, a moment after it appears, no key waits for it.
+    func testStartedFromNothingNoKeyWaitsForTheDictionary() throws {
+        let g = point("g", try show(Self.ours))
+        var longest: [Double] = []
+        for _ in 0..<4 {
+            Thread.sleep(forTimeInterval: 1.5)
+            let before = E2E.typingProbe().count
+            XCTAssertTrue(try startFromNothing(Self.ours, process: "BetterWisperKeyboard", taps: [g], every: 0.05).text.hasPrefix("ggg"))
+            Thread.sleep(forTimeInterval: 1.5)
+            // "time down g waited took": how long after the finger came down the keyboard got to it.
+            var waits: [Double] = [], steps: [Double] = []
+            for line in E2E.typingProbe().dropFirst(before) {
+                let parts = line.split(separator: " ")
+                guard parts.count == 5, let waited = Double(parts[3]), let took = Double(parts[4]) else { continue }
+                if parts[1] == "down" { waits.append(waited) }
+                if parts[1] == "prepare" { steps.append(took) }
+            }
+            XCTAssertGreaterThan(waits.count, 30, "The keyboard wrote down too few keys to judge by")
+            E2E.note("\(held) started from nothing, the longest a key waited: \(Int(waits.max() ?? 0)) ms of \(waits.count) keys; the steps took \(steps.map { Int($0) }) ms")
+            // It gets ready in steps, and none of them is long.
+            XCTAssertGreaterThanOrEqual(steps.count, 8, "The steps in which the keyboard gets ready")
+            XCTAssertLessThan(steps.max() ?? 999, 60, "Milliseconds one step took")
+            longest.append(waits.max() ?? 999)
+        }
+        // Done all at once, the longest wait of a start was 113 to 123 ms under this test; in steps it is 31 to 92, most
+        // of that being what a test adds by reading the keys out where the keyboard has just appeared. In a person's
+        // hands it was 65 to 80 ms and is 15 to 20, which is what a key waits at any time.
+        longest.sort()
+        XCTAssertLessThan((longest[1] + longest[2]) / 2, 95, "Milliseconds the slowest key of a start waited, in the middle of four starts: \(longest)")
+    }
+
+    /// A word that is typed at once, before the dictionary is ready, is corrected like any later one.
+    func testStartedFromNothingTheFirstWordIsCorrected() throws {
+        let rows = try show(Self.ours, assisted: true)
+        let word = [point("t", rows), point("e", rows), point("h", rows), point(" ", rows)]
+        for _ in 0..<3 {
+            Thread.sleep(forTimeInterval: 1.5)
+            let before = E2E.typingProbe().count
+            let text = try startFromNothing(Self.ours, process: "BetterWisperKeyboard", taps: word, every: 0.04, assisted: true).text.lowercased()
+            E2E.note("\(held) started from nothing and typing teh: \(text.prefix(40))")
+            // The first taps may meet a keyboard that is not all there, and leave "hteh" or the like. A whole word never stays.
+            XCTAssertGreaterThan(text.components(separatedBy: "the ").count, 10, "The word was typed and corrected many times over")
+            XCTAssertFalse(text.split(separator: " ").contains("teh"), "A word went uncorrected: \(text.prefix(40))")
+            // And the keyboard's own account: before every space it typed, it asked the dictionary about the word.
+            Thread.sleep(forTimeInterval: 1.5)
+            var asked = false, spaces = 0
+            for line in E2E.typingProbe().dropFirst(before) {
+                let parts = line.split(separator: " ")
+                guard parts.count == 5 else { continue }
+                if parts[1] == "correct" { asked = true }
+                if parts[1] == "type", parts[2] == "space" {
+                    XCTAssertTrue(asked, "Space number \(spaces + 1) was typed without asking the dictionary")
+                    (asked, spaces) = (false, spaces + 1)
+                }
+            }
+            XCTAssertGreaterThan(spaces, 10, "The keyboard wrote down too few words to judge by")
+        }
+    }
+
     /// A finger that moves a little while it taps means the key it landed on, and only further away the key it lifts from.
     func testASlipTypesTheSameKeyAsOnTheSystemKeyboard() throws {
         var typed: [[String: String]] = [[:], [:]]

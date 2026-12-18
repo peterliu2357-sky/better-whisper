@@ -416,6 +416,8 @@ final class KeyboardModel: ObservableObject {
 
     /// Knows what a mistyped word was meant to be. Without it words stay as they are.
     var corrector: Corrector?
+    /// Asked for the corrector when a word ends and there is none yet.
+    var correctorIsNeeded: (() -> Void)?
     /// The correction made where the last word ended, and the text right after it.
     private var corrected: (Corrector.Correction, text: String)?
 
@@ -435,7 +437,9 @@ final class KeyboardModel: ObservableObject {
         // This word may show that the correction of the last one was half of a mistake: "thed og".
         let last = corrected?.0
         corrected = nil
-        guard fieldIsProse, let corrector, let before,
+        guard fieldIsProse else { return nil }
+        if corrector == nil { correctorIsNeeded?() }
+        guard let corrector, let before,
               let correction = (TypingProbe.measure("correct") { corrector.correction(of: String(before.suffix(80)), after: last) }) else { return nil }
         let typed = correction.typed.lowercased()
         if doubted.contains(typed) {
