@@ -630,6 +630,8 @@ final class KeyGeometryE2ETests: XCTestCase {
             "i think there is still soemthjng thats missing", "see you tonorrow", "some peopel", "my keyboad", "a probllem", "it isbgood", "i amnhere", "inthe", "thed og", "i dont", "youre right",
             "well see", "were late", "id like", "see you monday", "my iphone", "i am on ny way", "let ne know",
             "lol", "gonna", "ok", "use fastapi", "come form work", "the form",
+            // What is right stays: names, abbreviations, words said long, and "lets" where it is a verb.
+            "hi tim", "luke is here", "ask the cto", "see you thu", "ask heyyy", "it lets me", "so lets go", "the nwe phone", "to od list",
         ]
         var lines: [[String]] = [], undone: [[String]] = []
         for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {

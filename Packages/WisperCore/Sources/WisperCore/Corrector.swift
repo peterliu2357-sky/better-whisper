@@ -92,16 +92,23 @@ public struct Corrector {
         if lower == "i" { return "I" }
         // The system keyboard writes it small even where a sentence begins.
         if lower == "lol" { return "lol" }
-        if let short = Self.contractions[lower] { return short }
-        guard lower.count > 1, !Self.slang.contains(lower), !lower.contains(where: { "'\u{2019}".contains($0) }) else { return nil }
+        // "It lets me" is as right as "let's go": only the word after it tells, or that a sentence begins with it.
+        if let short = Self.contractions[lower], lower != "lets" || previous == nil { return short }
+        guard lower.count > 1, !Self.slang.contains(lower), !Self.abbreviations.contains(lower), !lower.contains(where: { "'\u{2019}".contains($0) }) else { return nil }
         if Self.names.contains(lower) { return lower.withCapital }
         if ranks[lower] != nil { return nil }
+        if Self.isStretched(lower) { return nil }
         // "iff" is in the dictionary, but nobody means it.
         if !Self.hardlyMeant.contains(lower) {
             if words.has(lower) { return nil }
             // London and such: only right with a capital. Names of few letters are mistakes more often than names.
             if lower.count > 4, !Self.pinyin.contains(lower), !Self.looksLikePinyin(lower), words.has(lower.withCapital) { return lower.withCapital }
         }
+        // Tim is not a slip of the finger on the way to "time", though the dictionary knows many more names than
+        // anyone means: "nad" and "btu" are in it with a capital.
+        if Self.givenNames.contains(lower) { return lower.withCapital }
+        // Where a sentence begins, a rarer name is as likely as a mistake.
+        if word.first!.isUppercase && Self.rarerNames.contains(lower) || Self.rarestNames.contains(lower) { return nil }
         return best(for: lower, after: previous)
     }
 
@@ -126,7 +133,11 @@ public struct Corrector {
         var found: [String: Double] = [:]
         func offer(_ meant: String, _ cost: Double) { if cost <= most, cost < found[meant] ?? .infinity { found[meant] = cost } }
         for (candidate, letters, rank) in spellings where abs(letters.count - typed.count) <= 1 {
-            offer(Self.contractions[candidate] ?? candidate, Self.distance(typed, letters, atMost: most) + Self.rarity(rank) - Self.fit(candidate, after: previous))
+            let distance = Self.distance(typed, letters, atMost: most)
+            // Three letters are an abbreviation as easily as a word: "thu", "cto". Only what a finger does by itself
+            // counts there, a key next to the one meant, two in the wrong order, one doubled or left out.
+            if typed.count <= 3, distance >= 4.4 { continue }
+            offer(Self.contractions[candidate] ?? candidate, distance + Self.rarity(rank) - Self.fit(candidate, after: previous))
         }
         let isPinyin = Self.looksLikePinyin(word) || Self.pinyin.contains(word)
         // Asking the dictionary takes the longest, and the everyday words settle most mistakes.
@@ -146,6 +157,7 @@ public struct Corrector {
         switch word {
         case "me": return ["let", "give", "tell", "show", "help", "for", "to", "with", "call", "send", "ask", "text", "of", "from", "about", "and"].contains(previous) ? 1.5 : 0
         case "try": return ["let\u{2019}s", "let's", "to", "i", "you", "we", "and", "can", "will", "please", "just"].contains(previous) ? 1.5 : 0
+        case "do": return previous == "to" ? 1.5 : 0
         case "off": return ["something", "turn", "turned", "take", "day", "time", "bit", "little", "way", "log", "sign"].contains(previous) ? 2.5 : 0
         default: return 0
         }
@@ -215,7 +227,7 @@ public struct Corrector {
         func word(_ letters: ArraySlice<UInt8>) -> (String, Int)? {
             let word = String(decoding: letters, as: UTF8.self)
             // Every letter is in the list of one-letter words otherwise.
-            if letters.count == 1, word != "a", word != "i" { return nil }
+            if letters.count == 1, word != "a" && word != "i" || typed.count <= 3 { return nil }
             return ranks[word].map { (word, $0) } ?? Self.contractions[word].map { ($0, 60) }
         }
         for cut in 1..<typed.count {
@@ -236,8 +248,14 @@ public struct Corrector {
     private func spaceMoved(_ first: String, _ second: String) -> String? {
         let before = isKnown(first), after = isKnown(second)
         guard !(before && after), second.count > 1, first.count + second.count >= 4 else { return nil }
+        // A name after a word is a name after a word: "hi tim" is not "hit I'm".
+        guard !Self.givenNames.contains(second), !Self.abbreviations.contains(second) else { return nil }
         func common(_ word: String) -> Bool { word.count > 1 ? (ranks[word] ?? 9999) < 900 || Self.contractions[word] != nil : word == "a" || word == "i" }
-        if first.count > 1 {
+        // After a word that is right, two letters in the wrong order are likelier than a space in the wrong place:
+        // "the nwe phone".
+        if before, second.count >= 3, isSwapped(second) { return nil }
+        // A word that is right does not lose its last letter to the next one: "in ot" is not "I not".
+        if first.count > 1, !before {
             let (a, b) = (String(first.dropLast()), String(first.suffix(1)) + second)
             if common(a), common(b) { return Self.joined(Self.contractions[a] ?? a, Self.contractions[b] ?? b) }
         }
@@ -248,8 +266,19 @@ public struct Corrector {
         return nil
     }
 
+    /// Two letters next to each other the other way round make an everyday word.
+    private func isSwapped(_ word: String) -> Bool {
+        var letters = Array(word)
+        for at in 0..<(letters.count - 1) where letters[at] != letters[at + 1] {
+            letters.swapAt(at, at + 1)
+            if (ranks[String(letters)] ?? 9999) < 1500 { return true }
+            letters.swapAt(at, at + 1)
+        }
+        return false
+    }
+
     private func isKnown(_ word: String) -> Bool {
-        word.count == 1 ? word == "a" || word == "i" : ranks[word] != nil || Self.contractions[word] != nil || Self.slang.contains(word) || words.has(word)
+        word.count == 1 ? word == "a" || word == "i" : ranks[word] != nil || Self.contractions[word] != nil || Self.slang.contains(word) || Self.abbreviations.contains(word) || Self.givenNames.contains(word) || words.has(word)
     }
 
     private static func joined(_ first: String, _ second: String) -> String { (first == "i" ? "I" : first) + " " + (second == "i" ? "I" : second) }
@@ -275,6 +304,7 @@ public struct Corrector {
         case "were": return startsSentence && (isDoing || afterIs.contains(next)) && next != "you" ? "we\u{2019}re" : nil
         case "well": return startsSentence && afterWill.contains(next) ? "we\u{2019}ll" : nil
         case "ill": return afterWill.contains(next) ? "I\u{2019}ll" : nil
+        case "lets": return afterWill.contains(next) ? "let\u{2019}s" : nil
         case "id": return ["like", "love", "rather", "say", "prefer", "be", "have", "go", "appreciate", "recommend", "suggest"].contains(next) ? "I\u{2019}d" : nil
         default: return nil
         }
@@ -285,6 +315,39 @@ public struct Corrector {
 
     /// Always written with a capital. May, March and Polish are words of their own as well.
     private static let names: Set<String> = Set("monday tuesday wednesday thursday friday saturday sunday january february april june july august september october november december english chinese french spanish german italian japanese korean american british european london paris america china japan korea canada europe africa asia australia india france germany italy spain mexico russia california google".split(separator: " ").map(String.init))
+
+    /// First names that are typed often, and never mean the everyday word one key away. Not all the names a
+    /// dictionary has: most of those are mistakes more often than names.
+    private static let givenNames: Set<String> = Set("""
+        aaron abby abe adam adrian aidan alan albert alex alexa alexis alfred alice alicia alison allen allison alyssa amanda amber amelia amy andrea andrew andy angela anita ann anna anne annie anthony antonio april ariana arthur ashley audrey austin ava
+        barbara barry bea becky bella ben benjamin bernard beth betty beverly billie bobby bonnie brad bradley brandon brenda brent brett brian brianna bridget brittany bruce bryan caleb calvin cameron carl carla carlos carmen carol caroline carolyn carrie casey catherine cathy cecilia cedric celia chad charles charlie charlotte chelsea cheryl chloe chris christian christina christine christopher cindy claire clara clarence clem cody colin connor craig crystal curtis cynthia
+        daisy dale dan dana daniel danielle danny darren dave david dean deborah debra denise dennis derek diana diane dmitri dominic donna doris dorothy doug douglas dustin dylan eddie edgar edith edward edwin eileen elaine eleanor elena eli elijah elizabeth ella ellen ellie emily emma eric erica erik erin ethan eugene eva evan evelyn felix fiona florence frances francis frank fred gabriel gail gary gavin gene george gerald gil gina gloria gordon greg gregory gus gwen
+        hal hannah harold harry harv heather hector heidi helen henry herbert holly howard hugh hugo ian irene iris isaac isabel isabella ivan jack jackie jacob jake james jamie jane janet janice jared jasmine jason jay jean jeff jeffrey jen jenna jennie jennifer jenny jeremy jerry jesse jessica jill jim jimmy joan joanna joanne jodi jody joe joel joey johnny jon jonathan jordan jorge jose joseph josh joshua joyce juan judith judy julia julian julie justin
+        karen kate katherine kathleen kathryn kathy katie kayla keith kelly ken kenneth kenny kevin kim kimberly kristen kristin kyle lance larry laura lauren laurie lawrence leah len leo leon leonard leslie lewis liam linda lindsay lisa liz lloyd logan lois lori louis louise lucas lucy luis luke lydia lynn
+        madison maggie mandy mann marc marcus margaret maria marian marie marilyn mario marion marsha martha martin marvin maryann mason matt matthew maureen megan meghan mel melanie melinda melissa meredith mia michael michele michelle miguel mike mitch mitchell molly monica morgan mott nancy naomi natalie natasha nate nathan neil nicholas nicole nina noah noel nora norma norman oliver olivia oscar owen
+        pam pamela patricia patrick paul paula pedro peggy penny pete peter phil philip phillip phyllis priya rachel raif ralph ramon randy raul raymond rebecca regina renee rhonda ricardo richard rick ricky rita robert roberta robin rodney roger ron ronald ronnie rosa rosemary roy ruben russell ruth ryan
+        sally sam samantha samuel sandra sandy sara sarah scott sean sebastian seth shane shannon sharon shaun shawn sheila shelly sherry shirley sid simon sofia sonia sophia sophie stacy stanley stefan stella stephanie stephen steve steven stu stuart susan suzanne sylvia
+        tamara tammy tanya tara taylor ted teresa terry tessa theo theodore theresa thomas tiffany tim timothy tina todd tom tommy toni tony tracy travis trevor tricia tyler valerie vanessa vera veronica vicky victor victoria vincent virginia vivian walter wanda warren wayne wendy wes wesley whitney william willie xavier yolanda yvonne zach zachary zoe
+        """.split(whereSeparator: \.isWhitespace).map(String.init))
+
+    /// Names that few people have. In small letters they are mistakes; with the capital of a first word they may be meant.
+    /// (Only the ones that were tried on the system keyboard. Others still become the everyday word next to them.)
+    private static let rarerNames: Set<String> = ["hsi", "hwa", "luc", "merril", "moe", "naim", "nichael", "pim", "saad", "ssi"]
+    /// And these it leaves in small letters as well.
+    private static let rarestNames: Set<String> = ["cindie", "dori", "gregge", "hein", "joon", "kyu", "ric", "tal"]
+
+    /// Written in small letters when typed in a hurry, and no mistakes for the everyday words next to them.
+    private static let abbreviations: Set<String> = Set("""
+        atm ceo cfo coo cto cv diy eta eu faq goa gpa gps hr ide io ip iq llm mit nyc orm pdf pr pto qa rsvp si sql tba tbd tcp thu tue tues udp ui uk un usa usb ux vp vpn wip
+        changelog dropdown dropdowns frontend frontends backend backends
+        """.split(whereSeparator: \.isWhitespace).map(String.init))
+
+    /// "heyyy", "nooo": said that way on purpose. And "okayy", where what is right without its last letter is no everyday word.
+    private static func isStretched(_ word: String) -> Bool {
+        let letters = Array(word)
+        if letters.count > 2, (2..<letters.count).contains(where: { letters[$0] == letters[$0 - 1] && letters[$0] == letters[$0 - 2] }) { return true }
+        return letters.count > 2 && letters[letters.count - 1] == letters[letters.count - 2] && (slang.contains(String(word.dropLast())) || ["yay", "nope", "yup", "bye", "sorry", "thanks", "please", "what"].contains(String(word.dropLast())))
+    }
 
     /// In the dictionary, or a name in it, and nearly always a mistake all the same.
     private static let hardlyMeant: Set<String> = ["iff", "ne", "og", "ont", "leta", "ond", "fo", "te", "ot", "ans", "nd", "hte"]

@@ -61,6 +61,48 @@ import Testing
         #expect(typed("teh ", with: mine) == "teh ")
     }
 
+    private struct Measured: Decodable { var typed, kind, system, ours_before: String }
+    private func measured(_ name: String) throws -> [Measured] {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../docs/evidence/autocorrect/\(name).json")
+        return try JSONDecoder().decode([Measured].self, from: Data(contentsOf: file))
+    }
+    private func same(_ a: String, _ b: String) -> Bool { a.lowercased().replacingOccurrences(of: "\u{2019}", with: "'") == b.lowercased() }
+
+    /// Names, abbreviations and stretched words that Apple's keyboard leaves as typed, but for a capital: so do we.
+    /// (188 words the re-audit typed on both keyboards, iPhone Duo. Where Apple's changes the word, ours is free.)
+    @Test func aWordThatIsRightIsNotTurnedIntoAnother() throws {
+        var changed: [String] = []
+        for item in try measured("suspects-duo") where same(item.system, item.typed) {
+            let mine = String(typed(item.typed + " ", with: corrector).dropLast())
+            if !same(mine, item.typed), !Self.stillChanged.contains(item.typed) { changed.append("\(item.typed) -> \(mine)") }
+        }
+        #expect(changed == [])
+        #expect(typed("ask tim ", with: corrector) == "ask Tim ")
+        #expect(typed("Tim ", with: corrector) == "Tim ")
+        #expect(typed("ask mit ", with: corrector) == "ask mit ")
+        #expect(typed("ask heyyy ", with: corrector) == "ask heyyy ")
+    }
+    /// Open: what Apple's keyboard leaves and ours still changes.
+    private static let stillChanged: Set<String> = []
+
+    /// 117 phrases with names, contractions and misplaced spaces. Where ours agreed with Apple's it still does, a
+    /// name or a right word in a phrase stays, and a typo is not made worse.
+    @Test func phrasesAreNotMadeWorse() throws {
+        var wrong: [String] = []
+        for item in try measured("context-duo") {
+            let mine = String(typed(item.typed + " ", with: corrector).dropLast())
+            let agreed = item.ours_before == item.system, right = same(item.system, item.typed)
+            if agreed || right, mine != item.system, !(right && same(mine, item.typed)) { wrong.append("\(item.typed) -> \(mine), Apple's \(item.system)") }
+        }
+        #expect(wrong == [])
+        #expect(typed("hi tim ", with: corrector) == "hi Tim ")
+        #expect(typed("it lets me ", with: corrector) == "it lets me ")
+        #expect(typed("so lets go ", with: corrector) == "so let's go ")
+        #expect(typed("the nwe phone ", with: corrector) == "the new phone ")
+        #expect(typed("to od list ", with: corrector) == "to do list ")
+        #expect(typed("in ot the room ", with: corrector) != "I not the room ")
+    }
+
     /// The 74 phrases of docs/evidence/autocorrect, as Apple's keyboard left them on the iPhone Duo.
     @Test func theSystemsOwnAnswers() throws {
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../docs/evidence/autocorrect/system-duo.json")

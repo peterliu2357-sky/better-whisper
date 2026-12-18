@@ -1,0 +1,704 @@
+[
+ {
+  "typed": "it lets me",
+  "kind": "contraction",
+  "system": "it lets me",
+  "ours_before": "it let's me"
+ },
+ {
+  "typed": "he lets us go",
+  "kind": "contraction",
+  "system": "he lets us go",
+  "ours_before": "he let's us go"
+ },
+ {
+  "typed": "lets go now",
+  "kind": "contraction",
+  "system": "let's go now",
+  "ours_before": "let's go now"
+ },
+ {
+  "typed": "well done",
+  "kind": "contraction",
+  "system": "well done",
+  "ours_before": "well done"
+ },
+ {
+  "typed": "well see about that",
+  "kind": "contraction",
+  "system": "we'll see about that",
+  "ours_before": "we'll see about that"
+ },
+ {
+  "typed": "she is well",
+  "kind": "contraction",
+  "system": "she is well",
+  "ours_before": "she is well"
+ },
+ {
+  "typed": "we were ill",
+  "kind": "contraction",
+  "system": "we were ill",
+  "ours_before": "we were ill"
+ },
+ {
+  "typed": "ill be there",
+  "kind": "contraction",
+  "system": "I'll be there",
+  "ours_before": "I'll be there"
+ },
+ {
+  "typed": "i feel ill",
+  "kind": "contraction",
+  "system": "I feel ill",
+  "ours_before": "I feel ill"
+ },
+ {
+  "typed": "its a good one",
+  "kind": "contraction",
+  "system": "it's a good one",
+  "ours_before": "it's a good one"
+ },
+ {
+  "typed": "the dog wagged its tail",
+  "kind": "contraction",
+  "system": "the dog wagged its tail",
+  "ours_before": "the dog wagged its tail"
+ },
+ {
+  "typed": "its raining",
+  "kind": "contraction",
+  "system": "it's raining",
+  "ours_before": "it's raining"
+ },
+ {
+  "typed": "were going home",
+  "kind": "contraction",
+  "system": "we're going home",
+  "ours_before": "we're going home"
+ },
+ {
+  "typed": "were you there",
+  "kind": "contraction",
+  "system": "were you there",
+  "ours_before": "were you there"
+ },
+ {
+  "typed": "they were here",
+  "kind": "contraction",
+  "system": "they were here",
+  "ours_before": "they were here"
+ },
+ {
+  "typed": "id like that",
+  "kind": "contraction",
+  "system": "I'd like that",
+  "ours_before": "I'd like that"
+ },
+ {
+  "typed": "show your id card",
+  "kind": "contraction",
+  "system": "show your id card",
+  "ours_before": "show your id card"
+ },
+ {
+  "typed": "hell be late",
+  "kind": "contraction",
+  "system": "he'll be late",
+  "ours_before": "hell be late"
+ },
+ {
+  "typed": "go to hell",
+  "kind": "contraction",
+  "system": "go to hell",
+  "ours_before": "go to hell"
+ },
+ {
+  "typed": "shell be here",
+  "kind": "contraction",
+  "system": "she'll be here",
+  "ours_before": "shell be here"
+ },
+ {
+  "typed": "a shell script",
+  "kind": "contraction",
+  "system": "a shell script",
+  "ours_before": "a shell script"
+ },
+ {
+  "typed": "wed like to",
+  "kind": "contraction",
+  "system": "we'd like to",
+  "ours_before": "wed like to"
+ },
+ {
+  "typed": "whos there",
+  "kind": "contraction",
+  "system": "who's there",
+  "ours_before": "who's there"
+ },
+ {
+  "typed": "theyre here",
+  "kind": "contraction",
+  "system": "they're here",
+  "ours_before": "they're here"
+ },
+ {
+  "typed": "cant wait",
+  "kind": "contraction",
+  "system": "can't wait",
+  "ours_before": "can't wait"
+ },
+ {
+  "typed": "wont do it",
+  "kind": "contraction",
+  "system": "won't do it",
+  "ours_before": "won't do it"
+ },
+ {
+  "typed": "im here",
+  "kind": "contraction",
+  "system": "I'm here",
+  "ours_before": "I'm here"
+ },
+ {
+  "typed": "ive been busy",
+  "kind": "contraction",
+  "system": "I've been busy",
+  "ours_before": "I've been busy"
+ },
+ {
+  "typed": "youre right",
+  "kind": "contraction",
+  "system": "you're right",
+  "ours_before": "you're right"
+ },
+ {
+  "typed": "your right hand",
+  "kind": "contraction",
+  "system": "your right hand",
+  "ours_before": "your right hand"
+ },
+ {
+  "typed": "thats it",
+  "kind": "contraction",
+  "system": "that's it",
+  "ours_before": "that's it"
+ },
+ {
+  "typed": "whats up",
+  "kind": "contraction",
+  "system": "what's up",
+  "ours_before": "what's up"
+ },
+ {
+  "typed": "lets see",
+  "kind": "contraction",
+  "system": "let's see",
+  "ours_before": "let's see"
+ },
+ {
+  "typed": "hes here",
+  "kind": "contraction",
+  "system": "he's here",
+  "ours_before": "he's here"
+ },
+ {
+  "typed": "shes nice",
+  "kind": "contraction",
+  "system": "she's nice",
+  "ours_before": "she's nice"
+ },
+ {
+  "typed": "wheres the car",
+  "kind": "contraction",
+  "system": "where's the car",
+  "ours_before": "where's the car"
+ },
+ {
+  "typed": "hows it going",
+  "kind": "contraction",
+  "system": "how's it going",
+  "ours_before": "how's it going"
+ },
+ {
+  "typed": "theres a bug",
+  "kind": "contraction",
+  "system": "there's a bug",
+  "ours_before": "there's a bug"
+ },
+ {
+  "typed": "heres the plan",
+  "kind": "contraction",
+  "system": "here's the plan",
+  "ours_before": "here's the plan"
+ },
+ {
+  "typed": "couldve been worse",
+  "kind": "contraction",
+  "system": "could've been worse",
+  "ours_before": "could've been worse"
+ },
+ {
+  "typed": "i wouldve gone",
+  "kind": "contraction",
+  "system": "I would've gone",
+  "ours_before": "I would've gone"
+ },
+ {
+  "typed": "yall come back",
+  "kind": "contraction",
+  "system": "tall come back",
+  "ours_before": "y'all come back"
+ },
+ {
+  "typed": "five oclock",
+  "kind": "contraction",
+  "system": "five o'clock",
+  "ours_before": "five o'clock"
+ },
+ {
+  "typed": "dont know",
+  "kind": "contraction",
+  "system": "don't know",
+  "ours_before": "don't know"
+ },
+ {
+  "typed": "didnt see",
+  "kind": "contraction",
+  "system": "didn't see",
+  "ours_before": "didn't see"
+ },
+ {
+  "typed": "isnt it",
+  "kind": "contraction",
+  "system": "isn't it",
+  "ours_before": "isn't it"
+ },
+ {
+  "typed": "arent you",
+  "kind": "contraction",
+  "system": "aren't you",
+  "ours_before": "aren't you"
+ },
+ {
+  "typed": "wasnt me",
+  "kind": "contraction",
+  "system": "wasn't me",
+  "ours_before": "wasn't me"
+ },
+ {
+  "typed": "werent there",
+  "kind": "contraction",
+  "system": "weren't there",
+  "ours_before": "weren't there"
+ },
+ {
+  "typed": "havent yet",
+  "kind": "contraction",
+  "system": "haven't yet",
+  "ours_before": "haven't yet"
+ },
+ {
+  "typed": "hasnt come",
+  "kind": "contraction",
+  "system": "hasn't come",
+  "ours_before": "hasn't come"
+ },
+ {
+  "typed": "wouldnt say",
+  "kind": "contraction",
+  "system": "wouldn't say",
+  "ours_before": "wouldn't say"
+ },
+ {
+  "typed": "shouldnt be",
+  "kind": "contraction",
+  "system": "shouldn't be",
+  "ours_before": "shouldn't be"
+ },
+ {
+  "typed": "couldnt go",
+  "kind": "contraction",
+  "system": "couldn't go",
+  "ours_before": "couldn't go"
+ },
+ {
+  "typed": "the nwe phone",
+  "kind": "pair",
+  "system": "the new phone",
+  "ours_before": "then we phone"
+ },
+ {
+  "typed": "in ot the room",
+  "kind": "pair",
+  "system": "in it the room",
+  "ours_before": "I not the room"
+ },
+ {
+  "typed": "do nto worry",
+  "kind": "pair",
+  "system": "do not worry",
+  "ours_before": "do not worry"
+ },
+ {
+  "typed": "is nto here",
+  "kind": "pair",
+  "system": "is not here",
+  "ours_before": "is not here"
+ },
+ {
+  "typed": "it sa good day",
+  "kind": "pair",
+  "system": "it's a good day",
+  "ours_before": "its a good day"
+ },
+ {
+  "typed": "a nother one",
+  "kind": "pair",
+  "system": "a mother one",
+  "ours_before": "an other one"
+ },
+ {
+  "typed": "so meone said",
+  "kind": "pair",
+  "system": "so me one said",
+  "ours_before": "so me one said"
+ },
+ {
+  "typed": "an dthen we left",
+  "kind": "pair",
+  "system": "and then we left",
+  "ours_before": "and then we left"
+ },
+ {
+  "typed": "of fthe table",
+  "kind": "pair",
+  "system": "of the table",
+  "ours_before": "off the table"
+ },
+ {
+  "typed": "to od list",
+  "kind": "pair",
+  "system": "to do list",
+  "ours_before": "to of list"
+ },
+ {
+  "typed": "i tis fine",
+  "kind": "pair",
+  "system": "it is fine",
+  "ours_before": "I tis fine"
+ },
+ {
+  "typed": "i ma here",
+  "kind": "pair",
+  "system": "I am here",
+  "ours_before": "I ma here"
+ },
+ {
+  "typed": "we rhere now",
+  "kind": "pair",
+  "system": "we there now",
+  "ours_before": "we there now"
+ },
+ {
+  "typed": "you rwelcome",
+  "kind": "pair",
+  "system": "your welcome",
+  "ours_before": "your welcome"
+ },
+ {
+  "typed": "i twas fun",
+  "kind": "pair",
+  "system": "it was fun",
+  "ours_before": "I twas fun"
+ },
+ {
+  "typed": "the yare here",
+  "kind": "pair",
+  "system": "they are here",
+  "ours_before": "they are here"
+ },
+ {
+  "typed": "a sgood as",
+  "kind": "pair",
+  "system": "a good as",
+  "ours_before": "as good as"
+ },
+ {
+  "typed": "i fyou want",
+  "kind": "pair",
+  "system": "if you want",
+  "ours_before": "if you want"
+ },
+ {
+  "typed": "no tyet",
+  "kind": "pair",
+  "system": "no they",
+  "ours_before": "not yet"
+ },
+ {
+  "typed": "wha tis this",
+  "kind": "pair",
+  "system": "wha it's this",
+  "ours_before": "wha tis this"
+ },
+ {
+  "typed": "tha tis all",
+  "kind": "pair",
+  "system": "that is all",
+  "ours_before": "that is all"
+ },
+ {
+  "typed": "le tme know",
+  "kind": "pair",
+  "system": "let me know",
+  "ours_before": "let me know"
+ },
+ {
+  "typed": "ge tup now",
+  "kind": "pair",
+  "system": "get up now",
+  "ours_before": "get up now"
+ },
+ {
+  "typed": "go tit",
+  "kind": "pair",
+  "system": "got it",
+  "ours_before": "go tit"
+ },
+ {
+  "typed": "bu tthen",
+  "kind": "pair",
+  "system": "but then",
+  "ours_before": "but then"
+ },
+ {
+  "typed": "an di said",
+  "kind": "pair",
+  "system": "and I said",
+  "ours_before": "and I said"
+ },
+ {
+  "typed": "fo rnow",
+  "kind": "pair",
+  "system": "for now",
+  "ours_before": "for now"
+ },
+ {
+  "typed": "ou rhouse",
+  "kind": "pair",
+  "system": "our house",
+  "ours_before": "our house"
+ },
+ {
+  "typed": "he rname is",
+  "kind": "pair",
+  "system": "her name is",
+  "ours_before": "her name is"
+ },
+ {
+  "typed": "on eday",
+  "kind": "pair",
+  "system": "one day",
+  "ours_before": "one day"
+ },
+ {
+  "typed": "form the start",
+  "kind": "same",
+  "system": "form the start",
+  "ours_before": "form the start"
+ },
+ {
+  "typed": "i was their",
+  "kind": "same",
+  "system": "I was their",
+  "ours_before": "I was their"
+ },
+ {
+  "typed": "to much work",
+  "kind": "same",
+  "system": "to much work",
+  "ours_before": "to much work"
+ },
+ {
+  "typed": "your welcome",
+  "kind": "same",
+  "system": "your welcome",
+  "ours_before": "your welcome"
+ },
+ {
+  "typed": "its over their",
+  "kind": "same",
+  "system": "it's over their",
+  "ours_before": "it's over their"
+ },
+ {
+  "typed": "i went too the store",
+  "kind": "same",
+  "system": "I went too the store",
+  "ours_before": "I went too the store"
+ },
+ {
+  "typed": "then i did",
+  "kind": "same",
+  "system": "then I did",
+  "ours_before": "then I did"
+ },
+ {
+  "typed": "more then that",
+  "kind": "same",
+  "system": "more then that",
+  "ours_before": "more then that"
+ },
+ {
+  "typed": "he was hear",
+  "kind": "same",
+  "system": "he was hear",
+  "ours_before": "he was hear"
+ },
+ {
+  "typed": "i no that",
+  "kind": "same",
+  "system": "I no that",
+  "ours_before": "I no that"
+ },
+ {
+  "typed": "the whether is nice",
+  "kind": "same",
+  "system": "the whether is nice",
+  "ours_before": "the whether is nice"
+ },
+ {
+  "typed": "a peace of cake",
+  "kind": "same",
+  "system": "a peace of cake",
+  "ours_before": "a peace of cake"
+ },
+ {
+  "typed": "i mist you",
+  "kind": "same",
+  "system": "I mist you",
+  "ours_before": "I mist you"
+ },
+ {
+  "typed": "we one the game",
+  "kind": "same",
+  "system": "we one the game",
+  "ours_before": "we one the game"
+ },
+ {
+  "typed": "by the way",
+  "kind": "same",
+  "system": "by the way",
+  "ours_before": "by the way"
+ },
+ {
+  "typed": "buy the way",
+  "kind": "same",
+  "system": "buy the way",
+  "ours_before": "buy the way"
+ },
+ {
+  "typed": "i sea it",
+  "kind": "same",
+  "system": "I sea it",
+  "ours_before": "I sea it"
+ },
+ {
+  "typed": "sea you soon",
+  "kind": "same",
+  "system": "sea you soon",
+  "ours_before": "sea you soon"
+ },
+ {
+  "typed": "i here you",
+  "kind": "same",
+  "system": "I here you",
+  "ours_before": "I here you"
+ },
+ {
+  "typed": "no problem",
+  "kind": "same",
+  "system": "no problem",
+  "ours_before": "no problem"
+ },
+ {
+  "typed": "know problem",
+  "kind": "same",
+  "system": "know problem",
+  "ours_before": "know problem"
+ },
+ {
+  "typed": "hi tim",
+  "kind": "start",
+  "system": "hi Tim",
+  "ours_before": "hit I'm"
+ },
+ {
+  "typed": "dear kim",
+  "kind": "start",
+  "system": "dear Kim",
+  "ours_before": "dear I'm"
+ },
+ {
+  "typed": "ian said hi",
+  "kind": "start",
+  "system": "Ian said hi",
+  "ours_before": "I an said hi"
+ },
+ {
+  "typed": "luke is here",
+  "kind": "start",
+  "system": "Luke is here",
+  "ours_before": "like is here"
+ },
+ {
+  "typed": "ask jon",
+  "kind": "start",
+  "system": "ask Jon",
+  "ours_before": "ask job"
+ },
+ {
+  "typed": "thanks ron",
+  "kind": "start",
+  "system": "thanks Ron",
+  "ours_before": "thanks on"
+ },
+ {
+  "typed": "call ann",
+  "kind": "start",
+  "system": "call Ann",
+  "ours_before": "call an"
+ },
+ {
+  "typed": "sid was late",
+  "kind": "start",
+  "system": "Sid was late",
+  "ours_before": "did was late"
+ },
+ {
+  "typed": "wes is out",
+  "kind": "start",
+  "system": "Wes is out",
+  "ours_before": "we is out"
+ },
+ {
+  "typed": "tell hal",
+  "kind": "start",
+  "system": "tell Hal",
+  "ours_before": "tell half"
+ },
+ {
+  "typed": "hey gus",
+  "kind": "start",
+  "system": "hey Gus",
+  "ours_before": "hey guys"
+ },
+ {
+  "typed": "mel called",
+  "kind": "start",
+  "system": "Mel called",
+  "ours_before": "me called"
+ }
+]
