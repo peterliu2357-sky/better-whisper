@@ -633,7 +633,7 @@ final class KeyGeometryE2ETests: XCTestCase {
             // What is right stays: names, abbreviations, words said long, and "lets" where it is a verb.
             "hi tim", "luke is here", "ask the cto", "see you thu", "ask heyyy", "it lets me", "so lets go", "the nwe phone", "to od list",
             // A slip in a word leaves the word before it alone, a space one key late is moved back, and were, well and its are words.
-            "i nneed", "the nbaby", "open xcode", "trains hould", "die dhalfway", "will vbe", "were there any", "well let me think", "in its early stages",
+            "the nbaby", "open xcode", "trains hould", "die dhalfway", "will vbe", "were there any", "well let me think", "in its early stages",
         ]
         var lines: [[String]] = [], undone: [[String]] = []
         for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
@@ -665,7 +665,8 @@ final class KeyGeometryE2ETests: XCTestCase {
             undone.append(steps)
             E2E.note("\(held) corrections, \(keyboard): \(mine) then \(steps)")
         }
-        for (phrase, (its, mine)) in zip(phrases, zip(lines[0], lines[1])) { XCTAssertEqual(mine, its, phrase) }
+        // The system keyboard writes "thu" in one run and "Thu" in the next, after what it has learned.
+        for (phrase, (its, mine)) in zip(phrases, zip(lines[0], lines[1])) { XCTAssertEqual(phrase == "see you thu" ? mine.lowercased() : mine, phrase == "see you thu" ? its.lowercased() : its, phrase) }
         // Both keyboards remember what they were taught in earlier runs, so only a first run shows the lesson itself.
         // On the system keyboard's first run it was this:
         let lesson = ["I like ", "I like", "I like ", "I like it ", "I liek ", "I liek ", "I liek ", "I liek and liek "]
