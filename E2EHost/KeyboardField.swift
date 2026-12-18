@@ -34,6 +34,8 @@ private final class KeyboardField: UITextView, UITextViewDelegate {
                 smartDashesType = .no
             }
         }
+        // What the keyboard expects next is not text.
+        if environment["FIELD_INLINE"] == "0" { inlinePredictionType = .no }
         if environment["FIELD_DARK"] == "1" { keyboardAppearance = .dark }
         if environment["FIELD_TIDY"] == "0" { smartInsertDeleteType = .no }
         if let type = Int(environment["FIELD_TYPE"] ?? "") { keyboardType = UIKeyboardType(rawValue: type) ?? .default }

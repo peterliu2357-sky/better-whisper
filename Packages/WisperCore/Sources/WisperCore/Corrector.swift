@@ -60,7 +60,7 @@ public struct Corrector {
         let isPlain = capitals == 0 || capitals == 1 && word.first!.isUppercase && isFirst || word == "I"
         guard isPlain else { return nil }
         func result(_ meant: String) -> Correction? {
-            let meant = word.first!.isUppercase ? meant.withCapital : meant
+            let meant = word.first!.isUppercase && meant != "lol" ? meant.withCapital : meant
             return meant == word ? nil : Correction(typed: word, meant: meant)
         }
 
@@ -87,6 +87,8 @@ public struct Corrector {
     private func single(_ word: String, after previous: String?) -> String? {
         let lower = word.lowercased()
         if lower == "i" { return "I" }
+        // The system keyboard writes it small even where a sentence begins.
+        if lower == "lol" { return "lol" }
         if let short = Self.contractions[lower] { return short }
         guard lower.count > 1, !Self.slang.contains(lower), !lower.contains(where: { "'\u{2019}".contains($0) }) else { return nil }
         if Self.names.contains(lower) { return lower.withCapital }
@@ -124,7 +126,8 @@ public struct Corrector {
             offer(Self.contractions[candidate] ?? candidate, Self.distance(typed, letters, atMost: most) + Self.rarity(rank) - Self.fit(candidate, after: previous))
         }
         let isPinyin = Self.looksLikePinyin(word) || Self.pinyin.contains(word)
-        if typed.count > 3, !isPinyin {
+        // Asking the dictionary takes the longest, and the everyday words settle most mistakes.
+        if typed.count > 3, !isPinyin, (found.values.min() ?? .infinity) > 5.6 {
             for (place, meant) in words.offers(word).prefix(6).enumerated() where meant.allSatisfy({ $0.isASCII && $0.isLetter }) {
                 // "iPhone" is written the same but for its capitals.
                 offer(meant, Self.distance(typed, Array(meant.lowercased().utf8), atMost: most) + (meant.lowercased() == word ? 0 : ranks[meant].map(Self.rarity) ?? 5.2 + 0.5 * Double(place)))

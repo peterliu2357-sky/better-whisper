@@ -188,7 +188,11 @@ final class KeyboardModel: ObservableObject {
         guard deleteRepeat == nil else { return }
         tick()
         typing.deleteWasPressed()
-        if !takeCorrectionBack() { delete(1) }
+        // Deleting after a correction may be the user not wanting it.
+        doubted.formUnion(recent)
+        recent = []
+        corrected = nil
+        delete(1)
         deleteStep = 0
         deleteOwed = 0
         deleteDue = Date()
@@ -405,6 +409,10 @@ final class KeyboardModel: ObservableObject {
     /// The correction made where the last word ended, and the text right after it.
     private var corrected: (Corrector.Correction, text: String)?
 
+    /// What was corrected a moment ago, and of that what was there when the user began to delete. Typing one of those
+    /// again means it: as on the system keyboard it then stays, and is left alone from then on.
+    private var recent: Set<String> = [], doubted: Set<String> = []
+
     /// A key that ends a word corrects it first.
     private func correct(atThe action: KeyAction) -> Corrector.Correction? {
         switch action {
@@ -417,21 +425,16 @@ final class KeyboardModel: ObservableObject {
         corrected = nil
         guard fieldIsProse, let corrector, let before,
               let correction = (TypingProbe.measure("correct") { corrector.correction(of: String(before.suffix(80)), after: last) }) else { return nil }
+        let typed = correction.typed.lowercased()
+        if doubted.contains(typed) {
+            for word in typed.split(separator: " ") { self.corrector?.kept.insert(String(word)) }
+            return nil
+        }
+        if recent.count > 20 { recent = [] }
+        recent.insert(typed)
         delete(correction.typed.count)
         insert(correction.meant)
         return correction
-    }
-
-    /// Delete right after a correction takes it back, and that word is not corrected again.
-    private func takeCorrectionBack() -> Bool {
-        guard let (correction, text) = corrected else { return false }
-        corrected = nil
-        guard before == text, let place = text.range(of: correction.meant, options: .backwards) else { return false }
-        delete(text.distance(from: place.lowerBound, to: text.endIndex))
-        insert(correction.typed)
-        for word in correction.typed.split(separator: " ") { corrector?.kept.insert(word.lowercased()) }
-        settleShift(for: before)
-        return true
     }
 
     /// The text or the cursor changed, or another field got the keyboard: the next letter may need a capital.

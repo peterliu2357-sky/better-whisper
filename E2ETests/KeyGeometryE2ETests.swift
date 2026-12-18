@@ -557,9 +557,9 @@ final class KeyGeometryE2ETests: XCTestCase {
     }
 
     /// Opens the field with this keyboard and returns its rows of keys.
-    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false, dark: Bool = false, asParagraphs: Bool = false) throws -> [[CGRect]] {
+    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false, dark: Bool = false, asParagraphs: Bool = false, guessing: Bool = true) throws -> [[CGRect]] {
         host.terminate()
-        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0", "FIELD_DARK": dark ? "1" : "0"]
+        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0", "FIELD_DARK": dark ? "1" : "0", "FIELD_INLINE": guessing ? "1" : "0"]
         // In the size apps usually have, and with room for several lines.
         if asParagraphs { host.launchEnvironment.merge(["FIELD_FONT": "17", "FIELD_HEIGHT": "110"]) { $1 } }
         host.launch()
@@ -586,22 +586,27 @@ final class KeyGeometryE2ETests: XCTestCase {
         ]
         var lines: [[String]] = [], undone: [[String]] = []
         for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
-            let rows = try show(keyboard, assisted: true)
+            let rows = try show(keyboard, assisted: true, guessing: false)
             func keys(_ text: String) -> [CGPoint] { text.map { point(String($0), rows) } }
             let back = CGPoint(x: rows[3].last!.midX, y: rows[3].last!.midY), delete = CGPoint(x: rows[2].last!.midX, y: rows[2].last!.midY)
             func line() -> String { (field.stringValue.components(separatedBy: "\n").last ?? "").replacingOccurrences(of: "\u{2019}", with: "'") }
             var mine: [String] = []
+            // What finding the way of the touches typed is not part of the first sentence.
+            try play([back])
             for phrase in phrases {
                 try play(keys(phrase + " "))
                 Thread.sleep(forTimeInterval: 0.6)
                 mine.append(line())
                 try play([back])
+                Thread.sleep(forTimeInterval: 0.3)
             }
             lines.append(mine)
             try play(keys("i liek "))
             Thread.sleep(forTimeInterval: 0.6)
             var steps = [line()]
-            for next in [[delete], keys(" "), keys("it ")] {
+            // Deleted and typed again, twice: does the keyboard give in?
+            let again = Array(repeating: delete, count: 5) + keys("liek ")
+            for next in [[delete], keys(" "), keys("it "), Array(repeating: delete, count: 8) + keys("liek "), again, again, keys("and liek ")] {
                 try play(next)
                 Thread.sleep(forTimeInterval: 0.6)
                 steps.append(line())
@@ -610,9 +615,10 @@ final class KeyGeometryE2ETests: XCTestCase {
             E2E.note("\(held) corrections, \(keyboard): \(mine) then \(steps)")
         }
         for (phrase, (its, mine)) in zip(phrases, zip(lines[0], lines[1])) { XCTAssertEqual(mine, its, phrase) }
-        XCTAssertEqual(undone[1], undone[0], "Taking a correction back")
+        // The system keyboard remembers what it was taught in earlier runs, so only its first run shows this. Then it was:
+        XCTAssertEqual(undone[1], ["I like ", "I like", "I like ", "I like it ", "I liek ", "I liek ", "I liek ", "I liek and liek "], "Taking a correction back")
         // Else this proves nothing.
-        XCTAssertTrue(lines[0].contains("Thed og") || lines[0].contains("The dog"))
+        XCTAssertTrue(lines[0].contains("The dog "))
         XCTAssertTrue(lines[0].contains("See you tomorrow "))
     }
 

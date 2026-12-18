@@ -123,20 +123,20 @@ final class FastTypingTests: XCTestCase {
         }
         XCTAssertEqual(type("i thibk there is still sowmthing iff "), "I think there is still something off ")
         XCTAssertEqual(type("i juat type as usual and on proginal keyboad iw ont have issue like these "), "I just type as usual and on original keyboard I won't have issue like these ")
-        XCTAssertEqual(type("leta tey to match the original "), "Let's try to match the original ")
+        // Typed right after the last one, without the pause after which the keys ask the app where a sentence begins.
+        XCTAssertEqual(type("leta tey to match the original "), "let's try to match the original ")
         XCTAssertEqual(type("i think there is still soemthjng thats missing "), "I think there is still something that's missing ")
         for text in ["we use fastapi lol ", "ni hao wo xiang chi fan ", "come form work ", "my favourite colour "] {
             XCTAssertEqual(type(text).lowercased(), text)
         }
 
-        // Delete takes the correction back, and then it stays.
-        XCTAssertEqual(type("see teh "), "See the ")
+        // Delete only deletes, as on the system keyboard.
+        XCTAssertEqual(type("see teh "), "see the ")
         typist.roll(["delete"])
-        XCTAssertEqual(typist.text, "See teh")
-        typist.roll(["space"])
-        XCTAssertEqual(typist.text, "See teh ")
-        typist.roll(["delete"])
-        XCTAssertEqual(typist.text, "See teh")
+        XCTAssertEqual(typist.text, "see the")
+        // Typed again after that, it is meant, here and later.
+        typist.roll(["delete", "delete", "delete", "t", "e", "h", "space", "t", "e", "h", "space"])
+        XCTAssertEqual(typist.text, "see teh teh ")
 
         // Not where the app wants none.
         typist.model.fieldIsProse = false
