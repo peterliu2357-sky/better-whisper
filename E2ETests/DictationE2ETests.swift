@@ -206,6 +206,23 @@ final class DictationE2ETests: E2ECase {
         XCTAssertEqual(fieldText(remindersFieldAfterReturning(from: true)), inReminders, "Text dictated in the second app also landed in the first")
     }
 
+    /// A field that takes the letters of English alone has our keyboard, and what is dictated there is inserted.
+    /// (Its name comes after that of the fresh user's test, which has to run first on a new install.)
+    func testLettersOfEnglishAloneFieldTakesADictation() {
+        // The test before this one leaves the app scrolled down to its own field, where "Recording" is not on screen.
+        app.terminate()
+        let (reminders, _) = focusRemindersField()
+        showStrip(in: reminders)
+        ensureSessionIsOn(in: reminders)
+        let host = XCUIApplication(bundleIdentifier: "com.peterliu.wisper.e2e.field")
+        host.launchEnvironment = ["FIELD_KEYBOARD": "the last one", "FIELD_TYPE": "1"]
+        host.launch()
+        defer { host.terminate() }
+        let field = host.textViews["keyboard-field"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "The test field did not open")
+        assertIsTheSentence(dictateBlind(in: host, field: field))
+    }
+
     /// App A, then app B, then back to A, which was never closed.
     func testReturningToTheFirstAppStillInsertsText() {
         let (reminders, field) = focusRemindersField()

@@ -98,6 +98,14 @@ public struct WebEndings: Equatable, Sendable {
     /// A second row above them.
     public let far: [String]
 
+    /// The languages the user types in, going by their keyboards. BetterWisper is one of them and says nothing about the
+    /// addresses they type, so the language it declares is taken out once: a user who has another keyboard in it keeps it.
+    public static func languages(ofKeyboards all: [String], own: String?) -> [String] {
+        var languages = all
+        if let index = languages.firstIndex(where: { $0 == own }) { languages.remove(at: index) }
+        return languages
+    }
+
     public init(region: String?, languages: [String]) {
         var near = [".edu", ".org"]
         if let region, region.count == 2, region.allSatisfy({ $0.isASCII && $0.isLetter }) { near.append("." + region.lowercased()) }

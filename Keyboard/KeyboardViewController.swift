@@ -145,9 +145,8 @@ final class KeyboardViewController: UIInputViewController {
     private func prepareKeys() {
         guard keysAreShown else { return }
         // BetterWisper is one of the user's keyboards too, and says nothing about the addresses they type.
-        var languages = UITextInputMode.activeInputModes.compactMap(\.primaryLanguage)
         let attributes = (Bundle.main.infoDictionary?["NSExtension"] as? [String: Any])?["NSExtensionAttributes"] as? [String: Any]
-        if let own = languages.firstIndex(where: { $0 == attributes?["PrimaryLanguage"] as? String }) { languages.remove(at: own) }
+        let languages = WebEndings.languages(ofKeyboards: UITextInputMode.activeInputModes.compactMap(\.primaryLanguage), own: attributes?["PrimaryLanguage"] as? String)
         keys.endings = WebEndings(region: Locale.current.region?.identifier, languages: languages)
         keys.prepareLayers()
         prepareCorrections()
