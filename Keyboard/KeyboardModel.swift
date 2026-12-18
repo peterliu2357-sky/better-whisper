@@ -198,9 +198,6 @@ final class KeyboardModel: ObservableObject {
         guard deleteRepeat == nil else { return }
         tick()
         typing.deleteWasPressed()
-        // Deleting after a correction may be the user not wanting it.
-        doubted.formUnion(recent)
-        recent = []
         corrected = nil
         delete(1)
         deleteStep = 0
@@ -329,7 +326,11 @@ final class KeyboardModel: ObservableObject {
         }
     }
 
-    private func send(_ way: Int?) { if let way, way != 0 { moveCursor(way) } }
+    private func send(_ way: Int?) {
+        guard let way, way != 0 else { return }
+        undoable = nil
+        moveCursor(way)
+    }
 
     /// Apps tell little more than the sentence around the cursor, so for more of it the cursor has to go there.
     private func readMore(_ side: CursorWalk.Side) async {
@@ -421,9 +422,12 @@ final class KeyboardModel: ObservableObject {
     /// The correction made where the last word ended, and the text right after it.
     private var corrected: (Corrector.Correction, text: String)?
 
-    /// What was corrected a moment ago, and of that what was there when the user began to delete. Typing one of those
-    /// again means it: as on the system keyboard it then stays, and is left alone from then on.
-    private var recent: Set<String> = [], doubted: Set<String> = []
+    /// The last correction as it was typed, and how many characters these keys have put after the word it left.
+    /// Below none, the user has deleted into that word.
+    private var undoable: (typed: String, after: Int)?
+    /// What the user typed where they then deleted into the correction of it. Deleting anything else says nothing.
+    /// Typing one of these again means it: as on the system keyboard it then stays, and is left alone from then on.
+    private var doubted: Set<String> = []
     /// Told the words the user insists on, to remember them for the next time the keyboard starts.
     var wordsWereKept: ((Set<String>) -> Void)?
 
@@ -442,15 +446,16 @@ final class KeyboardModel: ObservableObject {
         guard let corrector, let before,
               let correction = (TypingProbe.measure("correct") { corrector.correction(of: String(before.suffix(80)), after: last) }) else { return nil }
         let typed = correction.typed.lowercased()
-        if doubted.contains(typed) {
+        if doubted.remove(typed) != nil {
             for word in typed.split(separator: " ") { self.corrector?.kept.insert(String(word)) }
             wordsWereKept?(self.corrector?.kept ?? [])
             return nil
         }
-        if recent.count > 20 { recent = [] }
-        recent.insert(typed)
+        // Taking the typed word out is not the user deleting it.
+        undoable = nil
         delete(correction.typed.count)
         insert(correction.meant)
+        undoable = (typed, 0)
         return correction
     }
 
@@ -472,6 +477,8 @@ final class KeyboardModel: ObservableObject {
         }
         let before = textBeforeCursor()
         guard !isSettled(for: before ?? "") else { return }
+        // The text or the cursor is not where these keys left it: a delete now is not about the last correction.
+        undoable = nil
         settleShift(for: before)
     }
 
@@ -513,6 +520,7 @@ final class KeyboardModel: ObservableObject {
     private func insert(_ text: String) {
         let before = before ?? ""
         insertText(text)
+        undoable?.after += text.count
         // The end of it is all that the rules look at.
         remember(String((before + text).suffix(200)))
     }
@@ -520,6 +528,10 @@ final class KeyboardModel: ObservableObject {
     private func delete(_ count: Int) {
         let before = before
         for _ in 0..<count { deleteBackward() }
+        if let last = undoable {
+            undoable = last.after >= count ? (last.typed, last.after - count) : nil
+            if last.after < count { doubted.insert(last.typed) }
+        }
         // Where the app does not tell its text, there is nothing to take a character from.
         if let before { remember(String(before.dropLast(count))) } else { typed = nil }
     }
@@ -595,6 +607,7 @@ final class KeyboardModel: ObservableObject {
             store.log(.keyboard, "insert \(result.text.count) characters (keyboard \(instanceID.uuidString.prefix(4)))")
             insertText(result.text)
             corrected = nil
+            undoable = nil
             typed = nil
             settledFor = nil
         }

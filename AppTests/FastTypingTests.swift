@@ -158,6 +158,40 @@ final class FastTypingTests: XCTestCase {
         XCTAssertEqual(type("teh ").lowercased(), "teh ")
     }
 
+    /// Deleting says nothing about corrections made before, except the one whose word it reaches into.
+    func testADeleteElsewhereTeachesNothing() {
+        let typist = Typist()
+        typist.model.corrector = Corrector(words: phoneDictionary())
+        var kept: Set<String> = []
+        typist.model.wordsWereKept = { kept = $0 }
+        func type(_ text: String) { for character in text { typist.roll([character == " " ? "space" : String(character)]) } }
+        type("thibk ok ")
+        XCTAssertEqual(typist.text, "Think ok ")
+        // After another word.
+        typist.roll(["delete", "space"])
+        type("thibk ")
+        XCTAssertEqual(typist.text, "Think ok think ")
+        // Only the space after the corrected word.
+        typist.roll(["delete", "space"])
+        type("thibk ")
+        XCTAssertEqual(typist.text, "Think ok think think ")
+        XCTAssertEqual(kept, [])
+
+        // Into the corrected word, and its end typed as before: it stays, and the next time too.
+        type("a recieve ")
+        XCTAssertEqual(typist.text, "Think ok think think a receive ")
+        typist.roll(Array(repeating: "delete", count: 5))
+        type("ieve recieve ")
+        XCTAssertEqual(typist.text, "Think ok think think a recieve recieve ")
+        XCTAssertEqual(kept, ["recieve"])
+        // Into the corrected word, then another word, as on the system keyboard.
+        type("wrold ")
+        typist.roll(Array(repeating: "delete", count: 6))
+        type("cat wrold wrold thibk ")
+        XCTAssertEqual(typist.text, "Think ok think think a recieve recieve cat wrold wrold think ")
+        XCTAssertEqual(kept, ["recieve", "wrold"])
+    }
+
     /// The cursor goes on where the app tells only the sentence it is in.
     func testTheCursorGoesOnBeyondWhatTheAppTold() {
         let typist = Typist()
