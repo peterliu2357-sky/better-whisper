@@ -77,6 +77,11 @@ import Testing
     }
 
     /// Where the system's answer is not what the writer meant, ours leaves the words alone or does better.
-    static let onPurpose: [String: String] = [:]
+    static let onPurpose: [String: String] = [
+        // The system: "yellow", "I met dialogue", "I Amy ere". Ours leaves the first two as typed.
+        "hellow ": "hellow ", "i met xiaoyu ": "I met xiaoyu ", "i amh ere ": "I am here ",
+        // The system left this one as typed; the same slip in "keyboad" it corrects.
+        "it is importnt ": "it is important ",
+    ]
 }
 #endif

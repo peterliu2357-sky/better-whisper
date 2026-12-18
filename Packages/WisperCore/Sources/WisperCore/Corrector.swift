@@ -76,6 +76,9 @@ public struct Corrector {
                 return meant == typed ? nil : Correction(typed: typed, meant: meant)
             }
             if let moved = spaceMoved(last.lowercased(), lower) { return both(moved) }
+            // After a stray letter the space is what went wrong. Without a reading of both together, a guess at
+            // one of them would hide that: the system keyboard leaves "w ont" as it is.
+            if last.count == 1, !["a", "i"].contains(last.lowercased()), last.first!.isLetter { return nil }
             if let short = Self.contraction(last.lowercased(), before: lower, startsSentence: earlier.isFirst) {
                 return both(short + " " + (single(word, after: last.lowercased()) ?? word))
             }
