@@ -344,3 +344,19 @@ Taps on g every 40 ms, all the time, while a field is left and entered again (`f
 **Cause.** The keys come up with an animation of 0.2 s, and an animated view takes no touches unless it is told to. Now it is told to. No letter was lost after the first one in any of them.
 
 **From nothing.** With our process ended before, the first letter comes 936 to 953 ms after the cursor (four times). That includes iOS starting the process; what a bare extension takes in this test was not measured.
+
+## 18. Mistyped words
+
+**What Peter typed on 1.0 (12)**, with the wrong keys he hit: `I thibk there is still sowmthing iff, i juat type as usual and on proginal keyboad iw ont have issue like these. Leta tey to match the original, i think there is still soemthjng thats missing`. Without corrections that is what stays in the text. Apple's keyboard makes it `I think there is still something off`, `I just type as usual and on original keyboard I won't have issue like these`, `Let's try to match the original`, `I think there is still something that's missing`. So part of "on the original keyboard I do not have issues like these" is not where the finger lands but what happens after.
+
+**What we do now.** When a word ends (space, return, punctuation), it is read again as a slip of the fingers: a neighbouring key, two letters in the wrong order, a doubled or a missing letter, a letter where the space bar was meant (`it isbgood`), no space (`inthe`), the space one letter early or late (`thed og`, `iw ont`), a missing apostrophe (`dont`, and by what stands before or after: `its good`, `well see`, `were late`, `id like`), a capital (`monday`, `iphone`, `i`). The user's text replacements and the names in Contacts come from the system's list. Whether a word exists is asked of the iPhone's own dictionary (`UITextChecker`, American and British); which of two readings is the likelier one is ours, by how common the word is and how far the fingers were off. Nothing is corrected where the field says it wants no corrections, nor in address, e-mail, number or password fields.
+
+**Side by side** (`testMistakesAreCorrectedAsOnTheSystemKeyboard`, iPhone Duo simulator, closed and upright, the same touches on both keyboards): 27 phrases, among them the four sentences above, came out the same on both, letter for letter. Among them are words the system leaves alone and we do too: `lol`, `gonna`, `ok`, `fastapi`, `come form work`.
+
+**The audit's list.** `docs/evidence/autocorrect/system-duo.json` has what Apple's keyboard made of 74 phrases (taken over from the keyboard re-audit, not measured here). `theSystemsOwnAnswers` reads it with the Mac's dictionary standing in for the iPhone's.
+
+**Taking a correction back.** The brief asked that the delete key right after a correction brings back what was typed. Apple's keyboard does not do that: delete removes the space and the corrected word stays (`I like ` gives `I like`). What it does: when the corrected word is deleted and typed the same way again, it stays as typed, and is not corrected from then on (`liek`, measured on the first run; on later runs the system had learned it). Ours does the same, and remembers such words in the keyboard's own storage on the iPhone.
+
+**Where we differ on purpose.** `hellow` (system: `yellow`), `xiaoyu` (system: `dialogue`) and `amh ere` (system: `Amy ere`) are left as typed. Pinyin syllables and common chat words are left alone. There is no bar of suggestions, no bubble to take a correction back with a tap, and no blue line under a corrected word: the first two are not built, the third only the app's own text view could draw.
+
+**Not checked.** On a phone. With the iPhone's dictionary only the 27 phrases and the app's own tests were run; the longer lists (about 90 words that must change or must stay) ran with the Mac's dictionary. What the system learns from the user over weeks is not available to another keyboard.
