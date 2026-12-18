@@ -159,7 +159,11 @@ final class KeyboardViewController: UIInputViewController {
     private func prepareCorrections() {
         guard !correctionsArePrepared else { return }
         correctionsArePrepared = true
-        let corrector = Corrector(words: phoneDictionary())
+        var corrector = Corrector(words: phoneDictionary())
+        // The words the user typed again after a correction. They stay in the keyboard's own storage on this iPhone.
+        let store = UserDefaults.standard, name = "kept-words"
+        corrector.kept = Set(store.stringArray(forKey: name) ?? [])
+        model.wordsWereKept = { store.set(Array($0.sorted().prefix(2000)), forKey: name) }
         _ = TypingProbe.measure("dictionary") { corrector.correction(of: "keyboadr") }
         model.corrector = corrector
         // The user's own text replacements, and the names in their contacts.

@@ -412,6 +412,8 @@ final class KeyboardModel: ObservableObject {
     /// What was corrected a moment ago, and of that what was there when the user began to delete. Typing one of those
     /// again means it: as on the system keyboard it then stays, and is left alone from then on.
     private var recent: Set<String> = [], doubted: Set<String> = []
+    /// Told the words the user insists on, to remember them for the next time the keyboard starts.
+    var wordsWereKept: ((Set<String>) -> Void)?
 
     /// A key that ends a word corrects it first.
     private func correct(atThe action: KeyAction) -> Corrector.Correction? {
@@ -428,6 +430,7 @@ final class KeyboardModel: ObservableObject {
         let typed = correction.typed.lowercased()
         if doubted.contains(typed) {
             for word in typed.split(separator: " ") { self.corrector?.kept.insert(String(word)) }
+            wordsWereKept?(self.corrector?.kept ?? [])
             return nil
         }
         if recent.count > 20 { recent = [] }
