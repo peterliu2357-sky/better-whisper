@@ -7,7 +7,7 @@ import Foundation
 /// notification can still see the previous value.
 public struct SharedStore: Sendable {
     private let directory: URL
-    private enum File {
+    enum File {
         static let status = "status.json"
         static let command = "command.json"
         static let consumedResult = "consumed-result.json"
@@ -19,6 +19,8 @@ public struct SharedStore: Sendable {
         static let levels = "levels.json"
         static let activeKeyboard = "active-keyboard.json"
         static let keyboardExpanded = "keyboard-expanded.json"
+        static let recordsKeyStrokes = "records-key-strokes.json"
+        static let keyStrokes = "key-strokes.log"
     }
 
     public init(directory: URL) {
@@ -102,12 +104,14 @@ public struct SharedStore: Sendable {
         return result.isInsertable(now: now) ? result : nil
     }
 
-    private func read<T: Decodable>(_ file: String) -> T? {
+    func url(_ file: String) -> URL { directory.appendingPathComponent(file) }
+
+    func read<T: Decodable>(_ file: String) -> T? {
         guard let data = try? Data(contentsOf: directory.appendingPathComponent(file)) else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)
     }
 
-    private func write<T: Encodable>(_ value: T?, _ file: String) {
+    func write<T: Encodable>(_ value: T?, _ file: String) {
         let url = directory.appendingPathComponent(file)
         guard let value, let data = try? JSONEncoder().encode(value) else {
             try? FileManager.default.removeItem(at: url)

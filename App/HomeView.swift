@@ -7,6 +7,10 @@ struct HomeView: View {
     @State private var keepAlive = SharedStore.appGroup.keepAlive
     @State private var scratch = ""
     @State private var copiedText: String?
+    @State private var recordsKeyStrokes = SharedStore.appGroup.recordsKeyStrokes
+    @State private var keyStrokes = SharedStore.appGroup.keyStrokeCount
+    @State private var diagnostics = SharedStore.appGroup.diagnosticsText
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -58,9 +62,10 @@ struct HomeView: View {
                 }
 
                 Section {
-                    ShareLink("Share diagnostics log", item: SharedStore.appGroup.logText)
+                    ShareLink("Share diagnostics log", item: diagnostics)
+                        .accessibilityIdentifier("share-diagnostics")
                 } footer: {
-                    Text("If dictation misbehaves, send this log. It lists what the app and the keyboard did, with no audio and no transcribed text.")
+                    Text("If dictation misbehaves, send this log. It lists what the app and the keyboard did, with no audio and no transcribed text. While typing is recorded (the switch at the end of this page), it also has the keys you typed.")
                 }
 
                 Section("Try it") {
@@ -95,9 +100,36 @@ struct HomeView: View {
                     if QuietField.isWanted { QuietField().frame(height: 44) }
                     #endif
                 }
+
+                Section {
+                    Toggle("Record typing diagnostics", isOn: $recordsKeyStrokes)
+                        .accessibilityIdentifier("record-typing")
+                        .onChange(of: recordsKeyStrokes) {
+                            SharedStore.appGroup.recordsKeyStrokes = recordsKeyStrokes
+                            readDiagnostics()
+                        }
+                    // Always there: a list that changes length under the finger jumps, and takes the switch off the screen.
+                    Button("Clear \(keyStrokes) recorded keys", role: .destructive) {
+                        SharedStore.appGroup.clearKeyStrokes()
+                        readDiagnostics()
+                    }
+                    .disabled(keyStrokes == 0)
+                    .accessibilityIdentifier("clear-typing")
+                } footer: {
+                    Text("Helps find out why wrong letters come out. While this is on, the BetterWisper keyboard records which keys you type in any app, where your finger was and when, so what you wrote can be read from it. Fields that say they are for a password, a code, a card or numbers only are left out. The last \(SharedStore.mostKeyStrokes) keys stay on this iPhone. Nobody gets them unless you share the diagnostics log. Turning this off deletes them.")
+                }
             }
             .navigationTitle("BetterWisper")
+            // The keyboard writes while another app is in front, or this one's own field has the cursor.
+            .onChange(of: scenePhase) { readDiagnostics() }
+            .onChange(of: scratch) { Task { try? await Task.sleep(for: .seconds(1.5)); readDiagnostics() } }
         }
+    }
+
+    private func readDiagnostics() {
+        let store = SharedStore.appGroup
+        keyStrokes = store.keyStrokeCount
+        diagnostics = store.diagnosticsText
     }
 
     private func toggleRecording() {

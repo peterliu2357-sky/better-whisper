@@ -270,6 +270,46 @@ final class FastTypingTests: XCTestCase {
         XCTAssertEqual(typist.text, "Hi. You")
     }
 
+    /// Typing is only recorded where someone listens, with the place of the finger and the key the fixed grid has there.
+    func testNothingIsRecordedInAFieldForSecrets() {
+        for content in [UITextContentType.password, .newPassword, .oneTimeCode, .username, .creditCardNumber, .creditCardExpiration, .creditCardSecurityCode, .creditCardName] {
+            XCTAssertTrue(SecretField.isOne(content: content, keyboard: .default, isSecure: false), content.rawValue)
+        }
+        for keyboard in [UIKeyboardType.numberPad, .phonePad, .decimalPad] {
+            XCTAssertTrue(SecretField.isOne(content: nil, keyboard: keyboard, isSecure: false), "\(keyboard.rawValue)")
+        }
+        XCTAssertTrue(SecretField.isOne(content: nil, keyboard: nil, isSecure: true))
+        for content in [nil, UITextContentType.name, .emailAddress, .URL, .addressCity] {
+            XCTAssertFalse(SecretField.isOne(content: content, keyboard: .default, isSecure: false))
+        }
+        XCTAssertFalse(SecretField.isOne(content: nil, keyboard: nil, isSecure: nil))
+    }
+
+    func testAKeyTellsWhereItsFingerWas() throws {
+        let typist = Typist()
+        typist.type("th")
+        var strokes: [KeyStroke] = []
+        typist.roll(["e"])
+        XCTAssertEqual(strokes, [])
+        typist.keys.onStroke = { strokes.append($0) }
+        typist.keys.prepareLayers()
+        // Once the typing has paused, the keys go by what the app says is there.
+        typist.wait(0.5)
+        typist.type("th")
+        let e = typist.point("e"), r = typist.point("r"), between = CGPoint(x: (e.x + r.x) / 2 + 3, y: e.y + 2)
+        typist.press("e", at: between)
+        typist.move("e", to: CGPoint(x: between.x - 10, y: between.y))
+        typist.lift("e")
+        typist.roll(["shift", "delete"])
+        XCTAssertEqual(strokes.map(\.key), ["e", "shift", "delete"])
+        XCTAssertEqual(strokes.map(\.grid), ["r", "shift", "delete"], "After th the e reaches into the r")
+        let first = try XCTUnwrap(strokes.first)
+        XCTAssertEqual(first.down.x, between.x - e.x, accuracy: 0.5)
+        XCTAssertEqual(first.up.x, between.x - e.x - 10, accuracy: 0.5)
+        XCTAssertNil(first.since)
+        XCTAssertNotNil(strokes.last?.since)
+    }
+
     /// The app reports the letter after shift was tapped. That report is no reason to take the shift back.
     func testAShiftTappedRightAfterALetterStays() async throws {
         let typist = Typist()
