@@ -37,10 +37,16 @@ extension SharedStore {
     }
 
     /// Adds to the record, and drops the oldest keys beyond the limit. Writes nothing while the switch is off.
-    public func add(_ strokes: [KeyStroke]) {
+    public func add(_ strokes: [KeyStroke]) { add(strokes, meanwhile: {}) }
+
+    /// `meanwhile` stands for what the app may do between the look at the switch and the writing.
+    func add(_ strokes: [KeyStroke], meanwhile: () -> Void) {
         guard recordsKeyStrokes, !strokes.isEmpty else { return }
         let lines = (keyStrokeLines + strokes.map(\.line)).suffix(Self.mostKeyStrokes)
+        meanwhile()
         try? Data((lines.joined(separator: "\n") + "\n").utf8).write(to: url(File.keyStrokes), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        // Turned off in that moment: its deleting came before this writing, so it is done again.
+        if !recordsKeyStrokes { clearKeyStrokes() }
     }
 
     public func clearKeyStrokes() { try? FileManager.default.removeItem(at: url(File.keyStrokes)) }

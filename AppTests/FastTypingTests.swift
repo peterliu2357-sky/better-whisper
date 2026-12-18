@@ -271,6 +271,20 @@ final class FastTypingTests: XCTestCase {
     }
 
     /// Typing is only recorded where someone listens, with the place of the finger and the key the fixed grid has there.
+    func testNothingIsRecordedInAFieldForSecrets() {
+        for content in [UITextContentType.password, .newPassword, .oneTimeCode, .username, .creditCardNumber, .creditCardExpiration, .creditCardSecurityCode, .creditCardName] {
+            XCTAssertTrue(SecretField.isOne(content: content, keyboard: .default, isSecure: false), content.rawValue)
+        }
+        for keyboard in [UIKeyboardType.numberPad, .phonePad, .decimalPad] {
+            XCTAssertTrue(SecretField.isOne(content: nil, keyboard: keyboard, isSecure: false), "\(keyboard.rawValue)")
+        }
+        XCTAssertTrue(SecretField.isOne(content: nil, keyboard: nil, isSecure: true))
+        for content in [nil, UITextContentType.name, .emailAddress, .URL, .addressCity] {
+            XCTAssertFalse(SecretField.isOne(content: content, keyboard: .default, isSecure: false))
+        }
+        XCTAssertFalse(SecretField.isOne(content: nil, keyboard: nil, isSecure: nil))
+    }
+
     func testAKeyTellsWhereItsFingerWas() throws {
         let typist = Typist()
         typist.type("th")

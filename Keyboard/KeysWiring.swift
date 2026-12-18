@@ -10,7 +10,7 @@ func connect(_ keys: KeysView, to model: KeyboardModel) -> AnyCancellable {
     keys.onCursorUp = { [weak model] in model?.cursorReleased() }
     keys.onDeleteDown = { [weak model] in model?.deletePressed() }
     let recording: () -> Void = { [weak model, weak keys] in
-        keys?.onStroke = model?.recorder == nil ? nil : { model?.recorder?.add($0) }
+        keys?.onStroke = model?.recorder == nil || model?.fieldHoldsSecrets == true ? nil : { model?.recorder?.add($0) }
     }
     model.recorderChanged = recording
     recording()

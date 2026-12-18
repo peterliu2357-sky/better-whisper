@@ -107,6 +107,10 @@ final class KeyboardModel: ObservableObject {
         didSet { if (recorder == nil) != (oldValue == nil) { recorderChanged() } }
     }
     var recorderChanged: () -> Void = {}
+    /// Nothing typed into such a field is recorded.
+    var fieldHoldsSecrets = false {
+        didSet { if fieldHoldsSecrets != oldValue { recorder?.forget(); recorderChanged() } }
+    }
     private var levelPoll: Timer?
     /// The text before the cursor as these keys have left it. The app being typed into hears of every key
     /// a moment later and reports back later still, so while someone types, what it says is old.

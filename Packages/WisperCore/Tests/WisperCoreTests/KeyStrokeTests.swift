@@ -22,6 +22,14 @@ import Testing
         #expect(store.diagnosticsText.hasSuffix("n b -12.3,+3.0 -10.0,+0.0 151 62\ndelete = -12.3,+3.0 -10.0,+0.0 151 62\n"))
     }
 
+    @Test func turnedOffWhileAKeyIsBeingWrittenNothingStays() {
+        store.recordsKeyStrokes = true
+        store.add([stroke("a")]) { store.recordsKeyStrokes = false }
+        #expect(!FileManager.default.fileExists(atPath: store.url(SharedStore.File.keyStrokes).path))
+        store.recordsKeyStrokes = true
+        #expect(store.keyStrokeCount == 0)
+    }
+
     @Test func theOldestKeysGoFirst() {
         store.recordsKeyStrokes = true
         store.add([stroke("first")])

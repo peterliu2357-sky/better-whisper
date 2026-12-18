@@ -116,7 +116,7 @@ struct HomeView: View {
                     .disabled(keyStrokes == 0)
                     .accessibilityIdentifier("clear-typing")
                 } footer: {
-                    Text("Helps find out why wrong letters come out. While this is on, the BetterWisper keyboard records which keys you type in any app, where your finger was and when, so what you wrote can be read from it. The last \(SharedStore.mostKeyStrokes) keys stay on this iPhone. Nobody gets them unless you share the diagnostics log. Turning this off deletes them.")
+                    Text("Helps find out why wrong letters come out. While this is on, the BetterWisper keyboard records which keys you type in any app, where your finger was and when, so what you wrote can be read from it. Fields that say they are for a password, a code, a card or numbers only are left out. The last \(SharedStore.mostKeyStrokes) keys stay on this iPhone. Nobody gets them unless you share the diagnostics log. Turning this off deletes them.")
                 }
             }
             .navigationTitle("BetterWisper")
