@@ -76,22 +76,11 @@ public struct Corrector {
             guard !Self.isStretched(rest), movable && rest.count > 2 ? isKnown(rest) : ranks[rest] != nil else { return nil }
             // "A numbrella" is the one place where the n is wanted before the space.
             if before == "a", letters[0] == UInt8(ascii: "n"), "aeiou".utf8.contains(letters[1]) { return nil }
-            let twice = letters[0] == letters[1], thumb = movable && "cvbnm".utf8.contains(letters[0])
-            guard twice || thumb || Self.slip(letters[0], letters[1]) < 4 else { return nil }
-            if movable {
-                // The letter belongs to the word before where that makes the commoner word ("tea mand"), or where
-                // what is left cannot follow the word as it stands: "i nthe", "a tthe", "no tthat".
-                let longer = before + lower.prefix(1)
-                if let rank = ranks[longer], rank < (before == "i" ? 0 : ranks[before] ?? 9999) { return nil }
-                if !Self.canFollow(rest, before) { return nil }
-                // "A mgoing", "a mstill": what follows "am".
-                if before == "a", letters[0] == UInt8(ascii: "m"), rest.hasSuffix("ing") || Self.afterIs.contains(rest) || rest == "sure" || rest == "glad" { return nil }
-            }
-            // A key next to the one meant only, after any other word: the space is as likely where it makes an
-            // everyday word, and it keeps every letter ("you rtime", "late rthis").
-            if movable, !twice, !thumb, !["i", "a", "an", "the", "no"].contains(before), (ranks[before + lower.prefix(1)] ?? 9999) < 900 { return nil }
+            // Which two words go together tells whose letter it is: "i nthe" is "in the", "i nneed" and "i fhave" are "I need" and "I have".
+            if movable, let belongs = belongsBefore(before, lower.first!, rest, twice: letters[0] == letters[1]) { return belongs ? nil : .some(rest.count > 2 ? result(rest) : nil) }
             // Twice, or one of the keys above the space bar, which the thumb takes along: that letter was not meant.
-            if twice || thumb { return .some(rest.count > 2 ? result(rest) : nil) }
+            if letters[0] == letters[1] || movable && "cvbnm".utf8.contains(letters[0]) { return .some(rest.count > 2 ? result(rest) : nil) }
+            guard Self.slip(letters[0], letters[1]) < 4 else { return nil }
             // A key next to the one meant, where the space could be moved as well ("no tyet", "the yupdate"): nobody can tell.
             return .some(rest.count < 4 ? nil : result(rest))
         }
@@ -123,6 +112,95 @@ public struct Corrector {
         if alone.map({ ranks[$0.lowercased()] == nil && $0.lowercased() != lower }) ?? true, let before = earlier.word?.lowercased(), earlier.gap == " ", let slip = slipped(after: before, movable: false) { return slip }
         return alone.flatMap(result)
     }
+
+    // MARK: Which word can follow which
+
+    /// Whether a letter typed after the space was the last one of the word before it (true) or was not meant (false).
+    /// Nil where the two words do not tell.
+    private func belongsBefore(_ before: String, _ letter: Character, _ rest: String, twice: Bool) -> Bool? {
+        let longer = before + String(letter)
+        guard let long = ranks[longer] ?? (Self.contractions[longer] != nil ? 60 : nil), long < 900 else { return nil }
+        let (keeps, moves) = (Self.follows(before, rest), Self.follows(longer, rest))
+        if keeps != moves { return moves }
+        // Both make sense, or neither. What is said together stays together: "no ttime" is "no time".
+        if Self.goesWith(before, rest) { return false }
+        // "Shes" has no rank of its own to compare.
+        guard ranks[longer] != nil else { return nil }
+        let short = ranks[before] ?? 9999
+        // A letter twice is a slip of its own ("late rreply"), unless the word before is a rare one: "tea mmeeting".
+        if twice { return long < short && short > 300 ? true : nil }
+        // Then the commoner first word: "not" before "no", and "later" is as common as "late".
+        if long < short || short > 100 && long - short < 20 { return true }
+        // "To psee" is "to see": "top" is a far rarer word than "to".
+        return keeps && before == "to" && long > 300 ? false : nil
+    }
+
+    /// Whether the second word can come after the first. Rough, and only asked about a letter between two words
+    /// that may belong to either, never about two words that are right: "I the" is nothing, so "i nthe" is "in the".
+    private static func follows(_ first: String, _ second: String) -> Bool {
+        guard let start = second.first else { return false }
+        let vowel = "aeio".contains(start) || start == "u" && !["uni", "use", "usu"].contains(second.prefix(3)) || ["hour", "hours", "honest", "honor"].contains(second)
+        let past = second.count > 3 && second.hasSuffix("ed")
+        switch first {
+        case "a": return !vowel && !little.contains(second) && !verbs.contains(second) && !onlyAdverbs.contains(second) && !doing.contains(second) && !bare.contains(second)
+        case "an": return vowel && !little.contains(second) && !verbs.contains(second)
+        case "the", "no", "my", "your", "his", "our", "their", "its": return !little.contains(second) && !verbs.contains(second) && !onlyAdverbs.contains(second) && !doing.contains(second)
+        case "i": return afterI.contains(second) || adverbs.contains(second) || past
+        case "he", "she", "we", "they", "you": return afterI.contains(second) || afterHe.contains(second) || adverbs.contains(second) || past || first == "you" && afterYou.contains(second)
+        case "it": return !["the", "a", "an", "my", "your", "his", "our", "their", "this", "these", "those"].contains(second) && !base.contains(second)
+        case "is": return !verbs.contains(second) || done.contains(second)
+        case "if": return !verbs.contains(second) && !base.contains(second) && !onlyAdverbs.contains(second) && !past
+        case "as": return little.contains(second) || afterAs.contains(second)
+        case "at": return afterAt.contains(second)
+        case "am": return afterAm.contains(second) || doing.contains(second) || adverbs.contains(second) || ["not", "i", "a", "an", "the", "in", "on", "at", "so", "here", "there", "too", "now", "out", "up", "off", "from", "with", "about"].contains(second)
+        case "her": return !verbs.contains(second) && !onlyAdverbs.contains(second)
+        case "in", "on", "for", "with", "from", "by", "of":
+            if verbs.contains(second) || onlyAdverbs.contains(second) || ["of", "and", "or", "but", "if", "is", "are", "was", "were", "am"].contains(second) { return false }
+            return first != "of" || !["for", "to", "with", "from", "in", "on", "at", "by"].contains(second)
+        case "one": return !["the", "a", "an", "my", "your", "his", "her", "our", "their", "this", "these", "those", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"].contains(second)
+        case "here": return little.contains(second) || afterHere.contains(second)
+        case "to": return !afterToo.contains(second)
+        case "too": return afterToo.contains(second)
+        default: return true
+        }
+    }
+
+    /// Pairs that are said together: "as far", "at least", "too late", "am sure", "no problem", "not yet".
+    private static func goesWith(_ first: String, _ second: String) -> Bool {
+        switch first {
+        case "as": return afterAs.contains(second)
+        case "at": return bare.contains(second) && afterAt.contains(second)
+        case "too": return afterToo.contains(second)
+        case "am": return afterAm.contains(second)
+        case "no": return afterNo.contains(second)
+        case "not": return ["yet", "sure", "really", "quite", "exactly"].contains(second)
+        default: return false
+        }
+    }
+
+    private static func set(_ words: String) -> Set<String> { Set(words.split(separator: " ").map(String.init)) }
+    /// The little words. No article stands before them.
+    private static let little = set("the a an this that these those my your his our their its i you he she we they it me him us them is are was were am be been will would can could should have has had do does did to of in on at for with from by about into and or but not if so as than because then there here what when where why how who which now out up off too also just yet")
+    /// Verbs that are hardly ever anything else.
+    private static let verbs = set("am is are was were be been has have had do does did could should would might must shall know knew known want wanted wants went go goes gone get got gets think thinks thought say says said see saw seen come came comes take took takes taken make makes made tell told ask asked give gave given bring brought send sent buy bought pay paid keep kept let put write wrote speak spoke eat ate hear heard feel feels felt mean meant seem seems like likes liked loved hoped need needs needed believe remember forget forgot prefer agree understand wonder tried looked checked finished started stopped decided noticed realized learned lived talked called walked drove ran slept woke picked dont cant wont didnt havent wasnt couldnt wouldnt shouldnt")
+    /// The forms of them that come after "to", and not after "it" or "if".
+    private static let base = set("know want go get think say see come take make tell ask give bring send buy pay keep let write speak eat hear feel mean seem like love hope need believe remember forget prefer agree understand wonder try have do am are were be")
+    /// And the forms that come after "is".
+    private static let done = set("made said told meant seen taken given known gone called sent paid kept put finished started stopped decided noticed learned liked loved needed wanted bought brought like")
+    private static let onlyAdverbs = set("just also still never always already probably maybe actually definitely totally yet again soon")
+    private static let adverbs = set("just also really still never always only even already probably maybe actually definitely totally almost")
+    private static let doing = set("going doing trying looking working coming leaving heading thinking getting running waiting hoping planning wondering having taking making using saying talking asking telling sending calling writing reading watching playing eating sleeping driving walking sitting standing staying moving starting finishing checking fixing testing typing being")
+    /// Said without an article: "at least", "at home", "as far", "am sure".
+    private static let bare = set("least once all home work night school times first last noon midnight one two three four five six seven eight nine ten eleven twelve far well much usual sure glad sorry ready done ok okay")
+    private static let afterI = set("am was will would can could should might may must shall have had do did need needed want wanted know knew think thought like liked love loved hope hoped guess mean meant feel felt got get go went see saw said say made make took take came come found find left heard hear tried try forgot forget remember believe wonder wish miss hate prefer agree understand told tell asked ask called call sent send bought buy paid pay put let keep kept work worked live lived use used read wrote write spoke talked talk met meet looked look checked check finished finish started start stopped stop decided noticed realized learned changed missed lost won ate eat slept woke ran run walked drove bring brought picked pick gave give dont cant wont didnt havent wasnt couldnt wouldnt shouldnt")
+    private static let afterHe = set("is are were has does says goes wants thinks knows needs likes looks works makes takes gets comes feels seems")
+    private static let afterYou = set("tomorrow today tonight later soon now then again too there here guys all both two three four five six seven eight nine ten twenty free ok okay sure ready good home up awake alright busy done around coming going")
+    private static let afterAm = set("still just here so sure glad sorry happy ready fine done back home late early almost already really very too also good ok okay tired busy free excited")
+    private static let afterAs = set("good well much many long far soon little usual always possible expected promised planned needed mentioned discussed bad big small fast easy hard early late often quickly simple clear before after such though per")
+    private static let afterAt = set("the a an this that these those my your his her our their its least once all home work night school times first last noon midnight one two three four five six seven eight nine ten eleven twelve some any about around what which it me him us them you most best worst present hand risk large ease lunch dinner breakfast church sea war peace play rest random fault")
+    private static let afterNo = set("problem problems time thanks idea need longer way one more worries rush doubt matter wonder reason point chance luck clue comment")
+    private static let afterHere = set("today tomorrow tonight again soon already comes goes still though last next every until since before after all")
+    private static let afterToo = set("much many late long bad far big small good hard easy fast slow soon early hot cold old young short high low expensive busy tired little few often")
 
     /// One word by itself, whatever is before it. Nil where it stays.
     private func single(_ word: String, after previous: String?) -> String? {
@@ -178,7 +256,9 @@ public struct Corrector {
             // counts there, a key next to the one meant, two in the wrong order, one doubled or left out.
             // What was typed without its last letter is a word often enough by chance: "fastr", "tok".
             let cut = letters.count == typed.count - 1 && typed.starts(with: letters) && typed[typed.count - 1] != typed[typed.count - 2] && !"cvbnm".utf8.contains(typed[typed.count - 1]) && typed.count <= 4 ? 1.5 : 0
-            if cut > 0 { continue }
+            if cut > 0, typed.count == 4 { continue }
+            // "Thei" and "toa" are not "the" and "to": at four letters or fewer the last one is as likely meant.
+            if cut > 0, typed.count <= 4 { continue }
             offer(Self.contractions[candidate] ?? candidate, distance + cut + Self.rarity(rank) - Self.fit(candidate, after: previous))
         }
         let isPinyin = Self.looksLikePinyin(word) || Self.pinyin.contains(word)
@@ -242,8 +322,8 @@ public struct Corrector {
                     let twice = i > 1 && typed[i - 1] == typed[i - 2]
                     let beside = slip(typed[i - 1], meant[j - 1]) < 4
                     // The thumb takes a key above the space bar along with the space.
-                    let withSpace = i == n && j == m && n > 3 && (99...110).contains(typed[i - 1]) && "cvbnm".utf8.contains(typed[i - 1])
-                    cost = min(cost, one[j] + (twice ? 2 : (beside ? 3.4 : 4.5)))
+                    let withSpace = i == n && j == m && n > 3 && (99...110).contains(typed[i - 1]) && "cvbnm".utf8.contains(typed[i - 1]) && one[j] == 0
+                    cost = min(cost, one[j] + (twice ? 2 : (withSpace ? 2.4 : (beside ? 3.4 : 4.5))))
                     cost = min(cost, now[j - 1] + missing(meant, j - 1))
                     if i > 1, j > 1, typed[i - 1] == meant[j - 2], typed[i - 2] == meant[j - 1], typed[i - 1] != typed[i - 2] { cost = min(cost, two[j - 2] + 2) }
                     // Swapped, and one of the two on a neighbour as well: "sowmthing".
@@ -301,26 +381,25 @@ public struct Corrector {
             // Only where the first word is none as typed: "stillm akes". "out sgain" is not "outs gain".
             return (ranks[word] ?? 9999) < 900 || Self.contractions[word] != nil || !before && word.count > 3 && isKnown(word)
         }
+        // A set phrase wins over a slip inside the second word: "a sfar" is "as far" and "to olate" is "too late".
+        if before, second.count > 2, Self.goesWith(first + String(second.prefix(1)), String(second.dropFirst())) { return Self.joined(first + String(second.prefix(1)), String(second.dropFirst())) }
         // After a word that is right, a slip inside the next one is likelier than a space in the wrong place:
         // "the nwe phone", "he rold".
         let everyday = ranks[first] != nil || first == "i"
-        // "I few" is no start of a sentence, so "i fwe" is "if we".
-        func follows(_ word: String) -> Bool { Self.canFollow(word.lowercased(), first) }
-        if everyday, second.count >= 3, isSwapped(second), single(second, after: first).map(follows) ?? true { return nil }
+        // Unless that reading cannot follow the first word and what the space would leave is one of the commonest words: "i fhe" is "if he".
+        let rest = (ranks[String(second.dropFirst())] ?? 9999) < 150
+        if everyday, second.count >= 3, let other = swapped(second), !rest || Self.follows(first, other) { return nil }
         // "In ot" is "in to" before it is "I not".
         if everyday, second.count == 2, ranks[String(second.reversed())] != nil { return nil }
-        func everydayWord(_ word: String) -> Bool { (ranks[word] ?? 9999) < 900 }
-        // Both everyday words with the space a key later: "ar emoving" is "are moving" before it is "a removing".
-        if !before, second.count > 2, everydayWord(first + second.prefix(1)), everydayWord(String(second.dropFirst())) {
-            return Self.joined(first + String(second.prefix(1)), String(second.dropFirst()))
-        }
         // The space a key late: "trains hould", "it hink".
         if first.count > 1 {
             let (a, b) = (String(first.dropLast()), String(first.suffix(1)) + second)
-            if common(a), common(b) || !before && b.count > 4 && isKnown(b) { return Self.joined(Self.contractions[a] ?? a, Self.contractions[b] ?? b) }
+            func everydayWord(_ word: String) -> Bool { word.count < 2 ? word == "a" || word == "i" : (ranks[word] ?? 9999) < 900 || Self.contractions[word] != nil }
+            let (c, d) = (first + String(second.prefix(1)), String(second.dropFirst()))
+            let early = second.count > 1 && everydayWord(c) && everydayWord(d)
+            if common(a), everydayWord(b) || !early && (common(b) || !before && b.count > 4 && isKnown(b)) { return Self.joined(Self.contractions[a] ?? a, Self.contractions[b] ?? b) }
         }
-        if everyday, second.count >= 3, let alone = single(second, after: first), alone.count == second.count, follows(alone),
-           (ranks[alone.lowercased()] ?? 9999) <= (ranks[String(second.dropFirst())] ?? 9999) { return nil }
+        if everyday, second.count >= 3, let alone = single(second, after: first), alone.count == second.count, !rest || Self.follows(first, alone.lowercased()) { return nil }
         // And "die dhalfway": what is left of the second word is too long to be a word by chance.
         if before, second.count > 6 {
             let (a, b) = (first + String(second.prefix(1)), String(second.dropFirst()))
@@ -329,38 +408,28 @@ public struct Corrector {
         if second.count > 1 {
             let (a, b) = (first + String(second.prefix(1)), String(second.dropFirst()))
             if common(a), common(b) { return Self.joined(Self.contractions[a] ?? a, Self.contractions[b] ?? b) }
+            // The second word only has to be a word where it cannot follow the first as it is: "a nerror", "you rmom".
+            // Not where the second word by itself has a reading that can: "i nreed" is "I need".
+            if everyday, common(a), ranks[b] != nil || b.count > 3 && isKnown(b) && !Self.isStretched(b), !Self.follows(first, b), Self.follows(a, b),
+               single(second, after: first).map({ !Self.follows(first, $0.lowercased()) }) ?? true { return Self.joined(Self.contractions[a] ?? a, b) }
         }
         return nil
     }
 
     /// Two letters next to each other the other way round make an everyday word.
-    private func isSwapped(_ word: String) -> Bool {
+    private func swapped(_ word: String) -> String? {
         var letters = Array(word)
         for at in 0..<(letters.count - 1) where letters[at] != letters[at + 1] {
             letters.swapAt(at, at + 1)
-            if (ranks[String(letters)] ?? 9999) < 1500 { return true }
+            if (ranks[String(letters)] ?? 9999) < 1500 { return String(letters) }
             letters.swapAt(at, at + 1)
         }
-        return false
+        return nil
     }
 
     private func isKnown(_ word: String) -> Bool {
         word.count == 1 ? word == "a" || word == "i" : ranks[word] != nil || Self.contractions[word] != nil || Self.slang.contains(word) || Self.abbreviations.contains(word) || Self.givenNames.contains(word) || Self.names.contains(word) || words.has(word)
     }
-
-    /// Whether a word can come after i, a, an, the or no as they stand. After any other word, anything can.
-    private static func canFollow(_ word: String, _ before: String) -> Bool {
-        switch before {
-        case "i": return afterWill.contains(word) || afterI.contains(word) || word.hasSuffix("ed") || contractions[word] != nil
-        // "A error" and "an time" are not said.
-        case "a": return !functionWords.contains(word) && !"aeio".contains(word.first ?? "x")
-        case "an": return !functionWords.contains(word) && "aeiou".contains(word.first ?? "x")
-        case "the", "no": return !functionWords.contains(word)
-        default: return true
-        }
-    }
-    private static let afterI: Set<String> = Set("am was were will would could should can cannot might may must shall do did does had has got went came saw said told took made knew thought felt found left kept gave heard meant met paid sent lost won ran sat stood read bought brought caught taught forgot wrote spoke ate drank slept woke want like love hate hope guess mean feel wish miss agree believe remember forget understand wonder suppose doubt prefer enjoy work live play run walk eat drink sleep feel hear say speak read sing help learn love really still already actually usually often sometimes too only even almost hardly barely totally literally honestly simply truly sure".split(separator: " ").map(String.init))
-    private static let functionWords: Set<String> = Set("the this that these those a an my your his her our their its we you i he she it they me him us them is are was were am be been to of in on at for from with by and or but if not so do did does have has had can will would could should when where what who why how there here just now out up go about also then".split(separator: " ").map(String.init))
 
     private static func joined(_ first: String, _ second: String) -> String {
         func written(_ word: String) -> String { word == "i" ? "I" : (names.contains(word) ? word.withCapital : word) }

@@ -1,0 +1,2193 @@
+[
+{
+"typed": "i tfeel",
+"kind": "",
+"meant": "i feel",
+"system": "i feel",
+"ours_before": "it feel"
+},
+{
+"typed": "i nalso",
+"kind": "",
+"meant": "i also",
+"system": "i also",
+"ours_before": "in also"
+},
+{
+"typed": "i tthink",
+"kind": "",
+"meant": "i think",
+"system": "i think",
+"ours_before": "it think"
+},
+{
+"typed": "i ssaid",
+"kind": "",
+"meant": "i said",
+"system": "i said",
+"ours_before": "is said"
+},
+{
+"typed": "i fneed",
+"kind": "",
+"meant": "i need",
+"system": "if need",
+"ours_before": "if need"
+},
+{
+"typed": "i ncan",
+"kind": "",
+"meant": "i can",
+"system": "i can",
+"ours_before": "in can"
+},
+{
+"typed": "i sthought",
+"kind": "",
+"meant": "i thought",
+"system": "i thought",
+"ours_before": "is thought"
+},
+{
+"typed": "i flove",
+"kind": "",
+"meant": "i love",
+"system": "i glove",
+"ours_before": "if love"
+},
+{
+"typed": "i fhave",
+"kind": "",
+"meant": "i have",
+"system": "i have",
+"ours_before": "if have"
+},
+{
+"typed": "i tstill",
+"kind": "",
+"meant": "i still",
+"system": "i still",
+"ours_before": "it still"
+},
+{
+"typed": "i fshould",
+"kind": "",
+"meant": "i should",
+"system": "i should",
+"ours_before": "if should"
+},
+{
+"typed": "i slike",
+"kind": "",
+"meant": "i like",
+"system": "i spoke",
+"ours_before": "is like"
+},
+{
+"typed": "i swas",
+"kind": "",
+"meant": "i was",
+"system": "i seas",
+"ours_before": "is was"
+},
+{
+"typed": "i tlike",
+"kind": "",
+"meant": "i like",
+"system": "i like",
+"ours_before": "it like"
+},
+{
+"typed": "i nsaid",
+"kind": "",
+"meant": "i said",
+"system": "i nsaid",
+"ours_before": "in said"
+},
+{
+"typed": "i njust",
+"kind": "",
+"meant": "i just",
+"system": "i just",
+"ours_before": "in just"
+},
+{
+"typed": "i nwant",
+"kind": "",
+"meant": "i want",
+"system": "i meant",
+"ours_before": "in want"
+},
+{
+"typed": "i tthought",
+"kind": "",
+"meant": "i thought",
+"system": "i thought",
+"ours_before": "it thought"
+},
+{
+"typed": "i ttake",
+"kind": "",
+"meant": "i take",
+"system": "i take",
+"ours_before": "it take"
+},
+{
+"typed": "i tcan",
+"kind": "",
+"meant": "i can",
+"system": "it can",
+"ours_before": "it can"
+},
+{
+"typed": "i tgot",
+"kind": "",
+"meant": "i got",
+"system": "it got",
+"ours_before": "it got"
+},
+{
+"typed": "i tknow",
+"kind": "",
+"meant": "i know",
+"system": "i know",
+"ours_before": "it know"
+},
+{
+"typed": "i nreally",
+"kind": "",
+"meant": "i really",
+"system": "i really",
+"ours_before": "in really"
+},
+{
+"typed": "i sshould",
+"kind": "",
+"meant": "i should",
+"system": "i should",
+"ours_before": "is should"
+},
+{
+"typed": "i nhad",
+"kind": "",
+"meant": "i had",
+"system": "i has",
+"ours_before": "in had"
+},
+{
+"typed": "i flike",
+"kind": "",
+"meant": "i like",
+"system": "i flike",
+"ours_before": "if like"
+},
+{
+"typed": "i ftake",
+"kind": "",
+"meant": "i take",
+"system": "i take",
+"ours_before": "if take"
+},
+{
+"typed": "i sfeel",
+"kind": "",
+"meant": "i feel",
+"system": "i steel",
+"ours_before": "is feel"
+},
+{
+"typed": "i fhope",
+"kind": "",
+"meant": "i hope",
+"system": "i hope",
+"ours_before": "if hope"
+},
+{
+"typed": "i scould",
+"kind": "",
+"meant": "i could",
+"system": "i could",
+"ours_before": "is could"
+},
+{
+"typed": "i nstarted",
+"kind": "",
+"meant": "i started",
+"system": "i started",
+"ours_before": "i started"
+},
+{
+"typed": "i ntake",
+"kind": "",
+"meant": "i take",
+"system": "i take",
+"ours_before": "in take"
+},
+{
+"typed": "i swent",
+"kind": "",
+"meant": "i went",
+"system": "i sent",
+"ours_before": "is went"
+},
+{
+"typed": "i smean",
+"kind": "",
+"meant": "i mean",
+"system": "i mean",
+"ours_before": "is mean"
+},
+{
+"typed": "i nlike",
+"kind": "",
+"meant": "i like",
+"system": "i like",
+"ours_before": "in like"
+},
+{
+"typed": "i tjust",
+"kind": "",
+"meant": "i just",
+"system": "i just",
+"ours_before": "it just"
+},
+{
+"typed": "i fknow",
+"kind": "",
+"meant": "i know",
+"system": "i know",
+"ours_before": "if know"
+},
+{
+"typed": "i spicked",
+"kind": "",
+"meant": "i picked",
+"system": "i slicked",
+"ours_before": "i slicked"
+},
+{
+"typed": "i tdid",
+"kind": "",
+"meant": "i did",
+"system": "it did",
+"ours_before": "it did"
+},
+{
+"typed": "i fstarted",
+"kind": "",
+"meant": "i started",
+"system": "if started",
+"ours_before": "i started"
+},
+{
+"typed": "i fpicked",
+"kind": "",
+"meant": "i picked",
+"system": "i picked",
+"ours_before": "i flicked"
+},
+{
+"typed": "i fnever",
+"kind": "",
+"meant": "i never",
+"system": "i fnever",
+"ours_before": "if never"
+},
+{
+"typed": "i tsaw",
+"kind": "",
+"meant": "i saw",
+"system": "i saw",
+"ours_before": "i tsaw"
+},
+{
+"typed": "i fcould",
+"kind": "",
+"meant": "i could",
+"system": "i could",
+"ours_before": "if could"
+},
+{
+"typed": "i talways",
+"kind": "",
+"meant": "i always",
+"system": "it always",
+"ours_before": "it always"
+},
+{
+"typed": "i nwas",
+"kind": "",
+"meant": "i was",
+"system": "i nwas",
+"ours_before": "in was"
+},
+{
+"typed": "i fwent",
+"kind": "",
+"meant": "i went",
+"system": "i went",
+"ours_before": "if went"
+},
+{
+"typed": "i swant",
+"kind": "",
+"meant": "i want",
+"system": "i want",
+"ours_before": "is want"
+},
+{
+"typed": "i fmade",
+"kind": "",
+"meant": "i made",
+"system": "i made",
+"ours_before": "if made"
+},
+{
+"typed": "i tlove",
+"kind": "",
+"meant": "i love",
+"system": "it love",
+"ours_before": "it love"
+},
+{
+"typed": "i smade",
+"kind": "",
+"meant": "i made",
+"system": "i made",
+"ours_before": "is made"
+},
+{
+"typed": "i tsaid",
+"kind": "",
+"meant": "i said",
+"system": "it said",
+"ours_before": "it said"
+},
+{
+"typed": "i nmade",
+"kind": "",
+"meant": "i made",
+"system": "i made",
+"ours_before": "in made"
+},
+{
+"typed": "i thope",
+"kind": "",
+"meant": "i hope",
+"system": "i hope",
+"ours_before": "it hope"
+},
+{
+"typed": "i fwant",
+"kind": "",
+"meant": "i want",
+"system": "i want",
+"ours_before": "if want"
+},
+{
+"typed": "i salso",
+"kind": "",
+"meant": "i also",
+"system": "i also",
+"ours_before": "is also"
+},
+{
+"typed": "i nthought",
+"kind": "",
+"meant": "i thought",
+"system": "i thought",
+"ours_before": "in thought"
+},
+{
+"typed": "i nmean",
+"kind": "",
+"meant": "i mean",
+"system": "i mean",
+"ours_before": "in mean"
+},
+{
+"typed": "i fmean",
+"kind": "",
+"meant": "i mean",
+"system": "if mean",
+"ours_before": "if mean"
+},
+{
+"typed": "i nshould",
+"kind": "",
+"meant": "i should",
+"system": "i should",
+"ours_before": "in should"
+},
+{
+"typed": "i freally",
+"kind": "",
+"meant": "i really",
+"system": "i really",
+"ours_before": "if really"
+},
+{
+"typed": "i fthink",
+"kind": "",
+"meant": "i think",
+"system": "i think",
+"ours_before": "if think"
+},
+{
+"typed": "i ffeel",
+"kind": "",
+"meant": "i feel",
+"system": "i feel",
+"ours_before": "if feel"
+},
+{
+"typed": "i ttried",
+"kind": "",
+"meant": "i tried",
+"system": "i tried",
+"ours_before": "i tried"
+},
+{
+"typed": "i tmean",
+"kind": "",
+"meant": "i mean",
+"system": "i mean",
+"ours_before": "it mean"
+},
+{
+"typed": "i nlove",
+"kind": "",
+"meant": "i love",
+"system": "i love",
+"ours_before": "in love"
+},
+{
+"typed": "i nwould",
+"kind": "",
+"meant": "i would",
+"system": "i would",
+"ours_before": "in would"
+},
+{
+"typed": "i salways",
+"kind": "",
+"meant": "i always",
+"system": "i always",
+"ours_before": "is always"
+},
+{
+"typed": "i falways",
+"kind": "",
+"meant": "i always",
+"system": "if always",
+"ours_before": "if always"
+},
+{
+"typed": "i nknow",
+"kind": "",
+"meant": "i know",
+"system": "i know",
+"ours_before": "in know"
+},
+{
+"typed": "i fcan",
+"kind": "",
+"meant": "i can",
+"system": "i can",
+"ours_before": "if can"
+},
+{
+"typed": "i ncould",
+"kind": "",
+"meant": "i could",
+"system": "i could",
+"ours_before": "in could"
+},
+{
+"typed": "i fsaid",
+"kind": "",
+"meant": "i said",
+"system": "i said",
+"ours_before": "if said"
+},
+{
+"typed": "a sgood",
+"kind": "",
+"meant": "a good",
+"system": "a good",
+"ours_before": "as good"
+},
+{
+"typed": "a tminute",
+"kind": "",
+"meant": "a minute",
+"system": "a minute",
+"ours_before": "at minute"
+},
+{
+"typed": "a sfriend",
+"kind": "",
+"meant": "a friend",
+"system": "a friend",
+"ours_before": "as friend"
+},
+{
+"typed": "a tcall",
+"kind": "",
+"meant": "a call",
+"system": "a call",
+"ours_before": "at call"
+},
+{
+"typed": "a tdifferent",
+"kind": "",
+"meant": "a different",
+"system": "a different",
+"ours_before": "at different"
+},
+{
+"typed": "a slittle",
+"kind": "",
+"meant": "a little",
+"system": "a skittle",
+"ours_before": "as little"
+},
+{
+"typed": "a ncouple",
+"kind": "",
+"meant": "a couple",
+"system": "a couple",
+"ours_before": "an couple"
+},
+{
+"typed": "a tlong",
+"kind": "",
+"meant": "a long",
+"system": "at long",
+"ours_before": "at long"
+},
+{
+"typed": "a slong",
+"kind": "",
+"meant": "a long",
+"system": "a sling",
+"ours_before": "as long"
+},
+{
+"typed": "a squestion",
+"kind": "",
+"meant": "a question",
+"system": "a question",
+"ours_before": "as question"
+},
+{
+"typed": "a sdifferent",
+"kind": "",
+"meant": "a different",
+"system": "a different",
+"ours_before": "as different"
+},
+{
+"typed": "a nsmall",
+"kind": "",
+"meant": "a small",
+"system": "a small",
+"ours_before": "an small"
+},
+{
+"typed": "a tlot",
+"kind": "",
+"meant": "a lot",
+"system": "a tilt",
+"ours_before": "at lot"
+},
+{
+"typed": "a sman",
+"kind": "",
+"meant": "a man",
+"system": "as man",
+"ours_before": "as man"
+},
+{
+"typed": "a nquestion",
+"kind": "",
+"meant": "a question",
+"system": "a question",
+"ours_before": "an question"
+},
+{
+"typed": "a sday",
+"kind": "",
+"meant": "a day",
+"system": "a day",
+"ours_before": "as day"
+},
+{
+"typed": "a nlot",
+"kind": "",
+"meant": "a lot",
+"system": "a blot",
+"ours_before": "an lot"
+},
+{
+"typed": "a nway",
+"kind": "",
+"meant": "a way",
+"system": "a way",
+"ours_before": "an way"
+},
+{
+"typed": "a ncall",
+"kind": "",
+"meant": "a call",
+"system": "a call",
+"ours_before": "an call"
+},
+{
+"typed": "a tday",
+"kind": "",
+"meant": "a day",
+"system": "a tray",
+"ours_before": "at day"
+},
+{
+"typed": "a tcouple",
+"kind": "",
+"meant": "a couple",
+"system": "a couple",
+"ours_before": "at couple"
+},
+{
+"typed": "a sweek",
+"kind": "",
+"meant": "a week",
+"system": "a week",
+"ours_before": "as week"
+},
+{
+"typed": "a nfew",
+"kind": "",
+"meant": "a few",
+"system": "a new",
+"ours_before": "an few"
+},
+{
+"typed": "a tgood",
+"kind": "",
+"meant": "a good",
+"system": "a good",
+"ours_before": "at good"
+},
+{
+"typed": "a nfriend",
+"kind": "",
+"meant": "a friend",
+"system": "a friend",
+"ours_before": "an friend"
+},
+{
+"typed": "a nlittle",
+"kind": "",
+"meant": "a little",
+"system": "a little",
+"ours_before": "an little"
+},
+{
+"typed": "a tquick",
+"kind": "",
+"meant": "a quick",
+"system": "a quick",
+"ours_before": "at quick"
+},
+{
+"typed": "a sbit",
+"kind": "",
+"meant": "a bit",
+"system": "a sbit",
+"ours_before": "as bit"
+},
+{
+"typed": "a ssmall",
+"kind": "",
+"meant": "a small",
+"system": "a small",
+"ours_before": "as small"
+},
+{
+"typed": "a scouple",
+"kind": "",
+"meant": "a couple",
+"system": "a couple",
+"ours_before": "as couple"
+},
+{
+"typed": "a nminute",
+"kind": "",
+"meant": "a minute",
+"system": "a minute",
+"ours_before": "an minute"
+},
+{
+"typed": "a sminute",
+"kind": "",
+"meant": "a minute",
+"system": "a minute",
+"ours_before": "as minute"
+},
+{
+"typed": "a tfriend",
+"kind": "",
+"meant": "a friend",
+"system": "a friend",
+"ours_before": "at friend"
+},
+{
+"typed": "a tman",
+"kind": "",
+"meant": "a man",
+"system": "a man",
+"ours_before": "at man"
+},
+{
+"typed": "a nproblem",
+"kind": "",
+"meant": "a problem",
+"system": "a problem",
+"ours_before": "an problem"
+},
+{
+"typed": "a tweek",
+"kind": "",
+"meant": "a week",
+"system": "a tweet",
+"ours_before": "at week"
+},
+{
+"typed": "a tgreat",
+"kind": "",
+"meant": "a great",
+"system": "a threat",
+"ours_before": "at great"
+},
+{
+"typed": "a squick",
+"kind": "",
+"meant": "a quick",
+"system": "a quick",
+"ours_before": "a squick"
+},
+{
+"typed": "a ndifferent",
+"kind": "",
+"meant": "a different",
+"system": "a different",
+"ours_before": "an different"
+},
+{
+"typed": "a nnew",
+"kind": "",
+"meant": "a new",
+"system": "a new",
+"ours_before": "an new"
+},
+{
+"typed": "a nlong",
+"kind": "",
+"meant": "a long",
+"system": "a nlong",
+"ours_before": "an long"
+},
+{
+"typed": "the mnext",
+"kind": "",
+"meant": "the next",
+"system": "the next",
+"ours_before": "them next"
+},
+{
+"typed": "the yfront",
+"kind": "",
+"meant": "the front",
+"system": "the front",
+"ours_before": "they front"
+},
+{
+"typed": "the yhotel",
+"kind": "",
+"meant": "the hotel",
+"system": "the hotel",
+"ours_before": "the hotel"
+},
+{
+"typed": "the mhotel",
+"kind": "",
+"meant": "the hotel",
+"system": "the hotel",
+"ours_before": "the hotel"
+},
+{
+"typed": "the yproblem",
+"kind": "",
+"meant": "the problem",
+"system": "the problem",
+"ours_before": "they problem"
+},
+{
+"typed": "the yway",
+"kind": "",
+"meant": "the way",
+"system": "the way",
+"ours_before": "they way"
+},
+{
+"typed": "the ybridge",
+"kind": "",
+"meant": "the bridge",
+"system": "the bridge",
+"ours_before": "the bridge"
+},
+{
+"typed": "the yphone",
+"kind": "",
+"meant": "the phone",
+"system": "the phone",
+"ours_before": "they phone"
+},
+{
+"typed": "the nfront",
+"kind": "",
+"meant": "the front",
+"system": "the front",
+"ours_before": "then front"
+},
+{
+"typed": "the minvoice",
+"kind": "",
+"meant": "the invoice",
+"system": "the invoice",
+"ours_before": "the invoice"
+},
+{
+"typed": "the nanswer",
+"kind": "",
+"meant": "the answer",
+"system": "the answer",
+"ours_before": "then answer"
+},
+{
+"typed": "the noffice",
+"kind": "",
+"meant": "the office",
+"system": "the office",
+"ours_before": "then office"
+},
+{
+"typed": "the mmeeting",
+"kind": "",
+"meant": "the meeting",
+"system": "the meeting",
+"ours_before": "them meeting"
+},
+{
+"typed": "the mrestaurant",
+"kind": "",
+"meant": "the restaurant",
+"system": "the restaurant",
+"ours_before": "the restaurant"
+},
+{
+"typed": "the mfront",
+"kind": "",
+"meant": "the front",
+"system": "the front",
+"ours_before": "them front"
+},
+{
+"typed": "the yupdate",
+"kind": "",
+"meant": "the update",
+"system": "the update",
+"ours_before": "they update"
+},
+{
+"typed": "the mbus",
+"kind": "",
+"meant": "the bus",
+"system": "the bus",
+"ours_before": "them bus"
+},
+{
+"typed": "the mdoctor",
+"kind": "",
+"meant": "the doctor",
+"system": "the doctor",
+"ours_before": "the doctor"
+},
+{
+"typed": "the ywhole",
+"kind": "",
+"meant": "the whole",
+"system": "the whole",
+"ours_before": "they whole"
+},
+{
+"typed": "the mmovie",
+"kind": "",
+"meant": "the movie",
+"system": "the movie",
+"ours_before": "the movie"
+},
+{
+"typed": "the mway",
+"kind": "",
+"meant": "the way",
+"system": "the meat",
+"ours_before": "them way"
+},
+{
+"typed": "the yother",
+"kind": "",
+"meant": "the other",
+"system": "the other",
+"ours_before": "they other"
+},
+{
+"typed": "the mnew",
+"kind": "",
+"meant": "the new",
+"system": "the knew",
+"ours_before": "them new"
+},
+{
+"typed": "the ypower",
+"kind": "",
+"meant": "the power",
+"system": "the power",
+"ours_before": "they power"
+},
+{
+"typed": "the nhouse",
+"kind": "",
+"meant": "the house",
+"system": "the house",
+"ours_before": "then house"
+},
+{
+"typed": "the ymovie",
+"kind": "",
+"meant": "the movie",
+"system": "the movie",
+"ours_before": "the movie"
+},
+{
+"typed": "the msame",
+"kind": "",
+"meant": "the same",
+"system": "the name",
+"ours_before": "them same"
+},
+{
+"typed": "the mwhole",
+"kind": "",
+"meant": "the whole",
+"system": "the whole",
+"ours_before": "them whole"
+},
+{
+"typed": "the mnumber",
+"kind": "",
+"meant": "the number",
+"system": "the number",
+"ours_before": "them number"
+},
+{
+"typed": "the nbest",
+"kind": "",
+"meant": "the best",
+"system": "the best",
+"ours_before": "then best"
+},
+{
+"typed": "the nwhole",
+"kind": "",
+"meant": "the whole",
+"system": "the whole",
+"ours_before": "then whole"
+},
+{
+"typed": "the mkids",
+"kind": "",
+"meant": "the kids",
+"system": "them kids",
+"ours_before": "them kids"
+},
+{
+"typed": "the mhouse",
+"kind": "",
+"meant": "the house",
+"system": "the house",
+"ours_before": "them house"
+},
+{
+"typed": "the nhotel",
+"kind": "",
+"meant": "the hotel",
+"system": "the hotel",
+"ours_before": "the hotel"
+},
+{
+"typed": "the ntickets",
+"kind": "",
+"meant": "the tickets",
+"system": "the tickets",
+"ours_before": "the tickets"
+},
+{
+"typed": "the ykids",
+"kind": "",
+"meant": "the kids",
+"system": "the kids",
+"ours_before": "they kids"
+},
+{
+"typed": "the mupdate",
+"kind": "",
+"meant": "the update",
+"system": "the update",
+"ours_before": "them update"
+},
+{
+"typed": "the nrestaurant",
+"kind": "",
+"meant": "the restaurant",
+"system": "the restaurant",
+"ours_before": "the restaurant"
+},
+{
+"typed": "the nupdate",
+"kind": "",
+"meant": "the update",
+"system": "the update",
+"ours_before": "then update"
+},
+{
+"typed": "the ywrong",
+"kind": "",
+"meant": "the wrong",
+"system": "the ywrong",
+"ours_before": "they wrong"
+},
+{
+"typed": "the ninvoice",
+"kind": "",
+"meant": "the invoice",
+"system": "the invoice",
+"ours_before": "the invoice"
+},
+{
+"typed": "the yinvoice",
+"kind": "",
+"meant": "the invoice",
+"system": "the invoice",
+"ours_before": "the invoice"
+},
+{
+"typed": "the mweekend",
+"kind": "",
+"meant": "the weekend",
+"system": "the weekend",
+"ours_before": "them weekend"
+},
+{
+"typed": "the yfirst",
+"kind": "",
+"meant": "the first",
+"system": "the first",
+"ours_before": "they first"
+},
+{
+"typed": "the mbridge",
+"kind": "",
+"meant": "the bridge",
+"system": "the bridge",
+"ours_before": "the bridge"
+},
+{
+"typed": "the yanswer",
+"kind": "",
+"meant": "the answer",
+"system": "the answer",
+"ours_before": "they answer"
+},
+{
+"typed": "the ynew",
+"kind": "",
+"meant": "the new",
+"system": "the new",
+"ours_before": "they new"
+},
+{
+"typed": "the ynumber",
+"kind": "",
+"meant": "the number",
+"system": "the number",
+"ours_before": "they number"
+},
+{
+"typed": "the nnext",
+"kind": "",
+"meant": "the next",
+"system": "the next",
+"ours_before": "then next"
+},
+{
+"typed": "the yrestaurant",
+"kind": "",
+"meant": "the restaurant",
+"system": "the restaurant",
+"ours_before": "the restaurant"
+},
+{
+"typed": "the mbest",
+"kind": "",
+"meant": "the best",
+"system": "the best",
+"ours_before": "them best"
+},
+{
+"typed": "the mtime",
+"kind": "",
+"meant": "the time",
+"system": "the time",
+"ours_before": "them time"
+},
+{
+"typed": "the ystorm",
+"kind": "",
+"meant": "the storm",
+"system": "the storm",
+"ours_before": "the storm"
+},
+{
+"typed": "the yoffice",
+"kind": "",
+"meant": "the office",
+"system": "the office",
+"ours_before": "they office"
+},
+{
+"typed": "the nstorm",
+"kind": "",
+"meant": "the storm",
+"system": "the storm",
+"ours_before": "the storm"
+},
+{
+"typed": "the yweekend",
+"kind": "",
+"meant": "the weekend",
+"system": "the weekend",
+"ours_before": "they weekend"
+},
+{
+"typed": "the manswer",
+"kind": "",
+"meant": "the answer",
+"system": "the answer",
+"ours_before": "them answer"
+},
+{
+"typed": "the ydoor",
+"kind": "",
+"meant": "the door",
+"system": "the door",
+"ours_before": "they door"
+},
+{
+"typed": "the ynext",
+"kind": "",
+"meant": "the next",
+"system": "the next",
+"ours_before": "they next"
+},
+{
+"typed": "the mtickets",
+"kind": "",
+"meant": "the tickets",
+"system": "the tickets",
+"ours_before": "the tickets"
+},
+{
+"typed": "the ymeeting",
+"kind": "",
+"meant": "the meeting",
+"system": "the meeting",
+"ours_before": "they meeting"
+},
+{
+"typed": "the mproblem",
+"kind": "",
+"meant": "the problem",
+"system": "the problem",
+"ours_before": "them problem"
+},
+{
+"typed": "the nweekend",
+"kind": "",
+"meant": "the weekend",
+"system": "the weekend",
+"ours_before": "then weekend"
+},
+{
+"typed": "the mgarden",
+"kind": "",
+"meant": "the garden",
+"system": "the garden",
+"ours_before": "the garden"
+},
+{
+"typed": "for meveryone",
+"kind": "",
+"meant": "for everyone",
+"system": "for everyone",
+"ours_before": "form everyone"
+},
+{
+"typed": "for mnow",
+"kind": "",
+"meant": "for now",
+"system": "for know",
+"ours_before": "form now"
+},
+{
+"typed": "for mmy",
+"kind": "",
+"meant": "for my",
+"system": "for my",
+"ours_before": "form my"
+},
+{
+"typed": "for mlunch",
+"kind": "",
+"meant": "for lunch",
+"system": "for lunch",
+"ours_before": "form lunch"
+},
+{
+"typed": "for msure",
+"kind": "",
+"meant": "for sure",
+"system": "form sure",
+"ours_before": "form sure"
+},
+{
+"typed": "for mthe",
+"kind": "",
+"meant": "for the",
+"system": "for the",
+"ours_before": "form the"
+},
+{
+"typed": "for mit",
+"kind": "",
+"meant": "for it",
+"system": "for mit",
+"ours_before": "form it"
+},
+{
+"typed": "for mthat",
+"kind": "",
+"meant": "for that",
+"system": "for that",
+"ours_before": "form that"
+},
+{
+"typed": "me twhen",
+"kind": "",
+"meant": "me when",
+"system": "me when",
+"ours_before": "met when"
+},
+{
+"typed": "me twhat",
+"kind": "",
+"meant": "me what",
+"system": "me what",
+"ours_before": "met what"
+},
+{
+"typed": "me tfive",
+"kind": "",
+"meant": "me five",
+"system": "me drive",
+"ours_before": "met five"
+},
+{
+"typed": "me nwhat",
+"kind": "",
+"meant": "me what",
+"system": "me what",
+"ours_before": "men what"
+},
+{
+"typed": "me ttoo",
+"kind": "",
+"meant": "me too",
+"system": "me too",
+"ours_before": "met too"
+},
+{
+"typed": "me nall",
+"kind": "",
+"meant": "me all",
+"system": "me mall",
+"ours_before": "men all"
+},
+{
+"typed": "me nfive",
+"kind": "",
+"meant": "me five",
+"system": "me five",
+"ours_before": "men five"
+},
+{
+"typed": "me nthe",
+"kind": "",
+"meant": "me the",
+"system": "me the",
+"ours_before": "men the"
+},
+{
+"typed": "me tthe",
+"kind": "",
+"meant": "me the",
+"system": "me the",
+"ours_before": "met the"
+},
+{
+"typed": "me nhow",
+"kind": "",
+"meant": "me how",
+"system": "me how",
+"ours_before": "men how"
+},
+{
+"typed": "me nknow",
+"kind": "",
+"meant": "me know",
+"system": "me know",
+"ours_before": "men know"
+},
+{
+"typed": "me nand",
+"kind": "",
+"meant": "me and",
+"system": "men and",
+"ours_before": "men and"
+},
+{
+"typed": "you rsaid",
+"kind": "",
+"meant": "you said",
+"system": "you said",
+"ours_before": "your said"
+},
+{
+"typed": "you rknow",
+"kind": "",
+"meant": "you know",
+"system": "you know",
+"ours_before": "your know"
+},
+{
+"typed": "you rwant",
+"kind": "",
+"meant": "you want",
+"system": "you want",
+"ours_before": "your want"
+},
+{
+"typed": "you rtoo",
+"kind": "",
+"meant": "you too",
+"system": "you too",
+"ours_before": "your too"
+},
+{
+"typed": "you rdid",
+"kind": "",
+"meant": "you did",
+"system": "you redid",
+"ours_before": "your did"
+},
+{
+"typed": "you rneed",
+"kind": "",
+"meant": "you need",
+"system": "you need",
+"ours_before": "your need"
+},
+{
+"typed": "you rcould",
+"kind": "",
+"meant": "you could",
+"system": "you could",
+"ours_before": "your could"
+},
+{
+"typed": "you rtomorrow",
+"kind": "",
+"meant": "you tomorrow",
+"system": "you tomorrow",
+"ours_before": "your tomorrow"
+},
+{
+"typed": "you rlike",
+"kind": "",
+"meant": "you like",
+"system": "you like",
+"ours_before": "your like"
+},
+{
+"typed": "you rcan",
+"kind": "",
+"meant": "you can",
+"system": "you can",
+"ours_before": "your can"
+},
+{
+"typed": "you rwere",
+"kind": "",
+"meant": "you were",
+"system": "you were",
+"ours_before": "your were"
+},
+{
+"typed": "he rwent",
+"kind": "",
+"meant": "he went",
+"system": "he rwent",
+"ours_before": "her went"
+},
+{
+"typed": "he rjust",
+"kind": "",
+"meant": "he just",
+"system": "he just",
+"ours_before": "her just"
+},
+{
+"typed": "he rhad",
+"kind": "",
+"meant": "he had",
+"system": "he read",
+"ours_before": "her had"
+},
+{
+"typed": "he rsaid",
+"kind": "",
+"meant": "he said",
+"system": "he said",
+"ours_before": "her said"
+},
+{
+"typed": "he rdid",
+"kind": "",
+"meant": "he did",
+"system": "he redid",
+"ours_before": "her did"
+},
+{
+"typed": "he rhas",
+"kind": "",
+"meant": "he has",
+"system": "he has",
+"ours_before": "her has"
+},
+{
+"typed": "he rwants",
+"kind": "",
+"meant": "he wants",
+"system": "he rwants",
+"ours_before": "he wants"
+},
+{
+"typed": "he rthinks",
+"kind": "",
+"meant": "he thinks",
+"system": "he thinks",
+"ours_before": "he rthinks"
+},
+{
+"typed": "it sworks",
+"kind": "",
+"meant": "it works",
+"system": "it works",
+"ours_before": "its works"
+},
+{
+"typed": "it sdoes",
+"kind": "",
+"meant": "it does",
+"system": "it's does",
+"ours_before": "its does"
+},
+{
+"typed": "it sshould",
+"kind": "",
+"meant": "it should",
+"system": "it should",
+"ours_before": "its should"
+},
+{
+"typed": "it sagain",
+"kind": "",
+"meant": "it again",
+"system": "it again",
+"ours_before": "its again"
+},
+{
+"typed": "it swas",
+"kind": "",
+"meant": "it was",
+"system": "it's was",
+"ours_before": "its was"
+},
+{
+"typed": "it sall",
+"kind": "",
+"meant": "it all",
+"system": "it's all",
+"ours_before": "its all"
+},
+{
+"typed": "it shas",
+"kind": "",
+"meant": "it has",
+"system": "it's has",
+"ours_before": "its has"
+},
+{
+"typed": "it swould",
+"kind": "",
+"meant": "it would",
+"system": "it would",
+"ours_before": "its would"
+},
+{
+"typed": "an doption",
+"kind": "",
+"meant": "an option",
+"system": "an option",
+"ours_before": "an option"
+},
+{
+"typed": "an yupdate",
+"kind": "",
+"meant": "an update",
+"system": "an update",
+"ours_before": "any update"
+},
+{
+"typed": "an yemail",
+"kind": "",
+"meant": "an email",
+"system": "an email",
+"ours_before": "any email"
+},
+{
+"typed": "an yexample",
+"kind": "",
+"meant": "an example",
+"system": "an example",
+"ours_before": "any example"
+},
+{
+"typed": "an dold",
+"kind": "",
+"meant": "an old",
+"system": "an sold",
+"ours_before": "and old"
+},
+{
+"typed": "an yextra",
+"kind": "",
+"meant": "an extra",
+"system": "an extra",
+"ours_before": "an extra"
+},
+{
+"typed": "an yoption",
+"kind": "",
+"meant": "an option",
+"system": "an option",
+"ours_before": "an option"
+},
+{
+"typed": "an demail",
+"kind": "",
+"meant": "an email",
+"system": "an email",
+"ours_before": "and email"
+},
+{
+"typed": "an yissue",
+"kind": "",
+"meant": "an issue",
+"system": "an tissue",
+"ours_before": "any issue"
+},
+{
+"typed": "an dextra",
+"kind": "",
+"meant": "an extra",
+"system": "an extra",
+"ours_before": "an extra"
+},
+{
+"typed": "an yumbrella",
+"kind": "",
+"meant": "an umbrella",
+"system": "an umbrella",
+"ours_before": "an umbrella"
+},
+{
+"typed": "an yold",
+"kind": "",
+"meant": "an old",
+"system": "an told",
+"ours_before": "any old"
+},
+{
+"typed": "an yapple",
+"kind": "",
+"meant": "an apple",
+"system": "an apple",
+"ours_before": "an apple"
+},
+{
+"typed": "no tthanks",
+"kind": "",
+"meant": "no thanks",
+"system": "no thanks",
+"ours_before": "not thanks"
+},
+{
+"typed": "no wlonger",
+"kind": "",
+"meant": "no longer",
+"system": "no longer",
+"ours_before": "no longer"
+},
+{
+"typed": "no tlonger",
+"kind": "",
+"meant": "no longer",
+"system": "no longer",
+"ours_before": "no longer"
+},
+{
+"typed": "no wneed",
+"kind": "",
+"meant": "no need",
+"system": "no need",
+"ours_before": "now need"
+},
+{
+"typed": "no tproblem",
+"kind": "",
+"meant": "no problem",
+"system": "no problem",
+"ours_before": "not problem"
+},
+{
+"typed": "no wthanks",
+"kind": "",
+"meant": "no thanks",
+"system": "no thanks",
+"ours_before": "now thanks"
+},
+{
+"typed": "no tidea",
+"kind": "",
+"meant": "no idea",
+"system": "no tides",
+"ours_before": "not idea"
+},
+{
+"typed": "no wtime",
+"kind": "",
+"meant": "no time",
+"system": "no time",
+"ours_before": "now time"
+},
+{
+"typed": "no ttime",
+"kind": "",
+"meant": "no time",
+"system": "no time",
+"ours_before": "not time"
+},
+{
+"typed": "to otake",
+"kind": "",
+"meant": "to take",
+"system": "to take",
+"ours_before": "too take"
+},
+{
+"typed": "to othe",
+"kind": "",
+"meant": "to the",
+"system": "to othe",
+"ours_before": "too the"
+},
+{
+"typed": "to pmake",
+"kind": "",
+"meant": "to make",
+"system": "to make",
+"ours_before": "top make"
+},
+{
+"typed": "to oyour",
+"kind": "",
+"meant": "to your",
+"system": "to your",
+"ours_before": "too your"
+},
+{
+"typed": "to pthe",
+"kind": "",
+"meant": "to the",
+"system": "top the",
+"ours_before": "top the"
+},
+{
+"typed": "to omake",
+"kind": "",
+"meant": "to make",
+"system": "to make",
+"ours_before": "too make"
+},
+{
+"typed": "to pme",
+"kind": "",
+"meant": "to me",
+"system": "to me",
+"ours_before": "top me"
+},
+{
+"typed": "to ome",
+"kind": "",
+"meant": "to me",
+"system": "to one",
+"ours_before": "too me"
+},
+{
+"typed": "to othis",
+"kind": "",
+"meant": "to this",
+"system": "too this",
+"ours_before": "too this"
+},
+{
+"typed": "to oher",
+"kind": "",
+"meant": "to her",
+"system": "to other",
+"ours_before": "too her"
+},
+{
+"typed": "to pdo",
+"kind": "",
+"meant": "to do",
+"system": "to pro",
+"ours_before": "top do"
+},
+{
+"typed": "to odo",
+"kind": "",
+"meant": "to do",
+"system": "to pro",
+"ours_before": "too do"
+},
+{
+"typed": "to ohave",
+"kind": "",
+"meant": "to have",
+"system": "to have",
+"ours_before": "too have"
+},
+{
+"typed": "to pgo",
+"kind": "",
+"meant": "to go",
+"system": "to pro",
+"ours_before": "top go"
+},
+{
+"typed": "to psee",
+"kind": "",
+"meant": "to see",
+"system": "to paper",
+"ours_before": "top see"
+},
+{
+"typed": "to oit",
+"kind": "",
+"meant": "to it",
+"system": "to put",
+"ours_before": "too it"
+},
+{
+"typed": "to pthem",
+"kind": "",
+"meant": "to them",
+"system": "to them",
+"ours_before": "top them"
+},
+{
+"typed": "to othem",
+"kind": "",
+"meant": "to them",
+"system": "to other",
+"ours_before": "too them"
+},
+{
+"typed": "to oyou",
+"kind": "",
+"meant": "to you",
+"system": "to you",
+"ours_before": "too you"
+},
+{
+"typed": "to ogo",
+"kind": "",
+"meant": "to go",
+"system": "to go",
+"ours_before": "too go"
+},
+{
+"typed": "to pyour",
+"kind": "",
+"meant": "to your",
+"system": "to your",
+"ours_before": "top your"
+},
+{
+"typed": "of fmy",
+"kind": "",
+"meant": "of my",
+"system": "off my",
+"ours_before": "off my"
+},
+{
+"typed": "of fthem",
+"kind": "",
+"meant": "of them",
+"system": "of them",
+"ours_before": "off them"
+},
+{
+"typed": "of fyour",
+"kind": "",
+"meant": "of your",
+"system": "of your",
+"ours_before": "off your"
+},
+{
+"typed": "of fthis",
+"kind": "",
+"meant": "of this",
+"system": "of this",
+"ours_before": "off this"
+},
+{
+"typed": "of fcourse",
+"kind": "",
+"meant": "of course",
+"system": "of course",
+"ours_before": "off course"
+},
+{
+"typed": "of fthat",
+"kind": "",
+"meant": "of that",
+"system": "of that",
+"ours_before": "off that"
+},
+{
+"typed": "of fthese",
+"kind": "",
+"meant": "of these",
+"system": "of these",
+"ours_before": "off these"
+},
+{
+"typed": "of fus",
+"kind": "",
+"meant": "of us",
+"system": "of gus",
+"ours_before": "off us"
+},
+{
+"typed": "see mhim",
+"kind": "",
+"meant": "see him",
+"system": "see him",
+"ours_before": "seem him"
+},
+{
+"typed": "see nthis",
+"kind": "",
+"meant": "see this",
+"system": "see this",
+"ours_before": "seen this"
+},
+{
+"typed": "see nwhat",
+"kind": "",
+"meant": "see what",
+"system": "see what",
+"ours_before": "seen what"
+},
+{
+"typed": "see nthe",
+"kind": "",
+"meant": "see the",
+"system": "see the",
+"ours_before": "seen the"
+},
+{
+"typed": "see mthe",
+"kind": "",
+"meant": "see the",
+"system": "see the",
+"ours_before": "seem the"
+},
+{
+"typed": "see nhim",
+"kind": "",
+"meant": "see him",
+"system": "see him",
+"ours_before": "seen him"
+},
+{
+"typed": "see nif",
+"kind": "",
+"meant": "see if",
+"system": "see not",
+"ours_before": "seen if"
+},
+{
+"typed": "see mher",
+"kind": "",
+"meant": "see her",
+"system": "see her",
+"ours_before": "seem her"
+},
+{
+"typed": "see nthat",
+"kind": "",
+"meant": "see that",
+"system": "see that",
+"ours_before": "seen that"
+},
+{
+"typed": "see nhow",
+"kind": "",
+"meant": "see how",
+"system": "see how",
+"ours_before": "seen how"
+},
+{
+"typed": "see mhow",
+"kind": "",
+"meant": "see how",
+"system": "see how",
+"ours_before": "seem how"
+},
+{
+"typed": "see nmy",
+"kind": "",
+"meant": "see my",
+"system": "see my",
+"ours_before": "seen my"
+},
+{
+"typed": "see mthis",
+"kind": "",
+"meant": "see this",
+"system": "seen this",
+"ours_before": "seem this"
+},
+{
+"typed": "so nfar",
+"kind": "",
+"meant": "so far",
+"system": "so far",
+"ours_before": "son far"
+},
+{
+"typed": "so nthe",
+"kind": "",
+"meant": "so the",
+"system": "so the",
+"ours_before": "son the"
+},
+{
+"typed": "so nthat",
+"kind": "",
+"meant": "so that",
+"system": "so that",
+"ours_before": "son that"
+},
+{
+"typed": "so ngood",
+"kind": "",
+"meant": "so good",
+"system": "so good",
+"ours_before": "son good"
+},
+{
+"typed": "so nwe",
+"kind": "",
+"meant": "so we",
+"system": "so new",
+"ours_before": "son we"
+},
+{
+"typed": "so nmany",
+"kind": "",
+"meant": "so many",
+"system": "so many",
+"ours_before": "son many"
+},
+{
+"typed": "so nyou",
+"kind": "",
+"meant": "so you",
+"system": "so you",
+"ours_before": "son you"
+},
+{
+"typed": "so nmuch",
+"kind": "",
+"meant": "so much",
+"system": "so much",
+"ours_before": "son much"
+},
+{
+"typed": "on efriday",
+"kind": "",
+"meant": "on friday",
+"system": "on friday",
+"ours_before": "one friday"
+},
+{
+"typed": "on emy",
+"kind": "",
+"meant": "on my",
+"system": "on my",
+"ours_before": "one my"
+},
+{
+"typed": "on emonday",
+"kind": "",
+"meant": "on monday",
+"system": "on monday",
+"ours_before": "one monday"
+},
+{
+"typed": "on ethat",
+"kind": "",
+"meant": "on that",
+"system": "on that",
+"ours_before": "one that"
+},
+{
+"typed": "on etime",
+"kind": "",
+"meant": "on time",
+"system": "one time",
+"ours_before": "one time"
+},
+{
+"typed": "on eyour",
+"kind": "",
+"meant": "on your",
+"system": "on your",
+"ours_before": "one your"
+},
+{
+"typed": "on eit",
+"kind": "",
+"meant": "on it",
+"system": "on with",
+"ours_before": "one it"
+},
+{
+"typed": "on ethe",
+"kind": "",
+"meant": "on the",
+"system": "one the",
+"ours_before": "one the"
+},
+{
+"typed": "her ename",
+"kind": "",
+"meant": "her name",
+"system": "her name",
+"ours_before": "here name"
+},
+{
+"typed": "her ephone",
+"kind": "",
+"meant": "her phone",
+"system": "her phone",
+"ours_before": "here phone"
+},
+{
+"typed": "her ein",
+"kind": "",
+"meant": "her in",
+"system": "her ein",
+"ours_before": "here in"
+},
+{
+"typed": "her eto",
+"kind": "",
+"meant": "her to",
+"system": "her to",
+"ours_before": "here to"
+},
+{
+"typed": "her efor",
+"kind": "",
+"meant": "her for",
+"system": "her for",
+"ours_before": "here for"
+},
+{
+"typed": "her eown",
+"kind": "",
+"meant": "her own",
+"system": "her town",
+"ours_before": "here own"
+},
+{
+"typed": "her eand",
+"kind": "",
+"meant": "her and",
+"system": "here and",
+"ours_before": "here and"
+},
+{
+"typed": "her ethe",
+"kind": "",
+"meant": "her the",
+"system": "here the",
+"ours_before": "here the"
+}
+]
