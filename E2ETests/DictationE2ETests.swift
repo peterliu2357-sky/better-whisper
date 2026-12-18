@@ -1067,15 +1067,17 @@ final class DictationE2ETests: E2ECase {
             ("between the letters and space", CGPoint(x: frames["space"]!.midX, y: frames["space"]!.minY - 2)),
             ("beside a", CGPoint(x: frames["a"]!.minX - 6, y: frames["a"]!.midY)),
         ]
-        var length = 0
+        var length = 0, last = fieldText(field)
         var silent: [String] = []
         for (name, point) in [("on g", CGPoint(x: frames["g"]!.midX, y: frames["g"]!.midY))] + spots {
             FastTouches.playing([FastTouch(point: point, down: 0, up: 0.06)])
             usleep(700_000)
             let text = fieldText(field)
             E2E.note("touch \(name) at \(point): \(text.count - length) character(s)")
-            if text.count != length + 1 { silent.append(name) }
+            // One character more, unless it was a space that corrected the letters before it: then the text is another.
+            if text.count != length + 1, !(text.hasSuffix(" ") && text != last) { silent.append(name) }
             length = text.count
+            last = text
         }
         XCTAssertEqual(silent, [], "Touches here typed nothing")
 

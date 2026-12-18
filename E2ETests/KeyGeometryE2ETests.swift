@@ -524,9 +524,9 @@ final class KeyGeometryE2ETests: XCTestCase {
     /// A space, the letters in the middle of their keys, then one tap at `point`: what was typed after the space, in small letters.
     private func type(_ word: String, then point: CGPoint, _ rows: [[CGRect]]) throws -> String {
         let space = CGPoint(x: rows[3][1].midX, y: rows[3][1].midY)
-        let before = field.stringValue
         try play([space] + word.map { let key = letter($0, rows); return CGPoint(x: key.midX, y: key.midY) } + [point])
-        return String(field.stringValue.dropFirst(before.count + 1)).lowercased()
+        // The word after the last space: the space may have corrected the word before it, to a longer or a shorter one.
+        return (field.stringValue.components(separatedBy: " ").last ?? "").lowercased()
     }
 
     // MARK: Reading the screen
