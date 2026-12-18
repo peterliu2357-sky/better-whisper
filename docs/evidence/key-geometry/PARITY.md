@@ -79,12 +79,12 @@ Menus found on the system keyboard ([letters](system-accents.png), [123 layer](s
 
 | Behaviour | System | Ours | What you feel | Can we? | Size | E2E test |
 |---|---|---|---|---|---|---|
-| Autocorrect | `teh` gives "the" | **missing** | typos stay | Own, with `UITextChecker`: it offered "the" first for `teh` | L | word list, and a list that must stay untouched |
-| Undo a correction | delete shows a "teh" bubble, a tap restores it | **missing** | - | Partly: we cannot draw at the word in the app; we can offer it in our bar | with autocorrect | correct, delete, restore |
+| Autocorrect | `teh` gives "the" | same for 27 phrases typed on both (RESULTS.md section 18); no learning over time | - | Own, with `UITextChecker`: it offered "the" first for `teh` | L | word list, and a list that must stay untouched |
+| Undo a correction | delete shows a "teh" bubble, a tap restores it; typed again the same way, the word stays | **partly**: typed again it stays, as on the system keyboard; no bubble | no tap to take it back | Partly: we cannot draw at the word in the app; we can offer it in our bar | with autocorrect | correct, delete, restore |
 | Blue line under corrected words | yes | **missing** | - | No: the app draws its text | - | - |
-| Contractions | `dont im` gives "don’t I’m" | **missing** | - | Own: the checker offered "don't" first; for `im` "I'm" was first or second | with autocorrect | word list |
-| Text replacement | `omw` gives "On my way!" | **missing** | your shortcuts do nothing | Yes: `requestSupplementaryLexicon` returned it | S | omw, space |
-| Names from Contacts | not checked | **missing** | names get corrected | Yes: the same list returned the simulator's contact names | with autocorrect | a contact's name stays |
+| Contractions | `dont im` gives "don’t I’m" | same for those tried (section 18) | - | Own: the checker offered "don't" first; for `im` "I'm" was first or second | with autocorrect | word list |
+| Text replacement | `omw` gives "On my way!" | same in the unit tests; not typed on a simulator with a shortcut set | - | Yes: `requestSupplementaryLexicon` returned it | S | omw, space |
+| Names from Contacts | not checked | a name in the system's list stays and gets its capital (unit tests) | - | Yes: the same list returned the simulator's contact names | with autocorrect | a contact's name stays |
 | Words learned from you | not checked | **missing** | - | Own: the system's learned words are not available to us | M | - |
 | Suggestions above the keys | three, a tap inserts the word and a space | **missing** | - | Own: `UITextChecker` completions worked, but were empty on the first try after start | M | tap a suggestion |
 | Grey suggestion inside the text | not seen in these runs | missing | - | not tried | - | - |

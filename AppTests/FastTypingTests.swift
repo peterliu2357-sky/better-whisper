@@ -112,6 +112,37 @@ final class FastTypingTests: XCTestCase {
         XCTAssertEqual(typist.text, "one two ta")
     }
 
+    /// What Peter typed on 1.0 (12), with the wrong keys that he hit, through the keys and the phone's own dictionary.
+    func testMistakesAreCorrectedAsTheyAreTyped() {
+        let typist = Typist()
+        typist.model.corrector = Corrector(words: phoneDictionary())
+        func type(_ text: String) -> String {
+            typist.type("")
+            for character in text { typist.roll([character == " " ? "space" : String(character)]) }
+            return typist.text.replacingOccurrences(of: "\u{2019}", with: "'")
+        }
+        XCTAssertEqual(type("i thibk there is still sowmthing iff "), "I think there is still something off ")
+        XCTAssertEqual(type("i juat type as usual and on proginal keyboad iw ont have issue like these "), "I just type as usual and on original keyboard I won't have issue like these ")
+        // Typed right after the last one, without the pause after which the keys ask the app where a sentence begins.
+        XCTAssertEqual(type("leta tey to match the original "), "let's try to match the original ")
+        XCTAssertEqual(type("i think there is still soemthjng thats missing "), "I think there is still something that's missing ")
+        for text in ["we use fastapi lol ", "ni hao wo xiang chi fan ", "come form work ", "my favourite colour "] {
+            XCTAssertEqual(type(text).lowercased(), text)
+        }
+
+        // Delete only deletes, as on the system keyboard.
+        XCTAssertEqual(type("see teh "), "see the ")
+        typist.roll(["delete"])
+        XCTAssertEqual(typist.text, "see the")
+        // Typed again after that, it is meant, here and later.
+        typist.roll(["delete", "delete", "delete", "t", "e", "h", "space", "t", "e", "h", "space"])
+        XCTAssertEqual(typist.text, "see teh teh ")
+
+        // Not where the app wants none.
+        typist.model.fieldIsProse = false
+        XCTAssertEqual(type("teh ").lowercased(), "teh ")
+    }
+
     /// The cursor goes on where the app tells only the sentence it is in.
     func testTheCursorGoesOnBeyondWhatTheAppTold() {
         let typist = Typist()

@@ -524,9 +524,10 @@ final class KeyGeometryE2ETests: XCTestCase {
     /// A space, the letters in the middle of their keys, then one tap at `point`: what was typed after the space, in small letters.
     private func type(_ word: String, then point: CGPoint, _ rows: [[CGRect]]) throws -> String {
         let space = CGPoint(x: rows[3][1].midX, y: rows[3][1].midY)
-        let before = field.stringValue
         try play([space] + word.map { let key = letter($0, rows); return CGPoint(x: key.midX, y: key.midY) } + [point])
-        return String(field.stringValue.dropFirst(before.count + 1)).lowercased()
+        // The last run of letters: the space may have corrected the word before it, to a longer or a shorter one,
+        // and in a field for addresses a full stop is where the space bar was.
+        return (field.stringValue.components(separatedBy: CharacterSet.letters.inverted).last ?? "").lowercased()
     }
 
     // MARK: Reading the screen
@@ -557,9 +558,9 @@ final class KeyGeometryE2ETests: XCTestCase {
     }
 
     /// Opens the field with this keyboard and returns its rows of keys.
-    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false, dark: Bool = false, asParagraphs: Bool = false) throws -> [[CGRect]] {
+    private func show(_ keyboard: String, assisted: Bool = false, type: Int = 0, text: String = "", tidy: Bool = true, smart: Bool = false, dark: Bool = false, asParagraphs: Bool = false, guessing: Bool = true) throws -> [[CGRect]] {
         host.terminate()
-        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0", "FIELD_DARK": dark ? "1" : "0"]
+        host.launchEnvironment = ["FIELD_KEYBOARD": keyboard, "FIELD_ASSISTED": assisted ? "1" : "0", "FIELD_TYPE": "\(type)", "FIELD_TEXT": text, "FIELD_TIDY": tidy ? "1" : "0", "FIELD_SMART": smart ? "1" : "0", "FIELD_DARK": dark ? "1" : "0", "FIELD_INLINE": guessing ? "1" : "0"]
         // In the size apps usually have, and with room for several lines.
         if asParagraphs { host.launchEnvironment.merge(["FIELD_FONT": "17", "FIELD_HEIGHT": "110"]) { $1 } }
         host.launch()
@@ -573,6 +574,56 @@ final class KeyGeometryE2ETests: XCTestCase {
         let rows = try read("\(keyboard.hasPrefix("com") ? "ours" : "system")-letters")
         try findTheTurn(rows)
         return rows
+    }
+
+    /// Mistyped words come out as on the system keyboard, and what it leaves alone stays. Delete right after a correction
+    /// brings back what was typed.
+    func testMistakesAreCorrectedAsOnTheSystemKeyboard() throws {
+        let phrases = [
+            "i thibk there is still sowmthing iff", "i juat type as usual and on proginal keyboad iw ont have issue like these", "leta tey to match the original",
+            "i think there is still soemthjng thats missing", "see you tonorrow", "some peopel", "my keyboad", "a probllem", "it isbgood", "i amnhere", "inthe", "thed og", "i dont", "youre right",
+            "well see", "were late", "id like", "see you monday", "my iphone", "i am on ny way", "let ne know",
+            "lol", "gonna", "ok", "use fastapi", "come form work", "the form",
+        ]
+        var lines: [[String]] = [], undone: [[String]] = []
+        for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+            let rows = try show(keyboard, assisted: true, guessing: false)
+            func keys(_ text: String) -> [CGPoint] { text.map { point(String($0), rows) } }
+            let back = CGPoint(x: rows[3].last!.midX, y: rows[3].last!.midY), delete = CGPoint(x: rows[2].last!.midX, y: rows[2].last!.midY)
+            func line() -> String { (field.stringValue.components(separatedBy: "\n").last ?? "").replacingOccurrences(of: "\u{2019}", with: "'") }
+            var mine: [String] = []
+            // What finding the way of the touches typed is not part of the first sentence.
+            try play([back])
+            for phrase in phrases {
+                try play(keys(phrase + " "))
+                Thread.sleep(forTimeInterval: 0.6)
+                mine.append(line())
+                try play([back])
+                Thread.sleep(forTimeInterval: 0.3)
+            }
+            lines.append(mine)
+            try play(keys("i liek "))
+            Thread.sleep(forTimeInterval: 0.6)
+            var steps = [line()]
+            // Deleted and typed again, twice: does the keyboard give in?
+            let again = Array(repeating: delete, count: 5) + keys("liek ")
+            for next in [[delete], keys(" "), keys("it "), Array(repeating: delete, count: 8) + keys("liek "), again, again, keys("and liek ")] {
+                try play(next)
+                Thread.sleep(forTimeInterval: 0.6)
+                steps.append(line())
+            }
+            undone.append(steps)
+            E2E.note("\(held) corrections, \(keyboard): \(mine) then \(steps)")
+        }
+        for (phrase, (its, mine)) in zip(phrases, zip(lines[0], lines[1])) { XCTAssertEqual(mine, its, phrase) }
+        // Both keyboards remember what they were taught in earlier runs, so only a first run shows the lesson itself.
+        // On the system keyboard's first run it was this:
+        let lesson = ["I like ", "I like", "I like ", "I like it ", "I liek ", "I liek ", "I liek ", "I liek and liek "]
+        let learned = ["I liek ", "I liek", "I liek ", "I liek it ", "I liek ", "I liek ", "I liek ", "I liek and liek "]
+        XCTAssertTrue(undone[1] == lesson || undone[1] == learned, "Taking a correction back: \(undone[1])")
+        // Else this proves nothing.
+        XCTAssertTrue(lines[0].contains("The dog "))
+        XCTAssertTrue(lines[0].contains("See you tomorrow "))
     }
 
     /// Whoever starts typing as soon as a field has the cursor loses no more letters than on the system keyboard.
