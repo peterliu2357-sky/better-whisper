@@ -409,4 +409,6 @@ So any keyboard that is not Apple's is about 0.17 s behind it after a start from
 
 **Tests.** `testStartedFromNothingTheLowerKeysCountAsSoonAsTheUpperOnes`: 3 of 6 starts lost a tap before the change, none of 6 after.
 
+**What it showed in another test.** Typing "teh " over and over from the start can now begin `h teh the the`: the keyboard comes in at the h, and the space after it is no longer lost. After a stray letter the next word stays as typed, by the rule and as on the system keyboard, so `testStartedFromNothingTheFirstWordIsCorrected` does not judge that one word. (The first full run failed on exactly this, 64 of 65.)
+
 **Not checked.** On a phone. Other ways of holding the Duo. Whether the same happens when the keys are opened with the button while typing with the other hand.
