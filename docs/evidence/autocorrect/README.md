@@ -72,7 +72,7 @@ simulator, the totals were not):
 | spaces: space one key late, put right, of 30 | 21 | 27 | 27 |
 | early-pairs: space one key early, right, of 303 | 240 | 236 | 195 |
 | early-pairs: another phrase | 9 | 11 | 62 |
-| strays: letter too many, right, of 313 | 31 | 250 or more | 232 |
+| strays: letter too many, right, of 313 | 31 | 257 | 232 |
 | correct-words: changed, of 764 | 48 | 7 | |
 | 19,889 one-slip typos (their `bigscreen.py`): put right | 80.1% | 80.8% | |
 | same: left as typed | 14.5% | 15.2% | |
