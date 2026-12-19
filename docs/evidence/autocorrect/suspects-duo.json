@@ -1,0 +1,1130 @@
+[
+ {
+  "typed": "ask cto",
+  "kind": "short",
+  "system": "ask cto",
+  "ours_before": "ask to"
+ },
+ {
+  "typed": "ask pto",
+  "kind": "short",
+  "system": "ask pro",
+  "ours_before": "ask to"
+ },
+ {
+  "typed": "ask wip",
+  "kind": "short",
+  "system": "ask sip",
+  "ours_before": "ask will"
+ },
+ {
+  "typed": "ask tue",
+  "kind": "months",
+  "system": "ask the",
+  "ours_before": "ask tue"
+ },
+ {
+  "typed": "Tue",
+  "kind": "months",
+  "system": "Tue",
+  "ours_before": "Tue"
+ },
+ {
+  "typed": "ask tues",
+  "kind": "months",
+  "system": "ask tues",
+  "ours_before": "ask tues"
+ },
+ {
+  "typed": "Tues",
+  "kind": "months",
+  "system": "Tuesday",
+  "ours_before": "Tues"
+ },
+ {
+  "typed": "ask thu",
+  "kind": "months",
+  "system": "ask thu",
+  "ours_before": "ask the"
+ },
+ {
+  "typed": "Thu",
+  "kind": "months",
+  "system": "Thu",
+  "ours_before": "The"
+ },
+ {
+  "typed": "ask fri",
+  "kind": "months",
+  "system": "ask fri",
+  "ours_before": "ask fri"
+ },
+ {
+  "typed": "Fri",
+  "kind": "months",
+  "system": "Fri",
+  "ours_before": "Fri"
+ },
+ {
+  "typed": "ask atm",
+  "kind": "letters",
+  "system": "ask atm",
+  "ours_before": "ask at"
+ },
+ {
+  "typed": "ask udp",
+  "kind": "code",
+  "system": "ask sup",
+  "ours_before": "ask up"
+ },
+ {
+  "typed": "ask io",
+  "kind": "code",
+  "system": "ask Jo",
+  "ours_before": "ask io"
+ },
+ {
+  "typed": "ask ide",
+  "kind": "code",
+  "system": "ask ide",
+  "ours_before": "ask die"
+ },
+ {
+  "typed": "ask orm",
+  "kind": "code",
+  "system": "ask Ron",
+  "ours_before": "ask or"
+ },
+ {
+  "typed": "ask oauth",
+  "kind": "code",
+  "system": "ask south",
+  "ours_before": "ask south"
+ },
+ {
+  "typed": "ask cors",
+  "kind": "code",
+  "system": "ask Cora",
+  "ours_before": "ask cost"
+ },
+ {
+  "typed": "ask gpt",
+  "kind": "code",
+  "system": "ask got",
+  "ours_before": "ask got"
+ },
+ {
+  "typed": "ask kwargs",
+  "kind": "code",
+  "system": "ask Leary's",
+  "ours_before": "ask wargs"
+ },
+ {
+  "typed": "ask redis",
+  "kind": "code",
+  "system": "ask redid",
+  "ours_before": "ask redid"
+ },
+ {
+  "typed": "ask goa",
+  "kind": "places",
+  "system": "ask goa",
+  "ours_before": "ask go a"
+ },
+ {
+  "typed": "Goa",
+  "kind": "places",
+  "system": "Goa",
+  "ours_before": "Go a"
+ },
+ {
+  "typed": "ask mit",
+  "kind": "places",
+  "system": "ask mit",
+  "ours_before": "ask it"
+ },
+ {
+  "typed": "Mit",
+  "kind": "places",
+  "system": "MIT",
+  "ours_before": "It"
+ },
+ {
+  "typed": "ask wisper",
+  "kind": "project",
+  "system": "ask whisper",
+  "ours_before": "ask whisper"
+ },
+ {
+  "typed": "ask tim",
+  "kind": "shortnames",
+  "system": "ask Tim",
+  "ours_before": "ask time"
+ },
+ {
+  "typed": "Tim",
+  "kind": "shortnames",
+  "system": "Tim",
+  "ours_before": "Time"
+ },
+ {
+  "typed": "ask jim",
+  "kind": "shortnames",
+  "system": "ask Jim",
+  "ours_before": "ask him"
+ },
+ {
+  "typed": "Jim",
+  "kind": "shortnames",
+  "system": "Jim",
+  "ours_before": "Him"
+ },
+ {
+  "typed": "ask kim",
+  "kind": "shortnames",
+  "system": "ask Kim",
+  "ours_before": "ask I'm"
+ },
+ {
+  "typed": "Kim",
+  "kind": "shortnames",
+  "system": "Kim",
+  "ours_before": "I'm"
+ },
+ {
+  "typed": "ask ian",
+  "kind": "shortnames",
+  "system": "ask Ian",
+  "ours_before": "ask I an"
+ },
+ {
+  "typed": "Ian",
+  "kind": "shortnames",
+  "system": "Ian",
+  "ours_before": "I an"
+ },
+ {
+  "typed": "ask luke",
+  "kind": "shortnames",
+  "system": "ask Luke",
+  "ours_before": "ask like"
+ },
+ {
+  "typed": "Luke",
+  "kind": "shortnames",
+  "system": "Luke",
+  "ours_before": "Like"
+ },
+ {
+  "typed": "ask hugh",
+  "kind": "shortnames",
+  "system": "ask Hugh",
+  "ours_before": "ask high"
+ },
+ {
+  "typed": "Hugh",
+  "kind": "shortnames",
+  "system": "Hugh",
+  "ours_before": "High"
+ },
+ {
+  "typed": "ask jon",
+  "kind": "shortnames",
+  "system": "ask Jon",
+  "ours_before": "ask job"
+ },
+ {
+  "typed": "Jon",
+  "kind": "shortnames",
+  "system": "Jon",
+  "ours_before": "Job"
+ },
+ {
+  "typed": "ask ron",
+  "kind": "shortnames",
+  "system": "ask Ron",
+  "ours_before": "ask on"
+ },
+ {
+  "typed": "Ron",
+  "kind": "shortnames",
+  "system": "Ron",
+  "ours_before": "On"
+ },
+ {
+  "typed": "ask theo",
+  "kind": "shortnames",
+  "system": "ask Theo",
+  "ours_before": "ask the"
+ },
+ {
+  "typed": "Theo",
+  "kind": "shortnames",
+  "system": "Theo",
+  "ours_before": "The"
+ },
+ {
+  "typed": "ask ann",
+  "kind": "shortnames",
+  "system": "ask Ann",
+  "ours_before": "ask an"
+ },
+ {
+  "typed": "Ann",
+  "kind": "shortnames",
+  "system": "Ann",
+  "ours_before": "An"
+ },
+ {
+  "typed": "ask sid",
+  "kind": "shortnames",
+  "system": "ask Sid",
+  "ours_before": "ask did"
+ },
+ {
+  "typed": "Sid",
+  "kind": "shortnames",
+  "system": "Sid",
+  "ours_before": "Did"
+ },
+ {
+  "typed": "ask wes",
+  "kind": "shortnames",
+  "system": "ask Wes",
+  "ours_before": "ask we"
+ },
+ {
+  "typed": "Wes",
+  "kind": "shortnames",
+  "system": "Wes",
+  "ours_before": "We"
+ },
+ {
+  "typed": "ask len",
+  "kind": "shortnames",
+  "system": "ask Len",
+  "ours_before": "ask men"
+ },
+ {
+  "typed": "Len",
+  "kind": "shortnames",
+  "system": "Len",
+  "ours_before": "Men"
+ },
+ {
+  "typed": "ask gil",
+  "kind": "shortnames",
+  "system": "ask Gil",
+  "ours_before": "ask girl"
+ },
+ {
+  "typed": "Gil",
+  "kind": "shortnames",
+  "system": "Gil",
+  "ours_before": "Girl"
+ },
+ {
+  "typed": "ask hal",
+  "kind": "shortnames",
+  "system": "ask Hal",
+  "ours_before": "ask half"
+ },
+ {
+  "typed": "Hal",
+  "kind": "shortnames",
+  "system": "Hal",
+  "ours_before": "Half"
+ },
+ {
+  "typed": "ask moe",
+  "kind": "shortnames",
+  "system": "ask more",
+  "ours_before": "ask moe"
+ },
+ {
+  "typed": "Moe",
+  "kind": "shortnames",
+  "system": "Moe",
+  "ours_before": "Moe"
+ },
+ {
+  "typed": "ask luc",
+  "kind": "shortnames",
+  "system": "ask luv",
+  "ours_before": "ask luck"
+ },
+ {
+  "typed": "Luc",
+  "kind": "shortnames",
+  "system": "Luc",
+  "ours_before": "Luck"
+ },
+ {
+  "typed": "ask ava",
+  "kind": "shortnames",
+  "system": "ask Ava",
+  "ours_before": "ask a a"
+ },
+ {
+  "typed": "Ava",
+  "kind": "shortnames",
+  "system": "Ava",
+  "ours_before": "A a"
+ },
+ {
+  "typed": "ask abe",
+  "kind": "shortnames",
+  "system": "ask Abe",
+  "ours_before": "ask a be"
+ },
+ {
+  "typed": "Abe",
+  "kind": "shortnames",
+  "system": "Abe",
+  "ours_before": "A be"
+ },
+ {
+  "typed": "ask gus",
+  "kind": "shortnames",
+  "system": "ask Gus",
+  "ours_before": "ask guys"
+ },
+ {
+  "typed": "Gus",
+  "kind": "shortnames",
+  "system": "Gus",
+  "ours_before": "Guys"
+ },
+ {
+  "typed": "ask mel",
+  "kind": "shortnames",
+  "system": "ask Mel",
+  "ours_before": "ask me"
+ },
+ {
+  "typed": "Mel",
+  "kind": "shortnames",
+  "system": "Mel",
+  "ours_before": "Me"
+ },
+ {
+  "typed": "ask noo",
+  "kind": "long",
+  "system": "ask boo",
+  "ours_before": "ask no"
+ },
+ {
+  "typed": "ask heyy",
+  "kind": "long",
+  "system": "ask hey",
+  "ours_before": "ask hey"
+ },
+ {
+  "typed": "ask heyyy",
+  "kind": "long",
+  "system": "ask heyyy",
+  "ours_before": "ask they"
+ },
+ {
+  "typed": "ask hii",
+  "kind": "long",
+  "system": "ask him",
+  "ours_before": "ask hi"
+ },
+ {
+  "typed": "ask pleasee",
+  "kind": "long",
+  "system": "ask please",
+  "ours_before": "ask please"
+ },
+ {
+  "typed": "ask plsss",
+  "kind": "long",
+  "system": "ask plsss",
+  "ours_before": "ask pass"
+ },
+ {
+  "typed": "ask okk",
+  "kind": "long",
+  "system": "ask ok",
+  "ours_before": "ask on"
+ },
+ {
+  "typed": "ask okayy",
+  "kind": "long",
+  "system": "ask okayy",
+  "ours_before": "ask okay"
+ },
+ {
+  "typed": "ask yayy",
+  "kind": "long",
+  "system": "ask yayy",
+  "ours_before": "ask yay"
+ },
+ {
+  "typed": "ask niceee",
+  "kind": "long",
+  "system": "ask niceee",
+  "ours_before": "ask niece"
+ },
+ {
+  "typed": "ask thankss",
+  "kind": "long",
+  "system": "ask thanks",
+  "ours_before": "ask thanks"
+ },
+ {
+  "typed": "ask sorryy",
+  "kind": "long",
+  "system": "ask sorry",
+  "ours_before": "ask sorry"
+ },
+ {
+  "typed": "ask whatt",
+  "kind": "long",
+  "system": "ask what",
+  "ours_before": "ask what"
+ },
+ {
+  "typed": "ask yeahh",
+  "kind": "long",
+  "system": "ask yeah",
+  "ours_before": "ask yeah"
+ },
+ {
+  "typed": "ask yupp",
+  "kind": "long",
+  "system": "ask yup",
+  "ours_before": "ask yup"
+ },
+ {
+  "typed": "ask byee",
+  "kind": "long",
+  "system": "ask bye",
+  "ours_before": "ask bye"
+ },
+ {
+  "typed": "ask si",
+  "kind": "foreign",
+  "system": "ask si",
+  "ours_before": "ask is"
+ },
+ {
+  "typed": "ask dropdowns",
+  "kind": "forms",
+  "system": "ask drop downs",
+  "ours_before": "ask dropdowns"
+ },
+ {
+  "typed": "ask changelog",
+  "kind": "forms",
+  "system": "ask changelog",
+  "ours_before": "ask change log"
+ },
+ {
+  "typed": "ask mysite.com",
+  "kind": "dots",
+  "system": "ask my site.com",
+  "ours_before": "ask my site.com"
+ },
+ {
+  "typed": "ask bea",
+  "kind": "name",
+  "system": "ask bea",
+  "ours_before": "ask be a"
+ },
+ {
+  "typed": "Bea",
+  "kind": "name",
+  "system": "Bea",
+  "ours_before": "Be a"
+ },
+ {
+  "typed": "ask cindie",
+  "kind": "name",
+  "system": "ask cindie",
+  "ours_before": "ask Cindi"
+ },
+ {
+  "typed": "Cindie",
+  "kind": "name",
+  "system": "Cindie",
+  "ours_before": "Cindi"
+ },
+ {
+  "typed": "ask dimitry",
+  "kind": "name",
+  "system": "ask Dimitri",
+  "ours_before": "ask dimity"
+ },
+ {
+  "typed": "Dimitry",
+  "kind": "name",
+  "system": "Dimitri",
+  "ours_before": "Dimity"
+ },
+ {
+  "typed": "ask dori",
+  "kind": "name",
+  "system": "ask dori",
+  "ours_before": "ask dori"
+ },
+ {
+  "typed": "Dori",
+  "kind": "name",
+  "system": "Dori",
+  "ours_before": "Dori"
+ },
+ {
+  "typed": "ask gregge",
+  "kind": "name",
+  "system": "ask gregge",
+  "ours_before": "ask gregge"
+ },
+ {
+  "typed": "Gregge",
+  "kind": "name",
+  "system": "Gregge",
+  "ours_before": "Gregge"
+ },
+ {
+  "typed": "ask harv",
+  "kind": "name",
+  "system": "ask Harv",
+  "ours_before": "ask have"
+ },
+ {
+  "typed": "Harv",
+  "kind": "name",
+  "system": "Harv",
+  "ours_before": "Have"
+ },
+ {
+  "typed": "ask hein",
+  "kind": "name",
+  "system": "ask hein",
+  "ours_before": "ask hein"
+ },
+ {
+  "typed": "Hein",
+  "kind": "name",
+  "system": "Hein",
+  "ours_before": "Hein"
+ },
+ {
+  "typed": "ask hsi",
+  "kind": "name",
+  "system": "ask his",
+  "ours_before": "ask his"
+ },
+ {
+  "typed": "Hsi",
+  "kind": "name",
+  "system": "Hsi",
+  "ours_before": "His"
+ },
+ {
+  "typed": "ask hurf",
+  "kind": "name",
+  "system": "ask Hurd",
+  "ours_before": "ask hurf"
+ },
+ {
+  "typed": "Hurf",
+  "kind": "name",
+  "system": "Hurd",
+  "ours_before": "Hurf"
+ },
+ {
+  "typed": "ask hwa",
+  "kind": "name",
+  "system": "ask he's",
+  "ours_before": "ask he's"
+ },
+ {
+  "typed": "Hwa",
+  "kind": "name",
+  "system": "Hwa",
+  "ours_before": "He's"
+ },
+ {
+  "typed": "ask jackye",
+  "kind": "name",
+  "system": "ask Jackie",
+  "ours_before": "ask jacket"
+ },
+ {
+  "typed": "Jackye",
+  "kind": "name",
+  "system": "Jackie",
+  "ours_before": "Jacket"
+ },
+ {
+  "typed": "ask jem",
+  "kind": "name",
+  "system": "ask Jen",
+  "ours_before": "ask me"
+ },
+ {
+  "typed": "Jem",
+  "kind": "name",
+  "system": "Jen",
+  "ours_before": "Jem"
+ },
+ {
+  "typed": "ask jenine",
+  "kind": "name",
+  "system": "ask Jennie",
+  "ours_before": "ask Jennie"
+ },
+ {
+  "typed": "Jenine",
+  "kind": "name",
+  "system": "Jennie",
+  "ours_before": "Jennie"
+ },
+ {
+  "typed": "ask joon",
+  "kind": "name",
+  "system": "ask joon",
+  "ours_before": "ask joon"
+ },
+ {
+  "typed": "Joon",
+  "kind": "name",
+  "system": "Joon",
+  "ours_before": "Joon"
+ },
+ {
+  "typed": "ask kyu",
+  "kind": "name",
+  "system": "ask kyu",
+  "ours_before": "ask you"
+ },
+ {
+  "typed": "Kyu",
+  "kind": "name",
+  "system": "Kyu",
+  "ours_before": "You"
+ },
+ {
+  "typed": "ask mann",
+  "kind": "name",
+  "system": "ask Mann",
+  "ours_before": "ask man"
+ },
+ {
+  "typed": "Mann",
+  "kind": "name",
+  "system": "Mann",
+  "ours_before": "Man"
+ },
+ {
+  "typed": "ask martyn",
+  "kind": "name",
+  "system": "ask Martin",
+  "ours_before": "ask Marty"
+ },
+ {
+  "typed": "Martyn",
+  "kind": "name",
+  "system": "Martin",
+  "ours_before": "Marty"
+ },
+ {
+  "typed": "ask merril",
+  "kind": "name",
+  "system": "ask Merrill",
+  "ours_before": "ask Merrill"
+ },
+ {
+  "typed": "Merril",
+  "kind": "name",
+  "system": "Merril",
+  "ours_before": "Merrill"
+ },
+ {
+  "typed": "ask miek",
+  "kind": "name",
+  "system": "ask Mike",
+  "ours_before": "ask miek"
+ },
+ {
+  "typed": "Miek",
+  "kind": "name",
+  "system": "Mike",
+  "ours_before": "Miek"
+ },
+ {
+  "typed": "ask mott",
+  "kind": "name",
+  "system": "ask Mott",
+  "ours_before": "ask not"
+ },
+ {
+  "typed": "Mott",
+  "kind": "name",
+  "system": "Mott",
+  "ours_before": "Not"
+ },
+ {
+  "typed": "ask naim",
+  "kind": "name",
+  "system": "ask main",
+  "ours_before": "ask naim"
+ },
+ {
+  "typed": "Naim",
+  "kind": "name",
+  "system": "Naim",
+  "ours_before": "Naim"
+ },
+ {
+  "typed": "ask nichael",
+  "kind": "name",
+  "system": "ask Michael",
+  "ours_before": "ask Michael"
+ },
+ {
+  "typed": "Nichael",
+  "kind": "name",
+  "system": "Nichael",
+  "ours_before": "Michael"
+ },
+ {
+  "typed": "ask pim",
+  "kind": "name",
+  "system": "ask Pom",
+  "ours_before": "ask I'm"
+ },
+ {
+  "typed": "Pim",
+  "kind": "name",
+  "system": "Pim",
+  "ours_before": "I'm"
+ },
+ {
+  "typed": "ask raif",
+  "kind": "name",
+  "system": "ask Raif",
+  "ours_before": "ask raif"
+ },
+ {
+  "typed": "Raif",
+  "kind": "name",
+  "system": "Raif",
+  "ours_before": "Raif"
+ },
+ {
+  "typed": "ask ric",
+  "kind": "name",
+  "system": "ask ric",
+  "ours_before": "ask rich"
+ },
+ {
+  "typed": "Ric",
+  "kind": "name",
+  "system": "Ric",
+  "ours_before": "Rich"
+ },
+ {
+  "typed": "ask saad",
+  "kind": "name",
+  "system": "ask dad",
+  "ours_before": "ask saad"
+ },
+ {
+  "typed": "Saad",
+  "kind": "name",
+  "system": "Saad",
+  "ours_before": "Saad"
+ },
+ {
+  "typed": "ask siegurd",
+  "kind": "name",
+  "system": "ask Sigurd",
+  "ours_before": "ask Sigurd"
+ },
+ {
+  "typed": "Siegurd",
+  "kind": "name",
+  "system": "Sigurd",
+  "ours_before": "Sigurd"
+ },
+ {
+  "typed": "ask ssi",
+  "kind": "name",
+  "system": "ask ask",
+  "ours_before": "ask so"
+ },
+ {
+  "typed": "Ssi",
+  "kind": "name",
+  "system": "Ssi",
+  "ours_before": "So"
+ },
+ {
+  "typed": "ask suu",
+  "kind": "name",
+  "system": "ask Stu",
+  "ours_before": "ask suu"
+ },
+ {
+  "typed": "Suu",
+  "kind": "name",
+  "system": "Stu",
+  "ours_before": "Suu"
+ },
+ {
+  "typed": "ask tal",
+  "kind": "name",
+  "system": "ask tal",
+  "ours_before": "ask talk"
+ },
+ {
+  "typed": "Tal",
+  "kind": "name",
+  "system": "Tal",
+  "ours_before": "Talk"
+ },
+ {
+  "typed": "ask sue",
+  "kind": "shortnames (control)",
+  "system": "ask sue",
+  "ours_before": "ask sue"
+ },
+ {
+  "typed": "ask frontends",
+  "kind": "forms (control)",
+  "system": "ask front ends",
+  "ours_before": "ask frontends"
+ },
+ {
+  "typed": "ask etc",
+  "kind": "short (control)",
+  "system": "ask etc",
+  "ours_before": "ask etc"
+ },
+ {
+  "typed": "ask pierce",
+  "kind": "name (control)",
+  "system": "ask pierce",
+  "ours_before": "ask pierce"
+ },
+ {
+  "typed": "ask cindy",
+  "kind": "name (control)",
+  "system": "ask Cindy",
+  "ours_before": "ask Cindy"
+ },
+ {
+  "typed": "ask gill",
+  "kind": "name (control)",
+  "system": "ask gill",
+  "ours_before": "ask gill"
+ },
+ {
+  "typed": "ask fwd",
+  "kind": "letters (control)",
+  "system": "ask fwd",
+  "ours_before": "ask fwd"
+ },
+ {
+  "typed": "ask berlin",
+  "kind": "places (control)",
+  "system": "ask Berlin",
+  "ours_before": "ask Berlin"
+ },
+ {
+  "typed": "ask ikea",
+  "kind": "brands (control)",
+  "system": "ask ikea",
+  "ours_before": "ask Ikea"
+ },
+ {
+  "typed": "ask sorta",
+  "kind": "chat (control)",
+  "system": "ask sorta",
+  "ours_before": "ask sorta"
+ },
+ {
+  "typed": "ask clem",
+  "kind": "name (control)",
+  "system": "ask Clem",
+  "ours_before": "ask clem"
+ },
+ {
+  "typed": "ask johnny",
+  "kind": "name (control)",
+  "system": "ask Johnny",
+  "ours_before": "ask johnny"
+ },
+ {
+  "typed": "ask apis",
+  "kind": "forms (control)",
+  "system": "ask apis",
+  "ours_before": "ask apis"
+ },
+ {
+  "typed": "ask shannon",
+  "kind": "name (control)",
+  "system": "ask Shannon",
+  "ours_before": "ask Shannon"
+ },
+ {
+  "typed": "ask rodent",
+  "kind": "name (control)",
+  "system": "ask rodent",
+  "ours_before": "ask rodent"
+ },
+ {
+  "typed": "ask refactor",
+  "kind": "tech (control)",
+  "system": "ask refactor",
+  "ours_before": "ask refactor"
+ },
+ {
+  "typed": "ask maui",
+  "kind": "places (control)",
+  "system": "ask Maui",
+  "ours_before": "ask maui"
+ },
+ {
+  "typed": "ask jacobson",
+  "kind": "name (control)",
+  "system": "ask Jacobson",
+  "ours_before": "ask Jacobson"
+ },
+ {
+  "typed": "ask jerrie",
+  "kind": "name (control)",
+  "system": "ask Jerrie",
+  "ours_before": "ask Jerrie"
+ },
+ {
+  "typed": "ask billie",
+  "kind": "name (control)",
+  "system": "ask Billie",
+  "ours_before": "ask billie"
+ },
+ {
+  "typed": "ask hahahaha",
+  "kind": "long (control)",
+  "system": "ask hahahaha",
+  "ours_before": "ask hahahaha"
+ },
+ {
+  "typed": "ask saiid",
+  "kind": "name (control)",
+  "system": "ask said",
+  "ours_before": "ask saiid"
+ },
+ {
+  "typed": "ask wp",
+  "kind": "letters (control)",
+  "system": "ask who",
+  "ours_before": "ask wp"
+ },
+ {
+  "typed": "ask stacy",
+  "kind": "name (control)",
+  "system": "ask Stacy",
+  "ours_before": "ask Stacy"
+ },
+ {
+  "typed": "ask diy",
+  "kind": "short (control)",
+  "system": "ask diy",
+  "ours_before": "ask diy"
+ },
+ {
+  "typed": "ask vera",
+  "kind": "shortnames (control)",
+  "system": "ask Vera",
+  "ours_before": "ask vera"
+ },
+ {
+  "typed": "ask namespace",
+  "kind": "code (control)",
+  "system": "ask namespace",
+  "ours_before": "ask namespace"
+ },
+ {
+  "typed": "ask info",
+  "kind": "chat (control)",
+  "system": "ask info",
+  "ours_before": "ask info"
+ },
+ {
+  "typed": "ask stanley",
+  "kind": "name (control)",
+  "system": "ask Stanley",
+  "ours_before": "ask Stanley"
+ },
+ {
+  "typed": "ask marian",
+  "kind": "name (control)",
+  "system": "ask Marian",
+  "ours_before": "ask marian"
+ },
+ {
+  "typed": "ask shirley",
+  "kind": "name (control)",
+  "system": "ask Shirley",
+  "ours_before": "ask Shirley"
+ },
+ {
+  "typed": "ask rosa",
+  "kind": "shortnames (control)",
+  "system": "ask Rosa",
+  "ours_before": "ask rosa"
+ },
+ {
+  "typed": "ask hmmm",
+  "kind": "long (control)",
+  "system": "ask hmmm",
+  "ours_before": "ask hmmm"
+ },
+ {
+  "typed": "ask ram",
+  "kind": "code (control)",
+  "system": "ask ram",
+  "ours_before": "ask ram"
+ },
+ {
+  "typed": "ask tmr",
+  "kind": "letters (control)",
+  "system": "ask the",
+  "ours_before": "ask tmr"
+ },
+ {
+  "typed": "ask hi-fi",
+  "kind": "slash (control)",
+  "system": "ask hi-fi",
+  "ours_before": "ask hi-fi"
+ },
+ {
+  "typed": "ask repos",
+  "kind": "forms (control)",
+  "system": "ask repos",
+  "ours_before": "ask repos"
+ },
+ {
+  "typed": "ask mac",
+  "kind": "name (control)",
+  "system": "ask Mac",
+  "ours_before": "ask mac"
+ },
+ {
+  "typed": "ask tollefsen",
+  "kind": "name (control)",
+  "system": "ask tollefsen",
+  "ours_before": "ask Tollefsen"
+ },
+ {
+  "typed": "ask presley",
+  "kind": "name (control)",
+  "system": "ask Presley",
+  "ours_before": "ask Presley"
+ }
+]

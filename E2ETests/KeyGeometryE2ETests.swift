@@ -630,6 +630,10 @@ final class KeyGeometryE2ETests: XCTestCase {
             "i think there is still soemthjng thats missing", "see you tonorrow", "some peopel", "my keyboad", "a probllem", "it isbgood", "i amnhere", "inthe", "thed og", "i dont", "youre right",
             "well see", "were late", "id like", "see you monday", "my iphone", "i am on ny way", "let ne know",
             "lol", "gonna", "ok", "use fastapi", "come form work", "the form",
+            // What is right stays: names, abbreviations, words said long, and "lets" where it is a verb.
+            "hi tim", "luke is here", "ask the cto", "see you thu", "ask heyyy", "it lets me", "so lets go", "the nwe phone", "to od list",
+            // A slip in a word leaves the word before it alone, a space one key late is moved back, and were, well and its are words.
+            "the nbaby", "open xcode", "trains hould", "die dhalfway", "will vbe", "were there any", "well let me think", "in its early stages",
         ]
         var lines: [[String]] = [], undone: [[String]] = []
         for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
@@ -661,7 +665,8 @@ final class KeyGeometryE2ETests: XCTestCase {
             undone.append(steps)
             E2E.note("\(held) corrections, \(keyboard): \(mine) then \(steps)")
         }
-        for (phrase, (its, mine)) in zip(phrases, zip(lines[0], lines[1])) { XCTAssertEqual(mine, its, phrase) }
+        // The system keyboard writes "thu" in one run and "Thu" in the next, after what it has learned.
+        for (phrase, (its, mine)) in zip(phrases, zip(lines[0], lines[1])) { XCTAssertEqual(phrase == "see you thu" ? mine.lowercased() : mine, phrase == "see you thu" ? its.lowercased() : its, phrase) }
         // Both keyboards remember what they were taught in earlier runs, so only a first run shows the lesson itself.
         // On the system keyboard's first run it was this:
         let lesson = ["I like ", "I like", "I like ", "I like it ", "I liek ", "I liek ", "I liek ", "I liek and liek "]
@@ -864,14 +869,16 @@ final class KeyGeometryE2ETests: XCTestCase {
             XCTAssertFalse(words.contains("teh"), "A word went uncorrected: \(text.prefix(40))")
             // And the keyboard's own account: before every space it typed, it asked the dictionary about the word.
             Thread.sleep(forTimeInterval: 1.5)
-            var asked = false, spaces = 0
+            // (Where the keyboard comes in at the space itself there is no word before it to ask about.)
+            var asked = false, spaces = 0, letters = 0
             for line in E2E.typingProbe().dropFirst(before) {
                 let parts = line.split(separator: " ")
                 guard parts.count == 5 else { continue }
                 if parts[1] == "correct" { asked = true }
+                if parts[1] == "type", parts[2] != "space" { letters += 1 }
                 if parts[1] == "type", parts[2] == "space" {
-                    XCTAssertTrue(asked, "Space number \(spaces + 1) was typed without asking the dictionary")
-                    (asked, spaces) = (false, spaces + 1)
+                    if letters > 0 { XCTAssertTrue(asked, "Space number \(spaces + 1) was typed without asking the dictionary") }
+                    (asked, spaces, letters) = (false, spaces + 1, 0)
                 }
             }
             XCTAssertGreaterThan(spaces, 10, "The keyboard wrote down too few words to judge by")

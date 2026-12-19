@@ -1,0 +1,842 @@
+[
+{
+"typed": "it beeen",
+"kind": "triple",
+"meant": "it been",
+"system": "it beeen",
+"ours_before": "it been"
+},
+{
+"typed": "it weeek",
+"kind": "triple",
+"meant": "it week",
+"system": "it weeek",
+"ours_before": "it week"
+},
+{
+"typed": "sorrry",
+"kind": "triple",
+"meant": "sorry",
+"system": "sorrry",
+"ours_before": "sorry"
+},
+{
+"typed": "it adddress",
+"kind": "triple",
+"meant": "it address",
+"system": "it adddress",
+"ours_before": "it address"
+},
+{
+"typed": "it misssed",
+"kind": "triple",
+"meant": "it missed",
+"system": "it misssed",
+"ours_before": "it missed"
+},
+{
+"typed": "it pizzza",
+"kind": "triple",
+"meant": "it pizza",
+"system": "it pizzza",
+"ours_before": "it pizza"
+},
+{
+"typed": "it trafffic",
+"kind": "triple",
+"meant": "it traffic",
+"system": "it trafffic",
+"ours_before": "it traffic"
+},
+{
+"typed": "it litttle",
+"kind": "triple",
+"meant": "it little",
+"system": "it litttle",
+"ours_before": "it little"
+},
+{
+"typed": "it coffeee",
+"kind": "triple",
+"meant": "it coffee",
+"system": "it coffeee",
+"ours_before": "it coffee"
+},
+{
+"typed": "it freee",
+"kind": "triple",
+"meant": "it free",
+"system": "it freee",
+"ours_before": "it free"
+},
+{
+"typed": "it calll",
+"kind": "triple",
+"meant": "it call",
+"system": "it calll",
+"ours_before": "it call"
+},
+{
+"typed": "it willl",
+"kind": "triple",
+"meant": "it will",
+"system": "it willl",
+"ours_before": "it will"
+},
+{
+"typed": "it alll",
+"kind": "triple",
+"meant": "it all",
+"system": "it alll",
+"ours_before": "it all"
+},
+{
+"typed": "it tooo",
+"kind": "triple",
+"meant": "it too",
+"system": "it tooo",
+"ours_before": "it too"
+},
+{
+"typed": "it seee",
+"kind": "triple",
+"meant": "it see",
+"system": "it seee",
+"ours_before": "it see"
+},
+{
+"typed": "it offf",
+"kind": "triple",
+"meant": "it off",
+"system": "it offf",
+"ours_before": "it off"
+},
+{
+"typed": "hopefullly",
+"kind": "triple",
+"meant": "hopefully",
+"system": "hopefullly",
+"ours_before": "hopefully"
+},
+{
+"typed": "finallly",
+"kind": "triple",
+"meant": "finally",
+"system": "finallly",
+"ours_before": "finally"
+},
+{
+"typed": "it peppper",
+"kind": "triple",
+"meant": "it pepper",
+"system": "it peppper",
+"ours_before": "it pepper"
+},
+{
+"typed": "it cancellled",
+"kind": "triple",
+"meant": "it cancelled",
+"system": "it cancellled",
+"ours_before": "it cancelled"
+},
+{
+"typed": "it afternooon",
+"kind": "triple",
+"meant": "it afternoon",
+"system": "it afternooon",
+"ours_before": "it afternoon"
+},
+{
+"typed": "it meeeting",
+"kind": "triple",
+"meant": "it meeting",
+"system": "it meeeting",
+"ours_before": "it meeting"
+},
+{
+"typed": "it neeed",
+"kind": "triple",
+"meant": "it need",
+"system": "it neeed",
+"ours_before": "it need"
+},
+{
+"typed": "it goood",
+"kind": "triple",
+"meant": "it good",
+"system": "it goood",
+"ours_before": "it good"
+},
+{
+"typed": "it tomorrrow",
+"kind": "triple",
+"meant": "it tomorrow",
+"system": "it tomorrrow",
+"ours_before": "it tomorrow"
+},
+{
+"typed": "it happpy",
+"kind": "triple",
+"meant": "it happy",
+"system": "it happpy",
+"ours_before": "it happy"
+},
+{
+"typed": "it stilll",
+"kind": "triple",
+"meant": "it still",
+"system": "it stilll",
+"ours_before": "it still"
+},
+{
+"typed": "it welll",
+"kind": "triple",
+"meant": "it well",
+"system": "it welll",
+"ours_before": "it well"
+},
+{
+"typed": "it feeel",
+"kind": "triple",
+"meant": "it feel",
+"system": "it feeel",
+"ours_before": "it feel"
+},
+{
+"typed": "it boook",
+"kind": "triple",
+"meant": "it book",
+"system": "it boook",
+"ours_before": "it book"
+},
+{
+"typed": "it theee",
+"kind": "triple-single",
+"meant": "it the",
+"system": "it theee",
+"ours_before": "it there"
+},
+{
+"typed": "it annnd",
+"kind": "triple-single",
+"meant": "it and",
+"system": "it annnd",
+"ours_before": "it annnd"
+},
+{
+"typed": "it waaas",
+"kind": "triple-single",
+"meant": "it was",
+"system": "it waaas",
+"ours_before": "it waaas"
+},
+{
+"typed": "it nottt",
+"kind": "triple-single",
+"meant": "it not",
+"system": "it nottt",
+"ours_before": "it nottt"
+},
+{
+"typed": "it buttt",
+"kind": "triple-single",
+"meant": "it but",
+"system": "it buttt",
+"ours_before": "it butty"
+},
+{
+"typed": "it timmme",
+"kind": "triple-single",
+"meant": "it time",
+"system": "it timmme",
+"ours_before": "it timmme"
+},
+{
+"typed": "it hommme",
+"kind": "triple-single",
+"meant": "it home",
+"system": "it hommme",
+"ours_before": "it hommme"
+},
+{
+"typed": "it baccck",
+"kind": "triple-single",
+"meant": "it back",
+"system": "it baccck",
+"ours_before": "it baccck"
+},
+{
+"typed": "it lattte",
+"kind": "triple-single",
+"meant": "it late",
+"system": "it lattte",
+"ours_before": "it latte"
+},
+{
+"typed": "it thannnks",
+"kind": "triple-single",
+"meant": "it thanks",
+"system": "it thannnks",
+"ours_before": "it thannnks"
+},
+{
+"typed": "ask heyyy",
+"kind": "stretched",
+"meant": "ask heyyy",
+"system": "ask heyyy",
+"ours_before": "ask heyyg"
+},
+{
+"typed": "ask nooo",
+"kind": "stretched",
+"meant": "ask nooo",
+"system": "ask nooo",
+"ours_before": "ask nooo"
+},
+{
+"typed": "ask sooo",
+"kind": "stretched",
+"meant": "ask sooo",
+"system": "ask sooo",
+"ours_before": "ask sooo"
+},
+{
+"typed": "ask yesss",
+"kind": "stretched",
+"meant": "ask yesss",
+"system": "ask yesss",
+"ours_before": "ask yesss"
+},
+{
+"typed": "ask pleaseee",
+"kind": "stretched",
+"meant": "ask pleaseee",
+"system": "ask pleaseee",
+"ours_before": "ask pleaseee"
+},
+{
+"typed": "ask okkk",
+"kind": "stretched",
+"meant": "ask okkk",
+"system": "ask okkk",
+"ours_before": "ask okkk"
+},
+{
+"typed": "ask whattt",
+"kind": "stretched",
+"meant": "ask whattt",
+"system": "ask whattt",
+"ours_before": "ask what's"
+},
+{
+"typed": "ask byeee",
+"kind": "stretched",
+"meant": "ask byeee",
+"system": "ask byeee",
+"ours_before": "ask byeee"
+},
+{
+"typed": "ask yayyy",
+"kind": "stretched",
+"meant": "ask yayyy",
+"system": "ask yayyy",
+"ours_before": "ask yayyy"
+},
+{
+"typed": "ask wowww",
+"kind": "stretched",
+"meant": "ask wowww",
+"system": "ask wowww",
+"ours_before": "ask wowww"
+},
+{
+"typed": "ask hmmm",
+"kind": "stretched",
+"meant": "ask hmmm",
+"system": "ask hmmm",
+"ours_before": "ask hmmm"
+},
+{
+"typed": "ask ahhh",
+"kind": "stretched",
+"meant": "ask ahhh",
+"system": "ask ahhh",
+"ours_before": "ask ahhh"
+},
+{
+"typed": "ask ughhh",
+"kind": "stretched",
+"meant": "ask ughhh",
+"system": "ask ughhh",
+"ours_before": "ask ughhh"
+},
+{
+"typed": "ask lolll",
+"kind": "stretched",
+"meant": "ask lolll",
+"system": "ask lolll",
+"ours_before": "ask loll"
+},
+{
+"typed": "ask omggg",
+"kind": "stretched",
+"meant": "ask omggg",
+"system": "ask omggg",
+"ours_before": "ask omxggg"
+},
+{
+"typed": "ask yeahhh",
+"kind": "stretched",
+"meant": "ask yeahhh",
+"system": "ask yeahhh",
+"ours_before": "ask yeahhh"
+},
+{
+"typed": "ask noooo",
+"kind": "stretched",
+"meant": "ask noooo",
+"system": "ask noooo",
+"ours_before": "ask noooo"
+},
+{
+"typed": "ask soooo",
+"kind": "stretched",
+"meant": "ask soooo",
+"system": "ask soooo",
+"ours_before": "ask soooo"
+},
+{
+"typed": "ask heyyyy",
+"kind": "stretched",
+"meant": "ask heyyyy",
+"system": "ask heyyyy",
+"ours_before": "ask heyyyy"
+},
+{
+"typed": "ask niceee",
+"kind": "stretched",
+"meant": "ask niceee",
+"system": "ask niceee",
+"ours_before": "ask niece"
+},
+{
+"typed": "ask heyy",
+"kind": "last-twice",
+"meant": "ask hey",
+"system": "ask heyy",
+"ours_before": "ask hey"
+},
+{
+"typed": "ask pleasee",
+"kind": "last-twice",
+"meant": "ask please",
+"system": "ask please",
+"ours_before": "ask please"
+},
+{
+"typed": "ask thankss",
+"kind": "last-twice",
+"meant": "ask thanks",
+"system": "ask thanks",
+"ours_before": "ask thanks"
+},
+{
+"typed": "ask sorryy",
+"kind": "last-twice",
+"meant": "ask sorry",
+"system": "ask sorry",
+"ours_before": "ask sorry"
+},
+{
+"typed": "ask whatt",
+"kind": "last-twice",
+"meant": "ask what",
+"system": "ask what",
+"ours_before": "ask what"
+},
+{
+"typed": "ask yeahh",
+"kind": "last-twice",
+"meant": "ask yeah",
+"system": "ask yeah",
+"ours_before": "ask yeah"
+},
+{
+"typed": "ask yupp",
+"kind": "last-twice",
+"meant": "ask yup",
+"system": "ask yup",
+"ours_before": "ask yup"
+},
+{
+"typed": "ask byee",
+"kind": "last-twice",
+"meant": "ask bye",
+"system": "ask bye",
+"ours_before": "ask bye"
+},
+{
+"typed": "ask okk",
+"kind": "last-twice",
+"meant": "ask ok",
+"system": "ask okk",
+"ours_before": "ask on"
+},
+{
+"typed": "ask okayy",
+"kind": "last-twice",
+"meant": "ask okay",
+"system": "ask okayy",
+"ours_before": "ask okay"
+},
+{
+"typed": "ask yayy",
+"kind": "last-twice",
+"meant": "ask yay",
+"system": "ask yayy",
+"ours_before": "ask yay"
+},
+{
+"typed": "ask noo",
+"kind": "last-twice",
+"meant": "ask no",
+"system": "ask no",
+"ours_before": "ask no"
+},
+{
+"typed": "ask soo",
+"kind": "last-twice",
+"meant": "ask so",
+"system": "ask so",
+"ours_before": "ask soo"
+},
+{
+"typed": "ask yess",
+"kind": "last-twice",
+"meant": "ask yes",
+"system": "ask yes's",
+"ours_before": "ask yess"
+},
+{
+"typed": "ask nicee",
+"kind": "last-twice",
+"meant": "ask nice",
+"system": "ask nicee",
+"ours_before": "ask nice"
+},
+{
+"typed": "ask cooll",
+"kind": "last-twice",
+"meant": "ask cool",
+"system": "ask cool",
+"ours_before": "ask cool"
+},
+{
+"typed": "ask goodd",
+"kind": "last-twice",
+"meant": "ask good",
+"system": "ask good",
+"ours_before": "ask good"
+},
+{
+"typed": "ask thee",
+"kind": "last-twice",
+"meant": "ask the",
+"system": "ask thee",
+"ours_before": "ask thee"
+},
+{
+"typed": "ask noww",
+"kind": "last-twice",
+"meant": "ask now",
+"system": "ask now",
+"ours_before": "ask now"
+},
+{
+"typed": "ask homee",
+"kind": "last-twice",
+"meant": "ask home",
+"system": "ask Homer",
+"ours_before": "ask home"
+},
+{
+"typed": "power ois",
+"kind": "short",
+"meant": "power is",
+"system": "power is",
+"ours_before": "power is"
+},
+{
+"typed": "reply uit",
+"kind": "short",
+"meant": "reply it",
+"system": "reply out",
+"ours_before": "reply it"
+},
+{
+"typed": "can qwe",
+"kind": "short",
+"meant": "can we",
+"system": "can we",
+"ours_before": "can we"
+},
+{
+"typed": "deadline rto",
+"kind": "short",
+"meant": "deadline to",
+"system": "deadline to",
+"ours_before": "deadline to"
+},
+{
+"typed": "let mwe",
+"kind": "short",
+"meant": "let me",
+"system": "let me",
+"ours_before": "let me"
+},
+{
+"typed": "should nbe",
+"kind": "short",
+"meant": "should be",
+"system": "should be",
+"ours_before": "should be"
+},
+{
+"typed": "will vbe",
+"kind": "short",
+"meant": "will be",
+"system": "will be",
+"ours_before": "will be"
+},
+{
+"typed": "went nby",
+"kind": "short",
+"meant": "went by",
+"system": "went by",
+"ours_before": "went by"
+},
+{
+"typed": "out pof",
+"kind": "short",
+"meant": "out of",
+"system": "out pod",
+"ours_before": "out of"
+},
+{
+"typed": "take yto",
+"kind": "short",
+"meant": "take to",
+"system": "take to",
+"ours_before": "take to"
+},
+{
+"typed": "land ayt",
+"kind": "short",
+"meant": "land at",
+"system": "land yay",
+"ours_before": "land at"
+},
+{
+"typed": "test uit",
+"kind": "short",
+"meant": "test it",
+"system": "test out",
+"ours_before": "test it"
+},
+{
+"typed": "jhe",
+"kind": "short",
+"meant": "he",
+"system": "he",
+"ours_before": "he"
+},
+{
+"typed": "and tue",
+"kind": "short",
+"meant": "and the",
+"system": "and the",
+"ours_before": "and the"
+},
+{
+"typed": "for tue",
+"kind": "short",
+"meant": "for the",
+"system": "for the",
+"ours_before": "for the"
+},
+{
+"typed": "mty",
+"kind": "short",
+"meant": "my",
+"system": "my",
+"ours_before": "my"
+},
+{
+"typed": "ask okk",
+"kind": "short",
+"meant": "ask ok",
+"system": "ask okk",
+"ours_before": "ask on"
+},
+{
+"typed": "want tio",
+"kind": "short",
+"meant": "want to",
+"system": "want too",
+"ours_before": "want tio"
+},
+{
+"typed": "back tpo",
+"kind": "short",
+"meant": "back to",
+"system": "back too",
+"ours_before": "back tpo"
+},
+{
+"typed": "let nme",
+"kind": "short",
+"meant": "let me",
+"system": "let me",
+"ours_before": "let me"
+},
+{
+"typed": "call nme",
+"kind": "short",
+"meant": "call me",
+"system": "call name",
+"ours_before": "call me"
+},
+{
+"typed": "let mre",
+"kind": "short",
+"meant": "let me",
+"system": "let more",
+"ours_before": "let me"
+},
+{
+"typed": "first hal",
+"kind": "short",
+"meant": "first half",
+"system": "first Hal",
+"ours_before": "first half"
+},
+{
+"typed": "bring ann",
+"kind": "short",
+"meant": "bring an",
+"system": "bring Ann",
+"ours_before": "bring an"
+},
+{
+"typed": "toy ou",
+"kind": "short",
+"meant": "to you",
+"system": "to you",
+"ours_before": "to you"
+},
+{
+"typed": "them eeting",
+"kind": "short",
+"meant": "the meeting",
+"system": "the meeting",
+"ours_before": "the meeting"
+},
+{
+"typed": "in eed",
+"kind": "short",
+"meant": "i need",
+"system": "in red",
+"ours_before": "I need"
+},
+{
+"typed": "it ake",
+"kind": "short",
+"meant": "i take",
+"system": "I take",
+"ours_before": "I take"
+},
+{
+"typed": "theo ld",
+"kind": "short",
+"meant": "the old",
+"system": "Theo of",
+"ours_before": "the old"
+},
+{
+"typed": "ab usy",
+"kind": "short",
+"meant": "a busy",
+"system": "a busy",
+"ours_before": "a busy"
+},
+{
+"typed": "thew rong",
+"kind": "short",
+"meant": "the wrong",
+"system": "the wrong",
+"ours_before": "the wrong"
+},
+{
+"typed": "it hink",
+"kind": "short",
+"meant": "i think",
+"system": "I think",
+"ours_before": "I think"
+},
+{
+"typed": "later eply",
+"kind": "short",
+"meant": "late reply",
+"system": "late reply",
+"ours_before": "late reply"
+},
+{
+"typed": "wes hould",
+"kind": "short",
+"meant": "we should",
+"system": "Wes could",
+"ours_before": "we should"
+},
+{
+"typed": "theo ther",
+"kind": "short",
+"meant": "the other",
+"system": "Theo ther",
+"ours_before": "the other"
+},
+{
+"typed": "ca nwe",
+"kind": "short",
+"meant": "can we",
+"system": "ca new",
+"ours_before": "can we"
+},
+{
+"typed": "invoic eto",
+"kind": "short",
+"meant": "invoice to",
+"system": "invoice to",
+"ours_before": "invoice to"
+},
+{
+"typed": "neighbo ris",
+"kind": "short",
+"meant": "neighbor is",
+"system": "neighbor ris",
+"ours_before": "neighbor is"
+},
+{
+"typed": "tow alk",
+"kind": "short",
+"meant": "to walk",
+"system": "tow all",
+"ours_before": "to walk"
+},
+{
+"typed": "goth ome",
+"kind": "short",
+"meant": "got home",
+"system": "goth one",
+"ours_before": "got home"
+}
+]

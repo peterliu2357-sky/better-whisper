@@ -1,0 +1,5350 @@
+[
+{
+"typed": "ask james",
+"kind": "top",
+"meant": "ask james",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "James",
+"kind": "top",
+"meant": "James",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask mary",
+"kind": "top",
+"meant": "ask mary",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Mary",
+"kind": "top",
+"meant": "Mary",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask robert",
+"kind": "top",
+"meant": "ask robert",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Robert",
+"kind": "top",
+"meant": "Robert",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask patricia",
+"kind": "top",
+"meant": "ask patricia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Patricia",
+"kind": "top",
+"meant": "Patricia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask john",
+"kind": "top",
+"meant": "ask john",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "John",
+"kind": "top",
+"meant": "John",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jennifer",
+"kind": "top",
+"meant": "ask jennifer",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jennifer",
+"kind": "top",
+"meant": "Jennifer",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask michael",
+"kind": "top",
+"meant": "ask michael",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Michael",
+"kind": "top",
+"meant": "Michael",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask linda",
+"kind": "top",
+"meant": "ask linda",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Linda",
+"kind": "top",
+"meant": "Linda",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask david",
+"kind": "top",
+"meant": "ask david",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "David",
+"kind": "top",
+"meant": "David",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask elizabeth",
+"kind": "top",
+"meant": "ask elizabeth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Elizabeth",
+"kind": "top",
+"meant": "Elizabeth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask william",
+"kind": "top",
+"meant": "ask william",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "William",
+"kind": "top",
+"meant": "William",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask barbara",
+"kind": "top",
+"meant": "ask barbara",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Barbara",
+"kind": "top",
+"meant": "Barbara",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask richard",
+"kind": "top",
+"meant": "ask richard",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Richard",
+"kind": "top",
+"meant": "Richard",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask susan",
+"kind": "top",
+"meant": "ask susan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Susan",
+"kind": "top",
+"meant": "Susan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask joseph",
+"kind": "top",
+"meant": "ask joseph",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Joseph",
+"kind": "top",
+"meant": "Joseph",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jessica",
+"kind": "top",
+"meant": "ask jessica",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jessica",
+"kind": "top",
+"meant": "Jessica",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask thomas",
+"kind": "top",
+"meant": "ask thomas",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Thomas",
+"kind": "top",
+"meant": "Thomas",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sarah",
+"kind": "top",
+"meant": "ask sarah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sarah",
+"kind": "top",
+"meant": "Sarah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask charles",
+"kind": "top",
+"meant": "ask charles",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Charles",
+"kind": "top",
+"meant": "Charles",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask karen",
+"kind": "top",
+"meant": "ask karen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Karen",
+"kind": "top",
+"meant": "Karen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask christopher",
+"kind": "top",
+"meant": "ask christopher",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Christopher",
+"kind": "top",
+"meant": "Christopher",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask lisa",
+"kind": "top",
+"meant": "ask lisa",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Lisa",
+"kind": "top",
+"meant": "Lisa",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask daniel",
+"kind": "top",
+"meant": "ask daniel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Daniel",
+"kind": "top",
+"meant": "Daniel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask nancy",
+"kind": "top",
+"meant": "ask nancy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Nancy",
+"kind": "top",
+"meant": "Nancy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask matthew",
+"kind": "top",
+"meant": "ask matthew",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Matthew",
+"kind": "top",
+"meant": "Matthew",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask betty",
+"kind": "top",
+"meant": "ask betty",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Betty",
+"kind": "top",
+"meant": "Betty",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask anthony",
+"kind": "top",
+"meant": "ask anthony",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Anthony",
+"kind": "top",
+"meant": "Anthony",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask margaret",
+"kind": "top",
+"meant": "ask margaret",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Margaret",
+"kind": "top",
+"meant": "Margaret",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask mark",
+"kind": "top",
+"meant": "ask mark",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Mark",
+"kind": "top",
+"meant": "Mark",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sandra",
+"kind": "top",
+"meant": "ask sandra",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sandra",
+"kind": "top",
+"meant": "Sandra",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask donald",
+"kind": "top",
+"meant": "ask donald",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Donald",
+"kind": "top",
+"meant": "Donald",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ashley",
+"kind": "top",
+"meant": "ask ashley",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ashley",
+"kind": "top",
+"meant": "Ashley",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask steven",
+"kind": "top",
+"meant": "ask steven",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Steven",
+"kind": "top",
+"meant": "Steven",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kimberly",
+"kind": "top",
+"meant": "ask kimberly",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kimberly",
+"kind": "top",
+"meant": "Kimberly",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask paul",
+"kind": "top",
+"meant": "ask paul",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Paul",
+"kind": "top",
+"meant": "Paul",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask emily",
+"kind": "top",
+"meant": "ask emily",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Emily",
+"kind": "top",
+"meant": "Emily",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask andrew",
+"kind": "top",
+"meant": "ask andrew",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Andrew",
+"kind": "top",
+"meant": "Andrew",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask donna",
+"kind": "top",
+"meant": "ask donna",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Donna",
+"kind": "top",
+"meant": "Donna",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask joshua",
+"kind": "top",
+"meant": "ask joshua",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Joshua",
+"kind": "top",
+"meant": "Joshua",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask michelle",
+"kind": "top",
+"meant": "ask michelle",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Michelle",
+"kind": "top",
+"meant": "Michelle",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kenneth",
+"kind": "top",
+"meant": "ask kenneth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kenneth",
+"kind": "top",
+"meant": "Kenneth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask carol",
+"kind": "top",
+"meant": "ask carol",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Carol",
+"kind": "top",
+"meant": "Carol",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kevin",
+"kind": "top",
+"meant": "ask kevin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kevin",
+"kind": "top",
+"meant": "Kevin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask amanda",
+"kind": "top",
+"meant": "ask amanda",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Amanda",
+"kind": "top",
+"meant": "Amanda",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask brian",
+"kind": "top",
+"meant": "ask brian",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Brian",
+"kind": "top",
+"meant": "Brian",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask dorothy",
+"kind": "top",
+"meant": "ask dorothy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Dorothy",
+"kind": "top",
+"meant": "Dorothy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask george",
+"kind": "top",
+"meant": "ask george",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "George",
+"kind": "top",
+"meant": "George",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask melissa",
+"kind": "top",
+"meant": "ask melissa",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Melissa",
+"kind": "top",
+"meant": "Melissa",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask timothy",
+"kind": "top",
+"meant": "ask timothy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Timothy",
+"kind": "top",
+"meant": "Timothy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask deborah",
+"kind": "top",
+"meant": "ask deborah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Deborah",
+"kind": "top",
+"meant": "Deborah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ronald",
+"kind": "top",
+"meant": "ask ronald",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ronald",
+"kind": "top",
+"meant": "Ronald",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask stephanie",
+"kind": "top",
+"meant": "ask stephanie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Stephanie",
+"kind": "top",
+"meant": "Stephanie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask edward",
+"kind": "top",
+"meant": "ask edward",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Edward",
+"kind": "top",
+"meant": "Edward",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask rebecca",
+"kind": "top",
+"meant": "ask rebecca",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Rebecca",
+"kind": "top",
+"meant": "Rebecca",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jason",
+"kind": "top",
+"meant": "ask jason",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jason",
+"kind": "top",
+"meant": "Jason",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sharon",
+"kind": "top",
+"meant": "ask sharon",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sharon",
+"kind": "top",
+"meant": "Sharon",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jeffrey",
+"kind": "top",
+"meant": "ask jeffrey",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jeffrey",
+"kind": "top",
+"meant": "Jeffrey",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask laura",
+"kind": "top",
+"meant": "ask laura",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Laura",
+"kind": "top",
+"meant": "Laura",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ryan",
+"kind": "top",
+"meant": "ask ryan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ryan",
+"kind": "top",
+"meant": "Ryan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask cynthia",
+"kind": "top",
+"meant": "ask cynthia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Cynthia",
+"kind": "top",
+"meant": "Cynthia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jacob",
+"kind": "top",
+"meant": "ask jacob",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jacob",
+"kind": "top",
+"meant": "Jacob",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kathleen",
+"kind": "top",
+"meant": "ask kathleen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kathleen",
+"kind": "top",
+"meant": "Kathleen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask gary",
+"kind": "top",
+"meant": "ask gary",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Gary",
+"kind": "top",
+"meant": "Gary",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask amy",
+"kind": "top",
+"meant": "ask amy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Amy",
+"kind": "top",
+"meant": "Amy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask nicholas",
+"kind": "top",
+"meant": "ask nicholas",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Nicholas",
+"kind": "top",
+"meant": "Nicholas",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask angela",
+"kind": "top",
+"meant": "ask angela",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Angela",
+"kind": "top",
+"meant": "Angela",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask eric",
+"kind": "top",
+"meant": "ask eric",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Eric",
+"kind": "top",
+"meant": "Eric",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask shirley",
+"kind": "top",
+"meant": "ask shirley",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Shirley",
+"kind": "top",
+"meant": "Shirley",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jonathan",
+"kind": "top",
+"meant": "ask jonathan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jonathan",
+"kind": "top",
+"meant": "Jonathan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask anna",
+"kind": "top",
+"meant": "ask anna",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Anna",
+"kind": "top",
+"meant": "Anna",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask stephen",
+"kind": "top",
+"meant": "ask stephen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Stephen",
+"kind": "top",
+"meant": "Stephen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask brenda",
+"kind": "top",
+"meant": "ask brenda",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Brenda",
+"kind": "top",
+"meant": "Brenda",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask larry",
+"kind": "top",
+"meant": "ask larry",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Larry",
+"kind": "top",
+"meant": "Larry",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask pamela",
+"kind": "top",
+"meant": "ask pamela",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Pamela",
+"kind": "top",
+"meant": "Pamela",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask justin",
+"kind": "top",
+"meant": "ask justin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Justin",
+"kind": "top",
+"meant": "Justin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask emma",
+"kind": "top",
+"meant": "ask emma",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Emma",
+"kind": "top",
+"meant": "Emma",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask scott",
+"kind": "top",
+"meant": "ask scott",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Scott",
+"kind": "top",
+"meant": "Scott",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask nicole",
+"kind": "top",
+"meant": "ask nicole",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Nicole",
+"kind": "top",
+"meant": "Nicole",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask brandon",
+"kind": "top",
+"meant": "ask brandon",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Brandon",
+"kind": "top",
+"meant": "Brandon",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask helen",
+"kind": "top",
+"meant": "ask helen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Helen",
+"kind": "top",
+"meant": "Helen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask benjamin",
+"kind": "top",
+"meant": "ask benjamin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Benjamin",
+"kind": "top",
+"meant": "Benjamin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask samantha",
+"kind": "top",
+"meant": "ask samantha",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Samantha",
+"kind": "top",
+"meant": "Samantha",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask samuel",
+"kind": "top",
+"meant": "ask samuel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Samuel",
+"kind": "top",
+"meant": "Samuel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask katherine",
+"kind": "top",
+"meant": "ask katherine",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Katherine",
+"kind": "top",
+"meant": "Katherine",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask gregory",
+"kind": "top",
+"meant": "ask gregory",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Gregory",
+"kind": "top",
+"meant": "Gregory",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask christine",
+"kind": "top",
+"meant": "ask christine",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Christine",
+"kind": "top",
+"meant": "Christine",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask alexander",
+"kind": "top",
+"meant": "ask alexander",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Alexander",
+"kind": "top",
+"meant": "Alexander",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask debra",
+"kind": "top",
+"meant": "ask debra",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Debra",
+"kind": "top",
+"meant": "Debra",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask frank",
+"kind": "top",
+"meant": "ask frank",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Frank",
+"kind": "top",
+"meant": "Frank",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask rachel",
+"kind": "top",
+"meant": "ask rachel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Rachel",
+"kind": "top",
+"meant": "Rachel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask patrick",
+"kind": "top",
+"meant": "ask patrick",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Patrick",
+"kind": "top",
+"meant": "Patrick",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask carolyn",
+"kind": "top",
+"meant": "ask carolyn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Carolyn",
+"kind": "top",
+"meant": "Carolyn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask raymond",
+"kind": "top",
+"meant": "ask raymond",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Raymond",
+"kind": "top",
+"meant": "Raymond",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask janet",
+"kind": "top",
+"meant": "ask janet",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Janet",
+"kind": "top",
+"meant": "Janet",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jack",
+"kind": "top",
+"meant": "ask jack",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jack",
+"kind": "top",
+"meant": "Jack",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask catherine",
+"kind": "top",
+"meant": "ask catherine",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Catherine",
+"kind": "top",
+"meant": "Catherine",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask dennis",
+"kind": "top",
+"meant": "ask dennis",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Dennis",
+"kind": "top",
+"meant": "Dennis",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask maria",
+"kind": "top",
+"meant": "ask maria",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Maria",
+"kind": "top",
+"meant": "Maria",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jerry",
+"kind": "top",
+"meant": "ask jerry",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jerry",
+"kind": "top",
+"meant": "Jerry",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask heather",
+"kind": "top",
+"meant": "ask heather",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Heather",
+"kind": "top",
+"meant": "Heather",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask tyler",
+"kind": "top",
+"meant": "ask tyler",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Tyler",
+"kind": "top",
+"meant": "Tyler",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask diane",
+"kind": "top",
+"meant": "ask diane",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Diane",
+"kind": "top",
+"meant": "Diane",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask aaron",
+"kind": "top",
+"meant": "ask aaron",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Aaron",
+"kind": "top",
+"meant": "Aaron",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ruth",
+"kind": "top",
+"meant": "ask ruth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ruth",
+"kind": "top",
+"meant": "Ruth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jose",
+"kind": "top",
+"meant": "ask jose",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jose",
+"kind": "top",
+"meant": "Jose",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask julie",
+"kind": "top",
+"meant": "ask julie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Julie",
+"kind": "top",
+"meant": "Julie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask adam",
+"kind": "top",
+"meant": "ask adam",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Adam",
+"kind": "top",
+"meant": "Adam",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask olivia",
+"kind": "top",
+"meant": "ask olivia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Olivia",
+"kind": "top",
+"meant": "Olivia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask nathan",
+"kind": "top",
+"meant": "ask nathan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Nathan",
+"kind": "top",
+"meant": "Nathan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask joyce",
+"kind": "top",
+"meant": "ask joyce",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Joyce",
+"kind": "top",
+"meant": "Joyce",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask henry",
+"kind": "top",
+"meant": "ask henry",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Henry",
+"kind": "top",
+"meant": "Henry",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask virginia",
+"kind": "top",
+"meant": "ask virginia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Virginia",
+"kind": "top",
+"meant": "Virginia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask douglas",
+"kind": "top",
+"meant": "ask douglas",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Douglas",
+"kind": "top",
+"meant": "Douglas",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask victoria",
+"kind": "top",
+"meant": "ask victoria",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Victoria",
+"kind": "top",
+"meant": "Victoria",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask zachary",
+"kind": "top",
+"meant": "ask zachary",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Zachary",
+"kind": "top",
+"meant": "Zachary",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kelly",
+"kind": "top",
+"meant": "ask kelly",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kelly",
+"kind": "top",
+"meant": "Kelly",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask peter",
+"kind": "top",
+"meant": "ask peter",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Peter",
+"kind": "top",
+"meant": "Peter",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask lauren",
+"kind": "top",
+"meant": "ask lauren",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Lauren",
+"kind": "top",
+"meant": "Lauren",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kyle",
+"kind": "top",
+"meant": "ask kyle",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kyle",
+"kind": "top",
+"meant": "Kyle",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask christina",
+"kind": "top",
+"meant": "ask christina",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Christina",
+"kind": "top",
+"meant": "Christina",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ethan",
+"kind": "top",
+"meant": "ask ethan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ethan",
+"kind": "top",
+"meant": "Ethan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask joan",
+"kind": "top",
+"meant": "ask joan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Joan",
+"kind": "top",
+"meant": "Joan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask walter",
+"kind": "top",
+"meant": "ask walter",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Walter",
+"kind": "top",
+"meant": "Walter",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask evelyn",
+"kind": "top",
+"meant": "ask evelyn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Evelyn",
+"kind": "top",
+"meant": "Evelyn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask noah",
+"kind": "top",
+"meant": "ask noah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Noah",
+"kind": "top",
+"meant": "Noah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask judith",
+"kind": "top",
+"meant": "ask judith",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Judith",
+"kind": "top",
+"meant": "Judith",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jeremy",
+"kind": "top",
+"meant": "ask jeremy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jeremy",
+"kind": "top",
+"meant": "Jeremy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask megan",
+"kind": "top",
+"meant": "ask megan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Megan",
+"kind": "top",
+"meant": "Megan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask christian",
+"kind": "top",
+"meant": "ask christian",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Christian",
+"kind": "top",
+"meant": "Christian",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask andrea",
+"kind": "top",
+"meant": "ask andrea",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Andrea",
+"kind": "top",
+"meant": "Andrea",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask keith",
+"kind": "top",
+"meant": "ask keith",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Keith",
+"kind": "top",
+"meant": "Keith",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask cheryl",
+"kind": "top",
+"meant": "ask cheryl",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Cheryl",
+"kind": "top",
+"meant": "Cheryl",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask roger",
+"kind": "top",
+"meant": "ask roger",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Roger",
+"kind": "top",
+"meant": "Roger",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask hannah",
+"kind": "top",
+"meant": "ask hannah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Hannah",
+"kind": "top",
+"meant": "Hannah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask terry",
+"kind": "top",
+"meant": "ask terry",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Terry",
+"kind": "top",
+"meant": "Terry",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jacqueline",
+"kind": "top",
+"meant": "ask jacqueline",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jacqueline",
+"kind": "top",
+"meant": "Jacqueline",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask gerald",
+"kind": "top",
+"meant": "ask gerald",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Gerald",
+"kind": "top",
+"meant": "Gerald",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask martha",
+"kind": "top",
+"meant": "ask martha",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Martha",
+"kind": "top",
+"meant": "Martha",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask harold",
+"kind": "top",
+"meant": "ask harold",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Harold",
+"kind": "top",
+"meant": "Harold",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask gloria",
+"kind": "top",
+"meant": "ask gloria",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Gloria",
+"kind": "top",
+"meant": "Gloria",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sean",
+"kind": "top",
+"meant": "ask sean",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sean",
+"kind": "top",
+"meant": "Sean",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask teresa",
+"kind": "top",
+"meant": "ask teresa",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Teresa",
+"kind": "top",
+"meant": "Teresa",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask austin",
+"kind": "top",
+"meant": "ask austin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Austin",
+"kind": "top",
+"meant": "Austin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ann",
+"kind": "top",
+"meant": "ask ann",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ann",
+"kind": "top",
+"meant": "Ann",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask carl",
+"kind": "top",
+"meant": "ask carl",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Carl",
+"kind": "top",
+"meant": "Carl",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sara",
+"kind": "top",
+"meant": "ask sara",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sara",
+"kind": "top",
+"meant": "Sara",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask arthur",
+"kind": "top",
+"meant": "ask arthur",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Arthur",
+"kind": "top",
+"meant": "Arthur",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask madison",
+"kind": "top",
+"meant": "ask madison",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Madison",
+"kind": "top",
+"meant": "Madison",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask lawrence",
+"kind": "top",
+"meant": "ask lawrence",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Lawrence",
+"kind": "top",
+"meant": "Lawrence",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask frances",
+"kind": "top",
+"meant": "ask frances",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Frances",
+"kind": "top",
+"meant": "Frances",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask dylan",
+"kind": "top",
+"meant": "ask dylan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Dylan",
+"kind": "top",
+"meant": "Dylan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kathryn",
+"kind": "top",
+"meant": "ask kathryn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kathryn",
+"kind": "top",
+"meant": "Kathryn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jesse",
+"kind": "top",
+"meant": "ask jesse",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jesse",
+"kind": "top",
+"meant": "Jesse",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask janice",
+"kind": "top",
+"meant": "ask janice",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Janice",
+"kind": "top",
+"meant": "Janice",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jordan",
+"kind": "top",
+"meant": "ask jordan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jordan",
+"kind": "top",
+"meant": "Jordan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jean",
+"kind": "top",
+"meant": "ask jean",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jean",
+"kind": "top",
+"meant": "Jean",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask bryan",
+"kind": "top",
+"meant": "ask bryan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Bryan",
+"kind": "top",
+"meant": "Bryan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask abigail",
+"kind": "top",
+"meant": "ask abigail",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Abigail",
+"kind": "top",
+"meant": "Abigail",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask billy",
+"kind": "top",
+"meant": "ask billy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Billy",
+"kind": "top",
+"meant": "Billy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask alice",
+"kind": "top",
+"meant": "ask alice",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Alice",
+"kind": "top",
+"meant": "Alice",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask joe",
+"kind": "top",
+"meant": "ask joe",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Joe",
+"kind": "top",
+"meant": "Joe",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask julia",
+"kind": "top",
+"meant": "ask julia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Julia",
+"kind": "top",
+"meant": "Julia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask bruce",
+"kind": "top",
+"meant": "ask bruce",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Bruce",
+"kind": "top",
+"meant": "Bruce",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask judy",
+"kind": "top",
+"meant": "ask judy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Judy",
+"kind": "top",
+"meant": "Judy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask gabriel",
+"kind": "top",
+"meant": "ask gabriel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Gabriel",
+"kind": "top",
+"meant": "Gabriel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sophia",
+"kind": "top",
+"meant": "ask sophia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sophia",
+"kind": "top",
+"meant": "Sophia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask logan",
+"kind": "top",
+"meant": "ask logan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Logan",
+"kind": "top",
+"meant": "Logan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask grace",
+"kind": "top",
+"meant": "ask grace",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Grace",
+"kind": "top",
+"meant": "Grace",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask albert",
+"kind": "top",
+"meant": "ask albert",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Albert",
+"kind": "top",
+"meant": "Albert",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask denise",
+"kind": "top",
+"meant": "ask denise",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Denise",
+"kind": "top",
+"meant": "Denise",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask willie",
+"kind": "top",
+"meant": "ask willie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Willie",
+"kind": "top",
+"meant": "Willie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask amber",
+"kind": "top",
+"meant": "ask amber",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Amber",
+"kind": "top",
+"meant": "Amber",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask alan",
+"kind": "top",
+"meant": "ask alan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Alan",
+"kind": "top",
+"meant": "Alan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask doris",
+"kind": "top",
+"meant": "ask doris",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Doris",
+"kind": "top",
+"meant": "Doris",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask juan",
+"kind": "top",
+"meant": "ask juan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Juan",
+"kind": "top",
+"meant": "Juan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask marilyn",
+"kind": "top",
+"meant": "ask marilyn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Marilyn",
+"kind": "top",
+"meant": "Marilyn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask wayne",
+"kind": "top",
+"meant": "ask wayne",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Wayne",
+"kind": "top",
+"meant": "Wayne",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask danielle",
+"kind": "top",
+"meant": "ask danielle",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Danielle",
+"kind": "top",
+"meant": "Danielle",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask elijah",
+"kind": "top",
+"meant": "ask elijah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Elijah",
+"kind": "top",
+"meant": "Elijah",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask beverly",
+"kind": "top",
+"meant": "ask beverly",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Beverly",
+"kind": "top",
+"meant": "Beverly",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask randy",
+"kind": "top",
+"meant": "ask randy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Randy",
+"kind": "top",
+"meant": "Randy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask isabella",
+"kind": "top",
+"meant": "ask isabella",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Isabella",
+"kind": "top",
+"meant": "Isabella",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask roy",
+"kind": "top",
+"meant": "ask roy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Roy",
+"kind": "top",
+"meant": "Roy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask theresa",
+"kind": "top",
+"meant": "ask theresa",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Theresa",
+"kind": "top",
+"meant": "Theresa",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask vincent",
+"kind": "top",
+"meant": "ask vincent",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Vincent",
+"kind": "top",
+"meant": "Vincent",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask diana",
+"kind": "top",
+"meant": "ask diana",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Diana",
+"kind": "top",
+"meant": "Diana",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ralph",
+"kind": "top",
+"meant": "ask ralph",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ralph",
+"kind": "top",
+"meant": "Ralph",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask natalie",
+"kind": "top",
+"meant": "ask natalie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Natalie",
+"kind": "top",
+"meant": "Natalie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask eugene",
+"kind": "top",
+"meant": "ask eugene",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Eugene",
+"kind": "top",
+"meant": "Eugene",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask brittany",
+"kind": "top",
+"meant": "ask brittany",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Brittany",
+"kind": "top",
+"meant": "Brittany",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask russell",
+"kind": "top",
+"meant": "ask russell",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Russell",
+"kind": "top",
+"meant": "Russell",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask charlotte",
+"kind": "top",
+"meant": "ask charlotte",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Charlotte",
+"kind": "top",
+"meant": "Charlotte",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask bobby",
+"kind": "top",
+"meant": "ask bobby",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Bobby",
+"kind": "top",
+"meant": "Bobby",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask marie",
+"kind": "top",
+"meant": "ask marie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Marie",
+"kind": "top",
+"meant": "Marie",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask mason",
+"kind": "top",
+"meant": "ask mason",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Mason",
+"kind": "top",
+"meant": "Mason",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kayla",
+"kind": "top",
+"meant": "ask kayla",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kayla",
+"kind": "top",
+"meant": "Kayla",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask philip",
+"kind": "top",
+"meant": "ask philip",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Philip",
+"kind": "top",
+"meant": "Philip",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask alexis",
+"kind": "top",
+"meant": "ask alexis",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Alexis",
+"kind": "top",
+"meant": "Alexis",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask louis",
+"kind": "top",
+"meant": "ask louis",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Louis",
+"kind": "top",
+"meant": "Louis",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask lori",
+"kind": "top",
+"meant": "ask lori",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Lori",
+"kind": "top",
+"meant": "Lori",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask tim",
+"kind": "short",
+"meant": "ask tim",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Tim",
+"kind": "short",
+"meant": "Tim",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jim",
+"kind": "short",
+"meant": "ask jim",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jim",
+"kind": "short",
+"meant": "Jim",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kim",
+"kind": "short",
+"meant": "ask kim",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kim",
+"kind": "short",
+"meant": "Kim",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask tom",
+"kind": "short",
+"meant": "ask tom",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Tom",
+"kind": "short",
+"meant": "Tom",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask bob",
+"kind": "short",
+"meant": "ask bob",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Bob",
+"kind": "short",
+"meant": "Bob",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask rob",
+"kind": "short",
+"meant": "ask rob",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Rob",
+"kind": "short",
+"meant": "Rob",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask dan",
+"kind": "short",
+"meant": "ask dan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Dan",
+"kind": "short",
+"meant": "Dan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sam",
+"kind": "short",
+"meant": "ask sam",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sam",
+"kind": "short",
+"meant": "Sam",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ben",
+"kind": "short",
+"meant": "ask ben",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ben",
+"kind": "short",
+"meant": "Ben",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask max",
+"kind": "short",
+"meant": "ask max",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Max",
+"kind": "short",
+"meant": "Max",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jon",
+"kind": "short",
+"meant": "ask jon",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jon",
+"kind": "short",
+"meant": "Jon",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ron",
+"kind": "short",
+"meant": "ask ron",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ron",
+"kind": "short",
+"meant": "Ron",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask don",
+"kind": "short",
+"meant": "ask don",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Don",
+"kind": "short",
+"meant": "Don",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ken",
+"kind": "short",
+"meant": "ask ken",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ken",
+"kind": "short",
+"meant": "Ken",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ted",
+"kind": "short",
+"meant": "ask ted",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ted",
+"kind": "short",
+"meant": "Ted",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ed",
+"kind": "short",
+"meant": "ask ed",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ed",
+"kind": "short",
+"meant": "Ed",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask al",
+"kind": "short",
+"meant": "ask al",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Al",
+"kind": "short",
+"meant": "Al",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask mike",
+"kind": "short",
+"meant": "ask mike",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Mike",
+"kind": "short",
+"meant": "Mike",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask dave",
+"kind": "short",
+"meant": "ask dave",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Dave",
+"kind": "short",
+"meant": "Dave",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask steve",
+"kind": "short",
+"meant": "ask steve",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Steve",
+"kind": "short",
+"meant": "Steve",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask chris",
+"kind": "short",
+"meant": "ask chris",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Chris",
+"kind": "short",
+"meant": "Chris",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask matt",
+"kind": "short",
+"meant": "ask matt",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Matt",
+"kind": "short",
+"meant": "Matt",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask nick",
+"kind": "short",
+"meant": "ask nick",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Nick",
+"kind": "short",
+"meant": "Nick",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask tony",
+"kind": "short",
+"meant": "ask tony",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Tony",
+"kind": "short",
+"meant": "Tony",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask greg",
+"kind": "short",
+"meant": "ask greg",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Greg",
+"kind": "short",
+"meant": "Greg",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jeff",
+"kind": "short",
+"meant": "ask jeff",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jeff",
+"kind": "short",
+"meant": "Jeff",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask josh",
+"kind": "short",
+"meant": "ask josh",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Josh",
+"kind": "short",
+"meant": "Josh",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask andy",
+"kind": "short",
+"meant": "ask andy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Andy",
+"kind": "short",
+"meant": "Andy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask alex",
+"kind": "short",
+"meant": "ask alex",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Alex",
+"kind": "short",
+"meant": "Alex",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask pat",
+"kind": "short",
+"meant": "ask pat",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Pat",
+"kind": "short",
+"meant": "Pat",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sue",
+"kind": "short",
+"meant": "ask sue",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sue",
+"kind": "short",
+"meant": "Sue",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask liz",
+"kind": "short",
+"meant": "ask liz",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Liz",
+"kind": "short",
+"meant": "Liz",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask meg",
+"kind": "short",
+"meant": "ask meg",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Meg",
+"kind": "short",
+"meant": "Meg",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jen",
+"kind": "short",
+"meant": "ask jen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jen",
+"kind": "short",
+"meant": "Jen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kate",
+"kind": "short",
+"meant": "ask kate",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kate",
+"kind": "short",
+"meant": "Kate",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask beth",
+"kind": "short",
+"meant": "ask beth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Beth",
+"kind": "short",
+"meant": "Beth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jess",
+"kind": "short",
+"meant": "ask jess",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jess",
+"kind": "short",
+"meant": "Jess",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask luke",
+"kind": "short",
+"meant": "ask luke",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Luke",
+"kind": "short",
+"meant": "Luke",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ian",
+"kind": "short",
+"meant": "ask ian",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ian",
+"kind": "short",
+"meant": "Ian",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask leo",
+"kind": "short",
+"meant": "ask leo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Leo",
+"kind": "short",
+"meant": "Leo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask eli",
+"kind": "short",
+"meant": "ask eli",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Eli",
+"kind": "short",
+"meant": "Eli",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask zoe",
+"kind": "short",
+"meant": "ask zoe",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Zoe",
+"kind": "short",
+"meant": "Zoe",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ava",
+"kind": "short",
+"meant": "ask ava",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ava",
+"kind": "short",
+"meant": "Ava",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask mia",
+"kind": "short",
+"meant": "ask mia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Mia",
+"kind": "short",
+"meant": "Mia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask eva",
+"kind": "short",
+"meant": "ask eva",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Eva",
+"kind": "short",
+"meant": "Eva",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ivy",
+"kind": "short",
+"meant": "ask ivy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ivy",
+"kind": "short",
+"meant": "Ivy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask lee",
+"kind": "short",
+"meant": "ask lee",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Lee",
+"kind": "short",
+"meant": "Lee",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ray",
+"kind": "short",
+"meant": "ask ray",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ray",
+"kind": "short",
+"meant": "Ray",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jay",
+"kind": "short",
+"meant": "ask jay",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jay",
+"kind": "short",
+"meant": "Jay",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask guy",
+"kind": "short",
+"meant": "ask guy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Guy",
+"kind": "short",
+"meant": "Guy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask bill",
+"kind": "short",
+"meant": "ask bill",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Bill",
+"kind": "short",
+"meant": "Bill",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask will",
+"kind": "short",
+"meant": "ask will",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Will",
+"kind": "short",
+"meant": "Will",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask phil",
+"kind": "short",
+"meant": "ask phil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Phil",
+"kind": "short",
+"meant": "Phil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask fred",
+"kind": "short",
+"meant": "ask fred",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Fred",
+"kind": "short",
+"meant": "Fred",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask stan",
+"kind": "short",
+"meant": "ask stan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Stan",
+"kind": "short",
+"meant": "Stan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask hank",
+"kind": "short",
+"meant": "ask hank",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Hank",
+"kind": "short",
+"meant": "Hank",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask gus",
+"kind": "short",
+"meant": "ask gus",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Gus",
+"kind": "short",
+"meant": "Gus",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask mel",
+"kind": "short",
+"meant": "ask mel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Mel",
+"kind": "short",
+"meant": "Mel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask hal",
+"kind": "short",
+"meant": "ask hal",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Hal",
+"kind": "short",
+"meant": "Hal",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask len",
+"kind": "short",
+"meant": "ask len",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Len",
+"kind": "short",
+"meant": "Len",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sid",
+"kind": "short",
+"meant": "ask sid",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sid",
+"kind": "short",
+"meant": "Sid",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask wes",
+"kind": "short",
+"meant": "ask wes",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Wes",
+"kind": "short",
+"meant": "Wes",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask abe",
+"kind": "short",
+"meant": "ask abe",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Abe",
+"kind": "short",
+"meant": "Abe",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask gil",
+"kind": "short",
+"meant": "ask gil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Gil",
+"kind": "short",
+"meant": "Gil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask theo",
+"kind": "short",
+"meant": "ask theo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Theo",
+"kind": "short",
+"meant": "Theo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask hugh",
+"kind": "short",
+"meant": "ask hugh",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Hugh",
+"kind": "short",
+"meant": "Hugh",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask doug",
+"kind": "short",
+"meant": "ask doug",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Doug",
+"kind": "short",
+"meant": "Doug",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask drew",
+"kind": "short",
+"meant": "ask drew",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Drew",
+"kind": "short",
+"meant": "Drew",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kurt",
+"kind": "short",
+"meant": "ask kurt",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kurt",
+"kind": "short",
+"meant": "Kurt",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask neil",
+"kind": "short",
+"meant": "ask neil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Neil",
+"kind": "short",
+"meant": "Neil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask owen",
+"kind": "short",
+"meant": "ask owen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Owen",
+"kind": "short",
+"meant": "Owen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask seth",
+"kind": "short",
+"meant": "ask seth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Seth",
+"kind": "short",
+"meant": "Seth",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask troy",
+"kind": "short",
+"meant": "ask troy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Troy",
+"kind": "short",
+"meant": "Troy",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask cody",
+"kind": "short",
+"meant": "ask cody",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Cody",
+"kind": "short",
+"meant": "Cody",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask chad",
+"kind": "short",
+"meant": "ask chad",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Chad",
+"kind": "short",
+"meant": "Chad",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask brad",
+"kind": "short",
+"meant": "ask brad",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Brad",
+"kind": "short",
+"meant": "Brad",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask brett",
+"kind": "short",
+"meant": "ask brett",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Brett",
+"kind": "short",
+"meant": "Brett",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask blake",
+"kind": "short",
+"meant": "ask blake",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Blake",
+"kind": "short",
+"meant": "Blake",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask cole",
+"kind": "short",
+"meant": "ask cole",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Cole",
+"kind": "short",
+"meant": "Cole",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask dean",
+"kind": "short",
+"meant": "ask dean",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Dean",
+"kind": "short",
+"meant": "Dean",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask evan",
+"kind": "short",
+"meant": "ask evan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Evan",
+"kind": "short",
+"meant": "Evan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask finn",
+"kind": "short",
+"meant": "ask finn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Finn",
+"kind": "short",
+"meant": "Finn",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask gabe",
+"kind": "short",
+"meant": "ask gabe",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Gabe",
+"kind": "short",
+"meant": "Gabe",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ivan",
+"kind": "short",
+"meant": "ask ivan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ivan",
+"kind": "short",
+"meant": "Ivan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask joel",
+"kind": "short",
+"meant": "ask joel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Joel",
+"kind": "short",
+"meant": "Joel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jude",
+"kind": "short",
+"meant": "ask jude",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jude",
+"kind": "short",
+"meant": "Jude",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kai",
+"kind": "short",
+"meant": "ask kai",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kai",
+"kind": "short",
+"meant": "Kai",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask liam",
+"kind": "short",
+"meant": "ask liam",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Liam",
+"kind": "short",
+"meant": "Liam",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask lars",
+"kind": "short",
+"meant": "ask lars",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Lars",
+"kind": "short",
+"meant": "Lars",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask milo",
+"kind": "short",
+"meant": "ask milo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Milo",
+"kind": "short",
+"meant": "Milo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask nate",
+"kind": "short",
+"meant": "ask nate",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Nate",
+"kind": "short",
+"meant": "Nate",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask noel",
+"kind": "short",
+"meant": "ask noel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Noel",
+"kind": "short",
+"meant": "Noel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask otto",
+"kind": "short",
+"meant": "ask otto",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Otto",
+"kind": "short",
+"meant": "Otto",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask reed",
+"kind": "short",
+"meant": "ask reed",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Reed",
+"kind": "short",
+"meant": "Reed",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask rhys",
+"kind": "short",
+"meant": "ask rhys",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Rhys",
+"kind": "short",
+"meant": "Rhys",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ross",
+"kind": "short",
+"meant": "ask ross",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ross",
+"kind": "short",
+"meant": "Ross",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask russ",
+"kind": "short",
+"meant": "ask russ",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Russ",
+"kind": "short",
+"meant": "Russ",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask saul",
+"kind": "short",
+"meant": "ask saul",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Saul",
+"kind": "short",
+"meant": "Saul",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask shay",
+"kind": "short",
+"meant": "ask shay",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Shay",
+"kind": "short",
+"meant": "Shay",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask toby",
+"kind": "short",
+"meant": "ask toby",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Toby",
+"kind": "short",
+"meant": "Toby",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask zack",
+"kind": "short",
+"meant": "ask zack",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Zack",
+"kind": "short",
+"meant": "Zack",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask zane",
+"kind": "short",
+"meant": "ask zane",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Zane",
+"kind": "short",
+"meant": "Zane",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask wei",
+"kind": "world",
+"meant": "ask wei",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Wei",
+"kind": "world",
+"meant": "Wei",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ming",
+"kind": "world",
+"meant": "ask ming",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ming",
+"kind": "world",
+"meant": "Ming",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jing",
+"kind": "world",
+"meant": "ask jing",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jing",
+"kind": "world",
+"meant": "Jing",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask yan",
+"kind": "world",
+"meant": "ask yan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Yan",
+"kind": "world",
+"meant": "Yan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask hui",
+"kind": "world",
+"meant": "ask hui",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Hui",
+"kind": "world",
+"meant": "Hui",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask xin",
+"kind": "world",
+"meant": "ask xin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Xin",
+"kind": "world",
+"meant": "Xin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask lei",
+"kind": "world",
+"meant": "ask lei",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Lei",
+"kind": "world",
+"meant": "Lei",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jun",
+"kind": "world",
+"meant": "ask jun",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jun",
+"kind": "world",
+"meant": "Jun",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask hao",
+"kind": "world",
+"meant": "ask hao",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Hao",
+"kind": "world",
+"meant": "Hao",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask yang",
+"kind": "world",
+"meant": "ask yang",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Yang",
+"kind": "world",
+"meant": "Yang",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask fang",
+"kind": "world",
+"meant": "ask fang",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Fang",
+"kind": "world",
+"meant": "Fang",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ling",
+"kind": "world",
+"meant": "ask ling",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ling",
+"kind": "world",
+"meant": "Ling",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ping",
+"kind": "world",
+"meant": "ask ping",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ping",
+"kind": "world",
+"meant": "Ping",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask bo",
+"kind": "world",
+"meant": "ask bo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Bo",
+"kind": "world",
+"meant": "Bo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask chen",
+"kind": "world",
+"meant": "ask chen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Chen",
+"kind": "world",
+"meant": "Chen",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask lin",
+"kind": "world",
+"meant": "ask lin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Lin",
+"kind": "world",
+"meant": "Lin",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask tao",
+"kind": "world",
+"meant": "ask tao",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Tao",
+"kind": "world",
+"meant": "Tao",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask feng",
+"kind": "world",
+"meant": "ask feng",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Feng",
+"kind": "world",
+"meant": "Feng",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask qing",
+"kind": "world",
+"meant": "ask qing",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Qing",
+"kind": "world",
+"meant": "Qing",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask mei",
+"kind": "world",
+"meant": "ask mei",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Mei",
+"kind": "world",
+"meant": "Mei",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask na",
+"kind": "world",
+"meant": "ask na",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Na",
+"kind": "world",
+"meant": "Na",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask li",
+"kind": "world",
+"meant": "ask li",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Li",
+"kind": "world",
+"meant": "Li",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask priya",
+"kind": "world",
+"meant": "ask priya",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Priya",
+"kind": "world",
+"meant": "Priya",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask raj",
+"kind": "world",
+"meant": "ask raj",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Raj",
+"kind": "world",
+"meant": "Raj",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask amit",
+"kind": "world",
+"meant": "ask amit",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Amit",
+"kind": "world",
+"meant": "Amit",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ravi",
+"kind": "world",
+"meant": "ask ravi",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ravi",
+"kind": "world",
+"meant": "Ravi",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask anil",
+"kind": "world",
+"meant": "ask anil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Anil",
+"kind": "world",
+"meant": "Anil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sanjay",
+"kind": "world",
+"meant": "ask sanjay",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sanjay",
+"kind": "world",
+"meant": "Sanjay",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask deepak",
+"kind": "world",
+"meant": "ask deepak",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Deepak",
+"kind": "world",
+"meant": "Deepak",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask arjun",
+"kind": "world",
+"meant": "ask arjun",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Arjun",
+"kind": "world",
+"meant": "Arjun",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask rohan",
+"kind": "world",
+"meant": "ask rohan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Rohan",
+"kind": "world",
+"meant": "Rohan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask neha",
+"kind": "world",
+"meant": "ask neha",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Neha",
+"kind": "world",
+"meant": "Neha",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask pooja",
+"kind": "world",
+"meant": "ask pooja",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Pooja",
+"kind": "world",
+"meant": "Pooja",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask anita",
+"kind": "world",
+"meant": "ask anita",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Anita",
+"kind": "world",
+"meant": "Anita",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sunil",
+"kind": "world",
+"meant": "ask sunil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sunil",
+"kind": "world",
+"meant": "Sunil",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask vijay",
+"kind": "world",
+"meant": "ask vijay",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Vijay",
+"kind": "world",
+"meant": "Vijay",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask mohammed",
+"kind": "world",
+"meant": "ask mohammed",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Mohammed",
+"kind": "world",
+"meant": "Mohammed",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ahmed",
+"kind": "world",
+"meant": "ask ahmed",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ahmed",
+"kind": "world",
+"meant": "Ahmed",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ali",
+"kind": "world",
+"meant": "ask ali",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ali",
+"kind": "world",
+"meant": "Ali",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask omar",
+"kind": "world",
+"meant": "ask omar",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Omar",
+"kind": "world",
+"meant": "Omar",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask hassan",
+"kind": "world",
+"meant": "ask hassan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Hassan",
+"kind": "world",
+"meant": "Hassan",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask fatima",
+"kind": "world",
+"meant": "ask fatima",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Fatima",
+"kind": "world",
+"meant": "Fatima",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask aisha",
+"kind": "world",
+"meant": "ask aisha",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Aisha",
+"kind": "world",
+"meant": "Aisha",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask yusuf",
+"kind": "world",
+"meant": "ask yusuf",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Yusuf",
+"kind": "world",
+"meant": "Yusuf",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ibrahim",
+"kind": "world",
+"meant": "ask ibrahim",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ibrahim",
+"kind": "world",
+"meant": "Ibrahim",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask khalid",
+"kind": "world",
+"meant": "ask khalid",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Khalid",
+"kind": "world",
+"meant": "Khalid",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask carlos",
+"kind": "world",
+"meant": "ask carlos",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Carlos",
+"kind": "world",
+"meant": "Carlos",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask luis",
+"kind": "world",
+"meant": "ask luis",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Luis",
+"kind": "world",
+"meant": "Luis",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jorge",
+"kind": "world",
+"meant": "ask jorge",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jorge",
+"kind": "world",
+"meant": "Jorge",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask miguel",
+"kind": "world",
+"meant": "ask miguel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Miguel",
+"kind": "world",
+"meant": "Miguel",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask diego",
+"kind": "world",
+"meant": "ask diego",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Diego",
+"kind": "world",
+"meant": "Diego",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sofia",
+"kind": "world",
+"meant": "ask sofia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sofia",
+"kind": "world",
+"meant": "Sofia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask lucia",
+"kind": "world",
+"meant": "ask lucia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Lucia",
+"kind": "world",
+"meant": "Lucia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask mateo",
+"kind": "world",
+"meant": "ask mateo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Mateo",
+"kind": "world",
+"meant": "Mateo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask pablo",
+"kind": "world",
+"meant": "ask pablo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Pablo",
+"kind": "world",
+"meant": "Pablo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask javier",
+"kind": "world",
+"meant": "ask javier",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Javier",
+"kind": "world",
+"meant": "Javier",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask yuki",
+"kind": "world",
+"meant": "ask yuki",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Yuki",
+"kind": "world",
+"meant": "Yuki",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask hiro",
+"kind": "world",
+"meant": "ask hiro",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Hiro",
+"kind": "world",
+"meant": "Hiro",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask kenji",
+"kind": "world",
+"meant": "ask kenji",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Kenji",
+"kind": "world",
+"meant": "Kenji",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask akira",
+"kind": "world",
+"meant": "ask akira",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Akira",
+"kind": "world",
+"meant": "Akira",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sora",
+"kind": "world",
+"meant": "ask sora",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sora",
+"kind": "world",
+"meant": "Sora",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask haruto",
+"kind": "world",
+"meant": "ask haruto",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Haruto",
+"kind": "world",
+"meant": "Haruto",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask yuna",
+"kind": "world",
+"meant": "ask yuna",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Yuna",
+"kind": "world",
+"meant": "Yuna",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask minjun",
+"kind": "world",
+"meant": "ask minjun",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Minjun",
+"kind": "world",
+"meant": "Minjun",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask jiwoo",
+"kind": "world",
+"meant": "ask jiwoo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Jiwoo",
+"kind": "world",
+"meant": "Jiwoo",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask seojun",
+"kind": "world",
+"meant": "ask seojun",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Seojun",
+"kind": "world",
+"meant": "Seojun",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask olga",
+"kind": "world",
+"meant": "ask olga",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Olga",
+"kind": "world",
+"meant": "Olga",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask dmitri",
+"kind": "world",
+"meant": "ask dmitri",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Dmitri",
+"kind": "world",
+"meant": "Dmitri",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sergei",
+"kind": "world",
+"meant": "ask sergei",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sergei",
+"kind": "world",
+"meant": "Sergei",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask anya",
+"kind": "world",
+"meant": "ask anya",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Anya",
+"kind": "world",
+"meant": "Anya",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask nikolai",
+"kind": "world",
+"meant": "ask nikolai",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Nikolai",
+"kind": "world",
+"meant": "Nikolai",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask pierre",
+"kind": "world",
+"meant": "ask pierre",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Pierre",
+"kind": "world",
+"meant": "Pierre",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask luc",
+"kind": "world",
+"meant": "ask luc",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Luc",
+"kind": "world",
+"meant": "Luc",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask hans",
+"kind": "world",
+"meant": "ask hans",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Hans",
+"kind": "world",
+"meant": "Hans",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask klaus",
+"kind": "world",
+"meant": "ask klaus",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Klaus",
+"kind": "world",
+"meant": "Klaus",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask sven",
+"kind": "world",
+"meant": "ask sven",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Sven",
+"kind": "world",
+"meant": "Sven",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask ingrid",
+"kind": "world",
+"meant": "ask ingrid",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Ingrid",
+"kind": "world",
+"meant": "Ingrid",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask giulia",
+"kind": "world",
+"meant": "ask giulia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Giulia",
+"kind": "world",
+"meant": "Giulia",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask marco",
+"kind": "world",
+"meant": "ask marco",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Marco",
+"kind": "world",
+"meant": "Marco",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "ask luca",
+"kind": "world",
+"meant": "ask luca",
+"system": "",
+"ours_before": ""
+},
+{
+"typed": "Luca",
+"kind": "world",
+"meant": "Luca",
+"system": "",
+"ours_before": ""
+}
+]
