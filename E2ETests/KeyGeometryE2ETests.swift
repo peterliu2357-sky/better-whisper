@@ -869,14 +869,16 @@ final class KeyGeometryE2ETests: XCTestCase {
             XCTAssertFalse(words.contains("teh"), "A word went uncorrected: \(text.prefix(40))")
             // And the keyboard's own account: before every space it typed, it asked the dictionary about the word.
             Thread.sleep(forTimeInterval: 1.5)
-            var asked = false, spaces = 0
+            // (Where the keyboard comes in at the space itself there is no word before it to ask about.)
+            var asked = false, spaces = 0, letters = 0
             for line in E2E.typingProbe().dropFirst(before) {
                 let parts = line.split(separator: " ")
                 guard parts.count == 5 else { continue }
                 if parts[1] == "correct" { asked = true }
+                if parts[1] == "type", parts[2] != "space" { letters += 1 }
                 if parts[1] == "type", parts[2] == "space" {
-                    XCTAssertTrue(asked, "Space number \(spaces + 1) was typed without asking the dictionary")
-                    (asked, spaces) = (false, spaces + 1)
+                    if letters > 0 { XCTAssertTrue(asked, "Space number \(spaces + 1) was typed without asking the dictionary") }
+                    (asked, spaces, letters) = (false, spaces + 1, 0)
                 }
             }
             XCTAssertGreaterThan(spaces, 10, "The keyboard wrote down too few words to judge by")
