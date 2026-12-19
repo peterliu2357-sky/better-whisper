@@ -672,6 +672,58 @@ final class KeyGeometryE2ETests: XCTestCase {
         XCTAssertTrue(lines[0].contains("See you tomorrow "))
     }
 
+    /// Deleting does not teach the keyboard anything by itself. Only a correction that the user takes back, by deleting
+    /// into the corrected word and typing it once more as before, is not made again.
+    func testOnlyACorrectionTakenBackIsLearnedAsOnTheSystemKeyboard() throws {
+        var all: [[[String]]] = []
+        for keyboard in ["en_US", "com.peterliu.wisper.keyboard"] {
+            let rows = try show(keyboard, assisted: true, guessing: false)
+            func keys(_ text: String) -> [CGPoint] { text.map { point(String($0), rows) } }
+            let back = CGPoint(x: rows[3].last!.midX, y: rows[3].last!.midY), delete = CGPoint(x: rows[2].last!.midX, y: rows[2].last!.midY)
+            func line() -> String { (field.stringValue.components(separatedBy: "\n").last ?? "").replacingOccurrences(of: "\u{2019}", with: "'") }
+            func deletes(_ count: Int) -> [CGPoint] { Array(repeating: delete, count: count) }
+            let cases: [[[CGPoint]]] = [
+                // A delete somewhere else, after other words.
+                [keys("thibk "), keys("ok "), [delete], keys(" "), keys("thibk "), keys("thibk ")],
+                // Only the space after the corrected word.
+                [keys("a freind "), [delete], keys(" "), keys("freind ")],
+                // Into the corrected word, and its end typed as before.
+                [keys("a recieve "), deletes(5) + keys("ieve "), keys("recieve ")],
+                // Into the corrected word, and then another word.
+                [keys("a wrold "), deletes(6) + keys("cat "), keys("wrold "), keys("wrold ")],
+            ]
+            var mine: [[String]] = []
+            try play([back])
+            for steps in cases {
+                var seen: [String] = []
+                for step in steps {
+                    try play(step)
+                    Thread.sleep(forTimeInterval: 0.6)
+                    seen.append(line())
+                }
+                mine.append(seen)
+                try play([back])
+                Thread.sleep(forTimeInterval: 0.3)
+            }
+            all.append(mine)
+            E2E.note("\(held) corrections taken back, \(keyboard): \(mine)")
+        }
+        // Both keyboards remember what they were taught in earlier runs, so only a first run shows the lesson itself.
+        // On the system keyboard's first run it was this:
+        let lesson = [
+            ["Think ", "Think ok ", "Think ok", "Think ok ", "Think ok think ", "Think ok think think "],
+            ["A friend ", "A friend", "A friend ", "A friend friend "],
+            ["A receive ", "A recieve ", "A recieve recieve "],
+            ["A world ", "A cat ", "A cat wrold ", "A cat wrold wrold "],
+        ]
+        var learned = lesson
+        (learned[2][0], learned[3][0]) = ("A recieve ", "A wrold ")
+        // Nothing is learned from the first two, whatever run this is.
+        for (name, its) in zip(["The system keyboard", "Ours"], all) {
+            XCTAssertTrue(its == lesson || its == learned, "\(name): \(its)")
+        }
+    }
+
     /// Whoever starts typing as soon as a field has the cursor loses no more letters than on the system keyboard.
     func testTheFirstKeyCountsAsSoonAsOnTheSystemKeyboard() throws {
         var waits: [[Double]] = []

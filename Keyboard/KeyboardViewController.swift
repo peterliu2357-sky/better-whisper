@@ -154,7 +154,8 @@ final class KeyboardViewController: UIInputViewController {
         keysArePrepared = true
         // The words the user typed again after a correction. They stay in the keyboard's own storage on this iPhone.
         // Opening that storage is the longest wait of all, and it does not have to be on the thread the keys are on.
-        let name = "kept-words"
+        // (Not the name of the first build with corrections, which kept words it should not have.)
+        let name = "words-kept-as-typed"
         model.wordsWereKept = { UserDefaults.standard.set(Array($0.sorted().prefix(2000)), forKey: name) }
         DispatchQueue.global(qos: .userInitiated).async {
             let kept = Set(UserDefaults.standard.stringArray(forKey: name) ?? [])
