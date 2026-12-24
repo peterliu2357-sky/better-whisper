@@ -267,9 +267,8 @@ final class DictationE2ETests: E2ECase {
         ensureSessionIsOn(in: reminders)
         assertIsTheSentence(dictate(in: reminders, field: field).text)
 
-        app.activate()
-        XCTAssertTrue(app.buttons["Turn off"].waitForExistence(timeout: 10) || app.buttons["Turn on"].exists, "BetterWisper's Home did not show")
-        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        // The field is on the Help page.
+        let own = ownField()
         own.scrollToAndTap(in: app)
         Thread.sleep(forTimeInterval: 1.5)
         assertIsTheSentence(dictateBlind(in: app, field: own))
@@ -367,7 +366,7 @@ final class DictationE2ETests: E2ECase {
         XCTAssertEqual(copy.label, "Copied", "The button does not confirm the copy")
 
         // What was copied is what a paste gives.
-        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        let own = ownField()
         own.scrollToAndTap(in: app)
         Thread.sleep(forTimeInterval: 1)
         own.press(forDuration: 1.3)
@@ -466,12 +465,16 @@ final class DictationE2ETests: E2ECase {
 
     /// BetterWisper is for any language, with nothing to choose: Home offers no language setting.
     func testHomeHasNoLanguageChoice() {
-        app.activate()
-        XCTAssertTrue(app.buttons["keep-alive-picker"].firstMatch.waitForExistence(timeout: 10) || app.staticTexts["Dictation session"].firstMatch.waitForExistence(timeout: 10), "Home is not showing")
-        for _ in 0..<4 {
-            XCTAssertFalse(app.staticTexts["Language"].exists, "Home still has a Language section")
-            XCTAssertFalse(app.buttons["中文 + English"].exists || app.buttons["Auto detect"].exists || app.buttons["English only"].exists, "Home still offers language modes")
-            app.swipeUp(velocity: .slow)
+        showHome()
+        XCTAssertTrue(keepAlivePicker.waitForExistence(timeout: 10), "Home is not showing")
+        // Home, and Help, which took over what Home had further down.
+        for page in ["Home", "Help"] {
+            if page == "Help" { showHelp() }
+            for _ in 0..<4 {
+                XCTAssertFalse(app.staticTexts["Language"].exists, "\(page) still has a Language section")
+                XCTAssertFalse(app.buttons["中文 + English"].exists || app.buttons["Auto detect"].exists || app.buttons["English only"].exists, "\(page) still offers language modes")
+                app.swipeUp(velocity: .slow)
+            }
         }
     }
 
@@ -629,6 +632,8 @@ final class DictationE2ETests: E2ECase {
         if !turnOff.waitForExistence(timeout: 5) { turnOn.tap() }
         XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
 
+        // The fields are on the Help page.
+        showHelp()
         let quiet = app.descendants(matching: .any).matching(identifier: "quiet-field").firstMatch
         quiet.scrollToAndTap(in: app, timeout: 15)
         showStrip(in: app)
@@ -666,9 +671,8 @@ final class DictationE2ETests: E2ECase {
 
     /// In a field of several lines the return key starts a new line, and says so.
     func testReturnKeyStartsANewLine() {
-        app.activate()
-        // Whatever the session is doing, Home has the field to try the keyboard in.
-        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        // Whatever the session is doing, Help has the field to try the keyboard in.
+        let own = ownField()
         own.scrollToAndTap(in: app, timeout: 15)
         showStrip(in: app)
         ensureSessionIsOn(in: app)
@@ -701,28 +705,23 @@ final class DictationE2ETests: E2ECase {
         app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = "2"
         app.launch()
         // A teardown block and not `defer`: a failed assertion ends the test without running `defer`.
-        addTeardownBlock { [app] in
+        addTeardownBlock { [self] in
             // Later tests get real minutes and the setting a new user has.
             app.terminate()
             app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = nil
             app.launch()
-            let hour = app.buttons["1 hour"].firstMatch
-            _ = hour.waitForExistence(timeout: 10)
-            for _ in 0..<3 where !hour.isSelected {
-                hour.tap()
-                Thread.sleep(forTimeInterval: 1)
-            }
-            E2E.note("keep-alive back to 1 hour: \(hour.isSelected)")
+            var isBack = false
+            for _ in 0..<3 where !isBack { isBack = chooseKeepAlive("1 hour") }
+            E2E.note("keep-alive back to 1 hour: \(isBack)")
         }
         let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
         let end = app.staticTexts["session-end"].firstMatch
         XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "Home did not show a session that is off")
-        XCTAssertTrue(app.buttons["1 hour"].firstMatch.isSelected, "A new user's session does not stay on for 1 hour")
+        XCTAssertEqual(keepAlivePicker.stringValue, "1 hour", "A new user's session does not stay on for 1 hour")
 
         // 15 "minutes": on at first, off once they have passed.
-        app.buttons["15 min"].firstMatch.tap()
         // Said here, so that a session that later stays on is not blamed for a choice that was never made.
-        XCTAssertTrue(app.buttons["15 min"].firstMatch.wait(for: \.isSelected, toEqual: true, timeout: 3), "15 min was tapped and is not chosen")
+        XCTAssertTrue(chooseKeepAlive("15 min"), "15 min was tapped and is not chosen")
         turnOn.tap()
         XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
         XCTAssertTrue(end.waitForExistence(timeout: 3), "Home does not say when the session ends")
@@ -751,7 +750,7 @@ final class DictationE2ETests: E2ECase {
         XCTAssertFalse(end.exists, "Home still says when the session ends although it is off")
 
         // Until turned off: still on long after 15 minutes would have ended it.
-        app.buttons["Until off"].firstMatch.tap()
+        XCTAssertTrue(chooseKeepAlive("Always"), "Always was tapped and is not chosen")
         turnOn.tap()
         XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
         XCTAssertTrue(end.waitForExistence(timeout: 3) && end.label.localizedCaseInsensitiveContains("until you turn it off"), "Home does not say the session stays on")
@@ -1174,8 +1173,7 @@ final class DictationE2ETests: E2ECase {
         showKeys(true)
 
         // Another app, another keyboard process: the keys are there without asking again.
-        app.activate()
-        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        let own = ownField()
         own.scrollToAndTap(in: app, timeout: 15)
         showStrip(in: app)
         XCTAssertTrue(key("space").waitForExistence(timeout: 5), "In the next app the keys were hidden again")
@@ -1206,7 +1204,8 @@ final class DictationE2ETests: E2ECase {
 
     /// Off by default, and then nothing of what is typed is kept. On, it counts every key typed in any app.
     func testTypingIsRecordedOnlyWhileTheUserWantsIt() {
-        app.activate()
+        // The switch and its button are on the Help page.
+        showHelp()
         let record = app.switches["record-typing"].firstMatch, clear = app.buttons["clear-typing"].firstMatch
         func turn(_ on: Bool) {
             // The row is wide; only its switch, at the right end, turns it.
@@ -1223,7 +1222,7 @@ final class DictationE2ETests: E2ECase {
             }
         }
         func openHome() {
-            app.activate()
+            showHelp()
             for _ in 0..<6 where !(record.exists && record.isHittable && clear.exists && clear.isHittable) { app.swipeUp(velocity: .slow) }
             Thread.sleep(forTimeInterval: 1)
         }
@@ -1389,6 +1388,81 @@ final class DictationE2ETests: E2ECase {
         recordButton.tap()
         XCTAssertTrue(buttonState == "processing" || buttonState == "idle", "After stop the button is \(buttonState)")
         waitForButtonState("idle", timeout: 60)
+    }
+
+    // MARK: - Home and Help
+
+    /// Home keeps to what is used every day. What it used to have further down is one tap away, on Help:
+    /// the field to try the keyboard in, the diagnostics log, and the typing switch with its Clear button.
+    func testHelpHoldsWhatLeftHome() {
+        showHome()
+        for identifier in ["scratch-field", "share-diagnostics", "record-typing", "clear-typing"] {
+            XCTAssertFalse(app.descendants(matching: .any).matching(identifier: identifier).firstMatch.exists, "\(identifier) is still on Home")
+        }
+        XCTAssertTrue(app.buttons["Record"].firstMatch.isHittable, "Home's record button is not on screen")
+
+        // What the Action Button row says.
+        app.buttons["action-button-row"].firstMatch.scrollToAndTap(in: app)
+        let explanation = app.staticTexts["action-button-text"].firstMatch
+        XCTAssertTrue(explanation.waitForExistence(timeout: 5), "The Action Button row explains nothing")
+        XCTAssertTrue(explanation.label.contains("Start dictation session"), "The shortcut is not named: \(explanation.label)")
+        app.buttons["action-button-done"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["help-row"].firstMatch.waitForExistence(timeout: 5), "Home did not come back after the explanation")
+
+        showHelp()
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch.exists, "Help has no field to try the keyboard in")
+        for identifier in ["share-diagnostics", "record-typing", "clear-typing"] {
+            let element = app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+            for _ in 0..<6 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
+            XCTAssertTrue(element.exists && element.isHittable, "\(identifier) cannot be reached on Help")
+        }
+        // The privacy facts moved with the switch.
+        let privacy = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Nobody gets them unless you share the diagnostics log'")).firstMatch
+        XCTAssertTrue(privacy.exists, "Help does not say who gets the recorded keys")
+
+        showHome()
+        XCTAssertTrue(app.buttons["Record"].firstMatch.waitForExistence(timeout: 5), "Back on Home there is no record button")
+    }
+
+    /// How long the session stays on is chosen from the "Stay ready for" row, and the choice is kept
+    /// when the app is closed.
+    func testKeepAliveChoiceIsKept() {
+        addTeardownBlock { [self] in
+            app.terminate()
+            app.launch()
+            var isBack = false
+            for _ in 0..<3 where !isBack { isBack = chooseKeepAlive("1 hour") }
+            E2E.note("keep-alive back to 1 hour: \(isBack)")
+        }
+        showHome()
+        for title in ["15 min", "Always"] {
+            XCTAssertTrue(chooseKeepAlive(title), "\(title) was tapped and is not chosen")
+            app.terminate()
+            app.launch()
+            XCTAssertTrue(keepAlivePicker.waitForExistence(timeout: 10), "Home did not show")
+            XCTAssertEqual(keepAlivePicker.stringValue, title, "The choice was not kept when the app was closed")
+        }
+    }
+
+    /// The keyboard opens BetterWisper to start the microphone. Whatever page the app was left on, the user
+    /// then sees Home, which says that it is recording and to swipe back.
+    func testRecordingFromTheKeyboardShowsHomeNotHelp() {
+        app.terminate()
+        app.launch()
+        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
+        if turnOff.waitForExistence(timeout: 5) { turnOff.tap() }
+        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off to begin with")
+        showHelp()
+
+        let (reminders, _) = focusRemindersField()
+        showStrip(in: reminders)
+        // Fails by itself when the app opens and does not say "Recording".
+        XCTAssertTrue(startRecording(in: reminders), "The record tap did not open BetterWisper although the session was off")
+        XCTAssertTrue(cancelButton.waitForExistence(timeout: 3), "No cancel button while recording")
+        cancelButton.tap()
+        waitForButtonState("idle", timeout: 6)
+        app.activate()
+        XCTAssertTrue(app.buttons["help-row"].firstMatch.waitForExistence(timeout: 5), "BetterWisper was opened by the keyboard and is not on Home")
     }
 
     // MARK: - Setup

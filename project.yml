@@ -48,6 +48,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIBackgroundModes: [audio]
+        UIAppFonts: [SpaceGrotesk.ttf, JetBrainsMono-Medium.ttf]
         NSSupportsLiveActivities: true
         NSMicrophoneUsageDescription: BetterWisper turns your speech into text on this iPhone.
         CFBundleURLTypes:
