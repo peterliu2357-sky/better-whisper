@@ -70,6 +70,7 @@
 		ECC30B562AC8F524208F3C56 /* SessionLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F87A465900B503E632CEADC /* SessionLiveActivity.swift */; };
 		F5D503284DD593B4DFED3113 /* Dictionary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61A2B55C06AAD10CB448A394 /* Dictionary.swift */; };
 		F81237EB410C1A792D8504FF /* KeysWiring.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80291FE0DA10EE6D0E8A223F /* KeysWiring.swift */; };
+		F9D8C6634505CC73D9C8C999 /* ScreenshotE2ETests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1352AC8EA721FEC8112C7070 /* ScreenshotE2ETests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -150,6 +151,7 @@
 		07FAD98A62EF52E2FF9095D7 /* KeyMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyMenuView.swift; sourceTree = "<group>"; };
 		0A4DB1B853B08FF364B5DE06 /* Transcriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Transcriber.swift; sourceTree = "<group>"; };
 		0BF954A9FA4419B8F333A438 /* KeyboardField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardField.swift; sourceTree = "<group>"; };
+		1352AC8EA721FEC8112C7070 /* ScreenshotE2ETests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenshotE2ETests.swift; sourceTree = "<group>"; };
 		140DFF5BC63E2AAC74869FC5 /* SessionActivityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityTests.swift; sourceTree = "<group>"; };
 		18163EB11F7FDF419E179A9B /* SessionActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivity.swift; sourceTree = "<group>"; };
 		1CB2405576B7D03B43EB6D3C /* BetterWisperE2E.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BetterWisperE2E.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -249,6 +251,7 @@
 				B87BAF0B86EF49485A6B42CB /* FastTouches.h */,
 				F8D818296317D06434F69188 /* FastTouches.m */,
 				97959B3BE36ADF27B282796B /* KeyGeometryE2ETests.swift */,
+				1352AC8EA721FEC8112C7070 /* ScreenshotE2ETests.swift */,
 			);
 			path = E2ETests;
 			sourceTree = "<group>";
@@ -681,6 +684,7 @@
 				36D15C8F877B9E169E919730 /* E2ESupport.swift in Sources */,
 				A06C8901DC4581D74135049D /* FastTouches.m in Sources */,
 				B258FC7A50039653F36730A6 /* KeyGeometryE2ETests.swift in Sources */,
+				F9D8C6634505CC73D9C8C999 /* ScreenshotE2ETests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

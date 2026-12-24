@@ -94,6 +94,7 @@ struct HelpView: View {
         }
         .background(Theme.ground.ignoresSafeArea())
         .scrollDismissesKeyboard(.interactively)
+        .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { ThemeLabel("Help", color: Theme.text).accessibilityAddTraits(.isHeader).accessibilityIdentifier("help-title") }

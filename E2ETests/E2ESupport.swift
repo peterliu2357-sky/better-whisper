@@ -226,7 +226,9 @@ class E2ECase: XCTestCase {
         while !helpRow.exists, !scratchField.exists, Date() < deadline { usleep(200_000) }
         if !helpRow.exists, scratchField.exists {
             // On Help: the keyboard may be up and over the page, the way back is not.
-            app.navigationBars.buttons.firstMatch.tap()
+            // The back button is not always inside the bar: on the closed iPhone Duo it stands beside the page.
+            let back = app.buttons["BackButton"].firstMatch
+            (back.exists ? back : app.navigationBars.buttons.firstMatch).tap()
         }
         XCTAssertTrue(helpRow.waitForExistence(timeout: 5), "BetterWisper's Home did not show", file: file, line: line)
     }
