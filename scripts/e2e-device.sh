@@ -6,6 +6,7 @@
 # and the iPhone hears it through its real microphone.
 # BW_E2E_PRODUCTS=<folder> runs products that were built and signed on another Mac (the folder holds the
 # .xctestrun file and Debug-iphoneos/), so this Mac needs no signing identity or Apple account.
+# BW_E2E_ONLY=InKeyboardE2ETests TEST_RUNNER_BW_LAB_MODES=record,sf:zh-CN runs the keyboard-records-by-itself experiment instead.
 # BW_E2E_KEEP=1 keeps the installed app and its setup instead of starting from a fresh install.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -57,7 +58,7 @@ SPEAKER=$!
 trap 'kill $SPEAKER 2>/dev/null; killall say 2>/dev/null' EXIT
 
 TEST_RUNNER_BW_E2E_AUDIO=mic \
-"${TEST[@]}" -only-testing:BetterWisperE2E/DeviceE2ETests "$@" > "$OUT/xcodebuild.log" 2>&1
+"${TEST[@]}" -only-testing:"BetterWisperE2E/${BW_E2E_ONLY:-DeviceE2ETests}" "$@" > "$OUT/xcodebuild.log" 2>&1
 STATUS=$?
 
 # Evidence: the event log the app and the keyboard both write on the phone.

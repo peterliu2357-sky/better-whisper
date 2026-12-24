@@ -129,6 +129,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         model.start(hasFullAccess: hasFullAccess)
+        prepareLab()
         // Not the return key yet: a keyboard that iOS brings back while its host returns to the front
         // can appear before the field is attached, and asking the field then crashed the keyboard.
         // iOS calls textDidChange once the field is there.
@@ -271,6 +272,14 @@ final class KeyboardViewController: UIInputViewController {
         if model.returnKey != key { model.returnKey = key }
         readReturnIsEnabled()
         model.fieldChanged()
+    }
+
+    /// The experiment's recorder is only made while the experiment is switched on in the app.
+    private func prepareLab() {
+        guard hasFullAccess, model.local == nil, !SharedStore.appGroup.labMode.isEmpty else { return }
+        let lab = LabDictation(store: .appGroup)
+        view.addSubview(lab.mic.view)
+        model.local = lab
     }
 
     /// A field can ask for a return key that is off while it is empty.

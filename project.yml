@@ -50,6 +50,7 @@ targets:
         UIBackgroundModes: [audio]
         NSSupportsLiveActivities: true
         NSMicrophoneUsageDescription: BetterWisper turns your speech into text on this iPhone.
+        NSSpeechRecognitionUsageDescription: BetterWisper can use the iPhone's own speech recognition to turn your speech into text.
         CFBundleURLTypes:
           - CFBundleURLName: com.peterliu.wisper
             CFBundleURLSchemes: [betterwisper]
@@ -60,9 +61,14 @@ targets:
   BetterWisperKeyboard:
     type: app-extension
     platform: iOS
-    sources: [Keyboard]
+    sources:
+      - Keyboard
+      # The experiment transcribes inside the keyboard with the app's own transcriber.
+      - path: App/Transcriber.swift
     dependencies:
       - package: WisperCore
+      - package: ArgmaxOSS
+        product: WhisperKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.peterliu.wisper.keyboard
@@ -81,6 +87,8 @@ targets:
             PrefersRightToLeft: false
             PrimaryLanguage: en-US
             RequestsOpenAccess: true
+        NSMicrophoneUsageDescription: BetterWisper turns your speech into text on this iPhone.
+        NSSpeechRecognitionUsageDescription: BetterWisper can use the iPhone's own speech recognition to turn your speech into text.
     entitlements:
       path: Keyboard/BetterWisperKeyboard.entitlements
       properties:

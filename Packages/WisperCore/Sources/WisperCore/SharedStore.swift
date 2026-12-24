@@ -21,6 +21,7 @@ public struct SharedStore: Sendable {
         static let keyboardExpanded = "keyboard-expanded.json"
         static let recordsKeyStrokes = "records-key-strokes.json"
         static let keyStrokes = "key-strokes.log"
+        static let lab = "lab.json"
     }
 
     public init(directory: URL) {
@@ -119,6 +120,23 @@ public struct SharedStore: Sendable {
         }
         try? data.write(to: url, options: .atomic)
     }
+}
+
+// MARK: - Recording in the keyboard (experiment)
+
+extension SharedStore {
+    /// How the keyboard records and transcribes by itself; empty when the app does it, as always.
+    /// "record" only records. "sf:zh-CN" and "analyzer:zh-CN" use Apple's recognizers, "whisper:<variant>" a Whisper model.
+    public var labMode: String {
+        get { read(File.lab) ?? "" }
+        nonmutating set { write(newValue, File.lab) }
+    }
+
+    /// Where the app puts the models the keyboard may load.
+    public var labModels: URL { directory.appendingPathComponent("LabModels", isDirectory: true) }
+
+    /// The last recording the keyboard made, as 16 kHz mono floats, to compare transcribers on the same audio.
+    public var labAudio: URL { directory.appendingPathComponent("lab-audio.f32") }
 }
 
 // MARK: - Event log

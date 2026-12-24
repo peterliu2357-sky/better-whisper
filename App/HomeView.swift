@@ -101,6 +101,8 @@ struct HomeView: View {
                     #endif
                 }
 
+                LabSection()
+
                 Section {
                     Toggle("Record typing diagnostics", isOn: $recordsKeyStrokes)
                         .accessibilityIdentifier("record-typing")

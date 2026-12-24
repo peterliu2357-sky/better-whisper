@@ -24,6 +24,12 @@ actor Transcriber {
         let folder = try await WhisperKit.download(variant: Self.modelName) { progress in
             onDownloadProgress(progress.fractionCompleted)
         }
+        try await prepare(folder: folder)
+    }
+
+    /// Loads a model that is already on the iPhone.
+    func prepare(folder: URL) async throws {
+        guard kit == nil else { return }
         // Dictation runs while the app is in the background, where iOS refuses GPU work.
         // WhisperKit computes the spectrogram on the GPU by default, so keep every stage off it.
         let compute = ModelComputeOptions(melCompute: .cpuOnly, audioEncoderCompute: .cpuAndNeuralEngine, textDecoderCompute: .cpuAndNeuralEngine)
