@@ -11,7 +11,7 @@ struct BetterWisperApp: App {
     init() {
         #if DEBUG
         // The end-to-end tests choose how the keyboard records by itself, or that it does not.
-        if let mode = ProcessInfo.processInfo.environment["BW_LAB_MODE"] { SharedStore.appGroup.labMode = mode }
+        if let mode = ProcessInfo.processInfo.environment["BW_LAB_MODE"] { SharedStore.appGroup.labMode = mode; SharedStore.appGroup.labAttempt = nil; SharedStore.appGroup.labNote = "" }
         #endif
     }
 

@@ -39,6 +39,7 @@ struct LabSection: View {
                 guard SharedStore.appGroup.labMode != mode else { return }
                 SharedStore.appGroup.labMode = mode
                 SharedStore.appGroup.labNote = ""
+                SharedStore.appGroup.labAttempt = nil
                 note = ""
             }
             Button { Task { await prepare() } } label: {

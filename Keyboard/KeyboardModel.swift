@@ -618,6 +618,7 @@ final class KeyboardModel: ObservableObject {
                 self.send(.start, on: store, now: Date(), appWasListening: false)
             }
         case .recording:
+            store.log(.keyboard, "lab: tap stop")
             status.phase = .transcribing
             stoppedAt = now
             levels = AudioLevels()
