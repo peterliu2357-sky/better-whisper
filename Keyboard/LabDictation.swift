@@ -67,7 +67,11 @@ final class LabDictation: LocalDictation {
             }
             let began = Date()
             do {
-                let text = try await transcribe(samples)
+                // The web page hands over the microphone as it is, and that is quiet: the first real iPhone
+                // gave a peak of 0.037. Speech that fills a quarter of the range or more is left alone.
+                let gain = peak < 0.25 ? 0.5 / peak : 1
+                if gain > 1 { store.log(.keyboard, "lab: quiet audio made \(String(format: "%.1f", gain)) times louder") }
+                let text = try await transcribe(gain > 1 ? samples.map { $0 * gain } : samples)
                 store.log(.keyboard, "lab: \(mode) gave \(text.count) characters in \(String(format: "%.1f", Date().timeIntervalSince(began))) s; uses \(Memory.footprintMB) MB, may use \(Memory.availableMB) MB more")
                 done(FillerCleaner.clean(text), nil)
             } catch {
