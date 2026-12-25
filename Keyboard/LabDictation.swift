@@ -7,6 +7,11 @@ import WisperCore
 /// with nothing asked of the app. It writes down what each step cost in time and memory.
 @MainActor
 final class LabDictation: LocalDictation {
+    /// One for the whole keyboard process. iOS makes a new keyboard view in the same process now and then, and
+    /// a second recorder loaded the model a second time: 161 MB, and iOS ended the keyboard.
+    static let shared = LabDictation(store: .appGroup)
+    private static var hasAsked = false
+
     let mic = WebMic()
     private let store: SharedStore
     private var mode = ""
@@ -16,6 +21,9 @@ final class LabDictation: LocalDictation {
     /// A dictation that iOS ended the keyboard in the middle of (too much memory, most likely) would end it
     /// again at every try. It turns the experiment off, and the app records as before.
     static func endedBadly(in store: SharedStore) -> Bool {
+        // Asked once by each keyboard process: what is unfinished later is this process's own dictation.
+        guard !hasAsked else { return false }
+        hasAsked = true
         guard let mode = store.labAttempt else { return false }
         store.labAttempt = nil
         store.labNote = "Turned off: iOS ended the keyboard during \(mode)."
@@ -24,10 +32,22 @@ final class LabDictation: LocalDictation {
         return true
     }
 
-    init(store: SharedStore) {
+    private init(store: SharedStore) {
         self.store = store
         mic.log = { [store] in store.log(.keyboard, "lab: \($0)") }
         store.log(.keyboard, "lab: keyboard may use \(Memory.availableMB) MB more, uses \(Memory.footprintMB) MB")
+    }
+
+    /// Loads the model as soon as the keyboard shows, so that the first dictation does not wait for it.
+    /// iOS ends a keyboard that has been out of sight for a while, and the next one loads again.
+    func warmUp(mode: String) {
+        guard mode.hasPrefix("whisper:"), whisper == nil, loading == nil else { return }
+        // Marked like a dictation: a model too large for a keyboard would otherwise end every keyboard that shows.
+        if store.labAttempt == nil { store.labAttempt = "loading \(mode)" }
+        Task {
+            _ = try? await self.loadedWhisper(String(mode.dropFirst(8)))
+            if self.store.labAttempt == "loading \(mode)" { self.store.labAttempt = nil }
+        }
     }
 
     func start(mode: String, onLevels: @escaping (AudioLevels) -> Void, failed: @escaping (String) -> Void) {

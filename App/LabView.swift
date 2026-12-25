@@ -104,6 +104,12 @@ struct LabSection: View {
                     try? FileManager.default.removeItem(at: target)
                     try FileManager.default.copyItem(at: folder, to: target)
                 }
+                // The first load of a model on an iPhone is the long one (20 s for small on the iPhone Duo): iOS
+                // prepares it for the Neural Engine and keeps that. Done here, the keyboard need not wait for it.
+                note = "preparing \(variant) for this iPhone, the first time takes a while…"
+                let began = Date()
+                try await Transcriber().prepare(folder: target)
+                store.log(.app, "lab: \(variant) loaded once in the app in \(String(format: "%.1f", Date().timeIntervalSince(began))) s")
                 note = "ready: \(variant) is where the keyboard can load it"
             default:
                 note = "ready"
