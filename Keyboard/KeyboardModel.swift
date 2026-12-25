@@ -30,6 +30,16 @@ enum ReturnKey: String {
     }
 }
 
+/// A dictation made without the app: recorded and transcribed inside the keyboard.
+@MainActor
+protocol LocalDictation: AnyObject {
+    /// `failed` is called when no recording could be started or it broke off.
+    func start(mode: String, onLevels: @escaping (AudioLevels) -> Void, failed: @escaping (String) -> Void)
+    /// Ends the recording and hands back its text, or what went wrong.
+    func finish(_ done: @escaping (String?, String?) -> Void)
+    func cancel()
+}
+
 /// The keyboard's view of the app's dictation session.
 @MainActor
 final class KeyboardModel: ObservableObject {
@@ -90,6 +100,10 @@ final class KeyboardModel: ObservableObject {
     var characterWidth: (Character) -> Double = { _ in 8 }
     var tick: () -> Void = {}
     var openApp: () -> Void = {}
+    /// Records and transcribes inside the keyboard. Only used while the experiment is switched on in the app.
+    var local: LocalDictation?
+    /// A dictation the keyboard is recording or transcribing by itself.
+    @Published private(set) var localIsBusy = false
 
     private let instanceID = UUID()
     private var deleteRepeat: Timer?
@@ -546,6 +560,11 @@ final class KeyboardModel: ObservableObject {
         claimTheScreen(on: store)
         let now = Date()
         notice = nil
+        let mode = store.labMode
+        if localIsBusy || (!mode.isEmpty && local != nil && store.status.phase == .idle) {
+            localTapped(mode: mode, on: store, now: now)
+            return
+        }
         let phase = store.status.phase
         let listening = store.isAppListening(now: now) && presumedDeadSince == nil
         guard let kind = recordTapCommand(phase: phase, appIsListening: listening) else {
@@ -559,6 +578,13 @@ final class KeyboardModel: ObservableObject {
 
     /// Throws the current recording away without transcribing it.
     func cancelTapped() {
+        if localIsBusy, status.phase == .recording {
+            local?.cancel()
+            localIsBusy = false
+            status.phase = .idle
+            levels = AudioLevels()
+            return
+        }
         guard let store, pending == nil, status.phase == .recording else { return }
         claimTheScreen(on: store)
         store.log(.keyboard, "tap cancel")
@@ -573,8 +599,52 @@ final class KeyboardModel: ObservableObject {
         DarwinNotifier.post(SharedConfig.commandNotification)
     }
 
+    /// One tap starts a recording made by the keyboard itself, the next ends it and has it transcribed here.
+    private func localTapped(mode: String, on store: SharedStore, now: Date) {
+        guard let local else { return }
+        switch status.phase {
+        case .idle:
+            localIsBusy = true
+            status.phase = .recording
+            store.log(.keyboard, "lab: tap record, mode \(mode)")
+            local.start(mode: mode, onLevels: { [weak self] in self?.levels = $0 }) { [weak self] problem in
+                guard let self else { return }
+                // The web page could not have the microphone: the app can, as before.
+                store.log(.keyboard, "lab: recording failed (\(problem)), opening the app instead")
+                self.local?.cancel()
+                self.localIsBusy = false
+                self.status.phase = .idle
+                self.levels = AudioLevels()
+                self.send(.start, on: store, now: Date(), appWasListening: false)
+            }
+        case .recording:
+            status.phase = .transcribing
+            stoppedAt = now
+            levels = AudioLevels()
+            local.finish { [weak self] text, problem in
+                guard let self else { return }
+                self.localIsBusy = false
+                self.status.phase = .idle
+                self.stoppedAt = nil
+                if let text, !text.isEmpty {
+                    self.insertText(text)
+                    self.corrected = nil
+                    self.undoable = nil
+                    self.typed = nil
+                    self.settledFor = nil
+                } else {
+                    self.notice = problem ?? "No speech was recognized."
+                }
+            }
+        case .transcribing:
+            break
+        }
+    }
+
     private func refresh() {
         guard let store else { return }
+        // A dictation the keyboard is making itself is not in what the app says.
+        guard !localIsBusy else { return }
         let now = Date()
         // Only what is different is announced: the bar draws itself again each time.
         let latest = store.status

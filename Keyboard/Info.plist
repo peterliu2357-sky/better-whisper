@@ -38,5 +38,9 @@
 		<key>NSExtensionPrincipalClass</key>
 		<string>$(PRODUCT_MODULE_NAME).KeyboardViewController</string>
 	</dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>BetterWisper turns your speech into text on this iPhone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>BetterWisper can use the iPhone's own speech recognition to turn your speech into text.</string>
 </dict>
 </plist>

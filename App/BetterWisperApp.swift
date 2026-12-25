@@ -8,6 +8,13 @@ struct BetterWisperApp: App {
     @AppStorage("onboardingDone") private var onboardingDone = false
     @Environment(\.scenePhase) private var scenePhase
 
+    init() {
+        #if DEBUG
+        // The end-to-end tests choose how the keyboard records by itself, or that it does not.
+        if let mode = ProcessInfo.processInfo.environment["BW_LAB_MODE"] { SharedStore.appGroup.labMode = mode }
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {

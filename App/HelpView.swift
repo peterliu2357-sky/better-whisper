@@ -53,6 +53,8 @@ struct HelpView: View {
                         .padding(.top, 10)
                 }
 
+                section("Experiment") { LabSection() }
+
                 section("Typing") {
                     Toggle(isOn: $recordsKeyStrokes) {
                         Text("Record typing diagnostics")

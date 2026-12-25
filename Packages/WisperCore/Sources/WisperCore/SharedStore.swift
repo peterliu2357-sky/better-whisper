@@ -21,6 +21,9 @@ public struct SharedStore: Sendable {
         static let keyboardExpanded = "keyboard-expanded.json"
         static let recordsKeyStrokes = "records-key-strokes.json"
         static let keyStrokes = "key-strokes.log"
+        static let lab = "lab.json"
+        static let labAttempt = "lab-attempt.json"
+        static let labNote = "lab-note.json"
     }
 
     public init(directory: URL) {
@@ -119,6 +122,36 @@ public struct SharedStore: Sendable {
         }
         try? data.write(to: url, options: .atomic)
     }
+}
+
+// MARK: - Recording in the keyboard (experiment)
+
+extension SharedStore {
+    /// How the keyboard records and transcribes by itself; empty when the app does it, as always.
+    /// "record" only records. "sf:zh-CN" and "analyzer:zh-CN" use Apple's recognizers, "whisper:<variant>" a Whisper model.
+    public var labMode: String {
+        get { read(File.lab) ?? "" }
+        nonmutating set { write(newValue, File.lab) }
+    }
+
+    /// The mode of a dictation the keyboard has begun by itself and not ended. Still there when a new
+    /// keyboard starts, it says that iOS ended the last one in the middle.
+    public var labAttempt: String? {
+        get { read(File.labAttempt) }
+        nonmutating set { write(newValue, File.labAttempt) }
+    }
+
+    /// Why the keyboard turned its own recording off, for the app to show.
+    public var labNote: String {
+        get { read(File.labNote) ?? "" }
+        nonmutating set { write(newValue, File.labNote) }
+    }
+
+    /// Where the app puts the models the keyboard may load.
+    public var labModels: URL { directory.appendingPathComponent("LabModels", isDirectory: true) }
+
+    /// The last recording the keyboard made, as 16 kHz mono floats, to compare transcribers on the same audio.
+    public var labAudio: URL { directory.appendingPathComponent("lab-audio.f32") }
 }
 
 // MARK: - Event log

@@ -199,7 +199,7 @@ struct KeyboardStripView: View {
             }
         }
         if model.isOpeningApp { return .openingApp }
-        guard model.isAppListening else { return .ready("Tap to dictate. BetterWisper opens the first time.") }
+        guard model.isAppListening || model.localIsBusy else { return .ready("Tap to dictate. BetterWisper opens the first time.") }
         switch model.status.phase {
         case .recording: return .listening
         case .transcribing: return .transcribing
