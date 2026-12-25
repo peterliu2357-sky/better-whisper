@@ -96,8 +96,10 @@ struct LabSection: View {
                 if !FileManager.default.fileExists(atPath: target.appendingPathComponent("AudioEncoder.mlmodelc").path) {
                     note = "downloading \(variant)…"
                     let folder = try await WhisperKit.download(variant: variant) { progress in
-                        Task { @MainActor in note = "downloading \(variant) \(Int(progress.fractionCompleted * 100)) %" }
+                        // A late report of progress does not write over what came after the download.
+                        Task { @MainActor in if note.hasPrefix("downloading") { note = "downloading \(variant) \(Int(progress.fractionCompleted * 100)) %" } }
                     }
+                    note = "copying \(variant) to where the keyboard can load it…"
                     try FileManager.default.createDirectory(at: store.labModels, withIntermediateDirectories: true)
                     try? FileManager.default.removeItem(at: target)
                     try FileManager.default.copyItem(at: folder, to: target)
