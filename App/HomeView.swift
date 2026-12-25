@@ -221,7 +221,10 @@ struct HomeView: View {
             .accessibilityIdentifier("keep-alive-picker")
             .onChange(of: keepAlive) { SharedStore.appGroup.keepAlive = keepAlive }
 
-            HStack(alignment: .center, spacing: 12) {
+            // Beside each other, or with very large text one under the other.
+            let line = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+            line {
                 if engine.state != .asleep {
                     Text(sessionEndText)
                         .font(Theme.font(14, relativeTo: .footnote))
@@ -233,13 +236,14 @@ struct HomeView: View {
                         .font(Theme.font(14, relativeTo: .footnote))
                         .foregroundStyle(Theme.secondary)
                 }
-                Spacer(minLength: 8)
+                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
                 if engine.state == .asleep {
                     outlined("Turn on") { Task { await engine.wake() } }
                 } else if engine.state == .warm {
                     outlined("Turn off") { engine.sleep() }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 14)
 
             ThemeRule()
@@ -396,6 +400,7 @@ struct ThemeRow: View {
             Text(title)
                 .font(Theme.font(17, .medium))
                 .foregroundStyle(Theme.text)
+                .multilineTextAlignment(.leading)
             Spacer(minLength: 8)
             if let value { ThemeLabel(value) }
             Image(systemName: symbol)
@@ -403,6 +408,7 @@ struct ThemeRow: View {
                 .foregroundStyle(Theme.secondary)
                 .accessibilityHidden(true)
         }
+        .padding(.vertical, 8)
         .frame(minHeight: 54)
         .contentShape(Rectangle())
     }
