@@ -214,6 +214,57 @@ class E2ECase: XCTestCase {
         E2E.dump("end-\(name.split(separator: " ").last?.dropLast() ?? "test")-keyboard", keyboard)
     }
 
+    // MARK: BetterWisper's own pages
+
+    private var helpRow: XCUIElement { app.buttons["help-row"].firstMatch }
+    private var scratchField: XCUIElement { app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch }
+
+    /// Brings BetterWisper to the front on Home, wherever in the app the last test left it.
+    func showHome(file: StaticString = #filePath, line: UInt = #line) {
+        app.activate()
+        let deadline = Date().addingTimeInterval(10)
+        while !helpRow.exists, !scratchField.exists, Date() < deadline { usleep(200_000) }
+        if !helpRow.exists, scratchField.exists {
+            // On Help: the keyboard may be up and over the page, the way back is not.
+            // The back button is not always inside the bar: on the closed iPhone Duo it stands beside the page.
+            let back = app.buttons["BackButton"].firstMatch
+            (back.exists ? back : app.navigationBars.buttons.firstMatch).tap()
+        }
+        XCTAssertTrue(helpRow.waitForExistence(timeout: 5), "BetterWisper's Home did not show", file: file, line: line)
+    }
+
+    /// Brings BetterWisper to the front on its Help page: the field to try the keyboard in and the diagnostics are there.
+    func showHelp(file: StaticString = #filePath, line: UInt = #line) {
+        app.activate()
+        let deadline = Date().addingTimeInterval(10)
+        while !helpRow.exists, !scratchField.exists, Date() < deadline { usleep(200_000) }
+        if helpRow.exists { helpRow.scrollToAndTap(in: app, file: file, line: line) }
+        XCTAssertTrue(scratchField.waitForExistence(timeout: 5), "BetterWisper's Help page did not show", file: file, line: line)
+    }
+
+    /// BetterWisper's own text field, on its Help page, with the page in front.
+    func ownField(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        showHelp(file: file, line: line)
+        return scratchField
+    }
+
+    /// Home's "Stay ready for" row. Its value is the choice.
+    var keepAlivePicker: XCUIElement { app.buttons["keep-alive-picker"].firstMatch }
+
+    /// Picks from the "Stay ready for" menu: "15 min", "1 hour" or "Always". Returns whether the row then says so.
+    @discardableResult
+    func chooseKeepAlive(_ title: String) -> Bool {
+        guard keepAlivePicker.waitForExistence(timeout: 10) else { return false }
+        if keepAlivePicker.stringValue == title { return true }
+        keepAlivePicker.tap()
+        let choice = app.buttons[title].firstMatch
+        guard choice.waitForExistence(timeout: 5) else { return false }
+        choice.tap()
+        let deadline = Date().addingTimeInterval(3)
+        while keepAlivePicker.stringValue != title, Date() < deadline { usleep(200_000) }
+        return keepAlivePicker.stringValue == title
+    }
+
     // MARK: Host apps
 
     /// Reminders with a new reminder's title field focused.

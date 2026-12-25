@@ -88,8 +88,8 @@ final class DeviceE2ETests: E2ECase {
         let again = remindersFieldAfterReturning(from: true)
         blindRound("back in the first app", in: reminders, field: again)
 
-        app.activate()
-        let own = app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch
+        // The field is on the Help page.
+        let own = ownField()
         if own.waitForExistence(timeout: 10) {
             own.scrollToAndTap(in: app)
             blindRound("BetterWisper's own field", in: app, field: own)
