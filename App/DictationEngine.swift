@@ -3,14 +3,12 @@ import Foundation
 import UIKit
 import WisperCore
 
-/// Owns the recording session and serves the keyboard's commands.
+/// Gets the speech model onto the iPhone for the keyboard, and records the dictations made in the app itself.
+/// The keyboard records and transcribes its own: there is no session, and nothing here waits for the keyboard.
 @MainActor
 final class DictationEngine: ObservableObject {
     enum State: Equatable {
-        /// Microphone off. The keyboard has to open the app to wake it.
-        case asleep
-        /// Microphone engine running so the keyboard can start recording from any app.
-        case warm
+        case idle
         case recording
         case transcribing
     }
@@ -22,7 +20,7 @@ final class DictationEngine: ObservableObject {
         case failed(String)
     }
 
-    @Published private(set) var state: State = .asleep
+    @Published private(set) var state: State = .idle
     @Published private(set) var modelState: ModelState = .notLoaded
     @Published private(set) var lastText = ""
     @Published private(set) var errorMessage: String?
@@ -30,18 +28,9 @@ final class DictationEngine: ObservableObject {
     /// Facts about the last dictation, for reporting a problem.
     @Published private(set) var lastDiagnostics = ""
 
-    private static let modelDownloadedKey = "modelDownloaded"
-    /// True once the model has been downloaded on this iPhone, so later launches load it without asking.
-    static var modelWasDownloaded: Bool { UserDefaults.standard.bool(forKey: modelDownloadedKey) }
+    /// True once the model is on this iPhone, so later launches load it without asking.
+    static var modelWasDownloaded: Bool { Transcriber.isDownloaded(in: .appGroup) }
 
-    /// How long the microphone stays on after the last dictation.
-    /// The length of a minute. End-to-end tests shorten it with `BW_TEST_MINUTE_SECONDS`.
-    static let minute: TimeInterval = {
-        #if DEBUG
-        if let seconds = ProcessInfo.processInfo.environment["BW_TEST_MINUTE_SECONDS"].flatMap(Double.init) { return seconds }
-        #endif
-        return 60
-    }()
     private static let minimumSamples = Int(AudioCapture.sampleRate * 0.3)
     private static let silencePeak: Float = 0.01
 
@@ -49,66 +38,41 @@ final class DictationEngine: ObservableObject {
     private let capture = AudioCapture()
     private let transcriber = Transcriber()
     private let meter = LevelMeter()
-    private let liveActivity = SessionActivityController()
-    /// Whether iOS is showing the session on the Lock Screen and in the Dynamic Island.
-    @Published private(set) var liveActivityIsShown = false
-    private var commandObserver: DarwinNotifier?
-    private var housekeeping: Timer?
     private var audioObservers: [NSObjectProtocol] = []
     private var lastResult: DictationResult?
-    private var acknowledgedCommandID: UUID?
-    private var recordingBegan: Date?
-    /// Whether a keyboard asked for the recording in progress, by starting it or by stopping it.
-    /// Only then does a keyboard type the result; one made in Try it stays in the app.
-    private var recordingIsForKeyboard = false
-    /// When the session was last turned on or dictated into. The setting counts from here.
-    @Published private(set) var lastUse = Date.distantPast
-    /// When the session turns itself off; nil while it is off or set to stay on.
-    var sessionEnd: Date? {
-        state == .asleep ? nil : store.keepAlive.sessionEnd(after: lastUse, minute: Self.minute)
-    }
-    private var isWaking = false
-    private var wasInterrupted = false
+    private var isStarting = false
 
     init() {
         // The last dictation outlives the app being closed, so that it can still be copied.
         lastResult = store.status.lastResult
         lastText = lastResult?.text ?? ""
-        Self.current = self
-        SessionStopper.stop = { [weak self] in self?.sleep(because: "turned off from the Live Activity") }
-        commandObserver = DarwinNotifier(name: SharedConfig.commandNotification) { [weak self] in
-            MainActor.assumeIsolated { self?.handleCommand() }
-        }
+        #if DEBUG
+        // The keyboard hears the same recording as the app in end-to-end tests.
+        if let file = ProcessInfo.processInfo.environment["BW_TEST_AUDIO_FILE"] { store.testAudioFile = file }
+        #endif
         let center = NotificationCenter.default
         audioObservers = [
             center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
                 let began = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.began.rawValue
-                MainActor.assumeIsolated {
-                    if began {
-                        guard self?.state != .asleep else { return }
-                        self?.sleep(because: "audio interrupted")
-                        self?.wasInterrupted = true
-                    } else {
-                        self?.resumeAfterInterruption()
-                    }
-                }
+                MainActor.assumeIsolated { if began { self?.cancelRecording(because: "audio interrupted") } }
             },
             center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.sleep(because: "media services reset") }
+                MainActor.assumeIsolated { self?.cancelRecording(because: "media services reset") }
             },
         ]
         capture.onConfigurationChange = { [weak self] in
             MainActor.assumeIsolated { self?.recoverFromRouteChange() }
         }
-        capture.onAudioTick = { [store] in store.heartbeat = Date() }
         capture.onTrouble = { [store] note in store.log(.app, note) }
-        capture.onLevel = { [store, meter] rms in
+        capture.onLevel = { [meter] rms in
             let levels = meter.append(rms: rms)
-            store.levels = levels
             Task { @MainActor [weak self] in self?.levels = levels }
         }
         store.trimLog()
         store.log(.app, "launch")
+        // Left by builds that kept a session: no keyboard waits for an answer any more.
+        store.heartbeat = nil
+        store.command = nil
         publish()
     }
 
@@ -151,7 +115,6 @@ final class DictationEngine: ObservableObject {
                 }
             }
             modelState = .ready
-            UserDefaults.standard.set(true, forKey: Self.modelDownloadedKey)
             store.log(.app, "model ready after \(String(format: "%.1f", Date().timeIntervalSince(began))) s")
         } catch {
             modelState = .failed(error.localizedDescription)
@@ -159,14 +122,11 @@ final class DictationEngine: ObservableObject {
         }
     }
 
-    /// Turns the microphone engine on. Only works while the app is in the foreground.
-    func wake() async {
-        guard state == .asleep, !isWaking else {
-            extendWarmTime()
-            return
-        }
-        isWaking = true
-        defer { isWaking = false }
+    /// Records in the app itself, to try dictation where the result can be seen.
+    func startRecording() async {
+        guard state == .idle, !isStarting else { return }
+        isStarting = true
+        defer { isStarting = false }
         do {
             // Starting audio I/O can block for seconds, so it stays off the main thread.
             try await Task.detached { [capture] in try capture.startEngine() }.value
@@ -175,111 +135,36 @@ final class DictationEngine: ObservableObject {
             return
         }
         errorMessage = nil
-        state = .warm
-        store.log(.app, "session on")
-        extendWarmTime()
-        store.heartbeat = Date()
-        housekeeping = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.keepHouse() }
-        }
-        publish()
-    }
-
-    /// The engine of the running app, for the shortcut, which iOS runs outside any view.
-    private(set) static weak var current: DictationEngine?
-
-    /// The shortcut or its link brought the app to the front to turn the session on.
-    func turnOnFromShortcut() async {
-        store.log(.app, "shortcut: turn the session on")
-        await wake()
-        publish()
-    }
-
-    /// The keyboard opened the app because its start command went unanswered.
-    func startFromKeyboard() async {
-        await wake()
-        // That command is being served now. Answering it again a second later would start a second recording.
-        if let command = store.command, command.kind == .start { acknowledgedCommandID = command.id }
-        startRecording(forKeyboard: true)
-        publish()
-    }
-
-    /// A call, Siri or another recording app took the microphone. When it gives it back, turn the
-    /// session on again, so the next tap on the keyboard does not have to open the app.
-    /// iOS may refuse this in the background; then the session stays off and the keyboard opens the app as before.
-    private func resumeAfterInterruption() {
-        guard wasInterrupted, state == .asleep else { return }
-        wasInterrupted = false
-        store.log(.app, "interruption ended, turning the session back on")
-        Task {
-            await wake()
-            if state == .asleep { store.log(.app, "could not turn the session back on after the interruption") }
-        }
-    }
-
-    func sleep(because reason: String = "turned off") {
-        guard state != .asleep else { return }
-        housekeeping?.invalidate()
-        housekeeping = nil
-        capture.stopEngine()
-        store.heartbeat = nil
-        state = .asleep
-        store.log(.app, "session off: \(reason)")
-        publish()
-    }
-
-    func startRecording(forKeyboard: Bool) {
-        guard state == .warm else {
-            store.log(.app, "start ignored in state \(state)")
-            return
-        }
-        recordingIsForKeyboard = forKeyboard
-        // Recording does not need the model. After a cold start the model can take a while to load,
-        // and the user is already talking: record now, transcribe once the model is there.
-        if modelState != .ready {
-            guard Self.modelWasDownloaded else {
-                errorMessage = "Open BetterWisper and download the speech model first."
-                store.log(.app, "start refused: model \(modelState)")
-                publish()
-                return
-            }
-            store.log(.app, "recording while the model loads (\(modelState))")
-            Task { await loadModel() }
-        }
-        errorMessage = nil
         meter.reset()
         levels = AudioLevels()
         capture.begin()
-        recordingBegan = Date()
         state = .recording
-        store.log(.app, "recording")
+        store.log(.app, "recording in the app")
         publish()
     }
 
     func stopRecording() {
-        guard state == .recording else {
-            store.log(.app, "stop ignored in state \(state)")
-            return
-        }
+        guard state == .recording else { return }
         let samples = capture.end()
+        capture.stopEngine()
         state = .transcribing
         store.log(.app, "stopped with \(samples.count) samples")
         publish()
-        let forKeyboard = recordingIsForKeyboard
-        Task { await finish(samples, forKeyboard: forKeyboard) }
+        Task { await finish(samples) }
     }
 
-    func cancelRecording() {
+    private func cancelRecording(because reason: String) {
         guard state == .recording else { return }
         _ = capture.end()
-        state = .warm
+        capture.stopEngine()
+        state = .idle
+        store.log(.app, "recording dropped: \(reason)")
         publish()
     }
 
-    private func finish(_ samples: [Float], forKeyboard: Bool) async {
+    private func finish(_ samples: [Float]) async {
         defer {
-            if state == .transcribing { state = .warm }
-            extendWarmTime()
+            state = .idle
             publish()
         }
         let seconds = Double(samples.count) / AudioCapture.sampleRate
@@ -313,8 +198,8 @@ final class DictationEngine: ObservableObject {
             }
             lastDiagnostics = detail
             lastText = text
-            lastResult = DictationResult(text: text, createdAt: Date(), isForKeyboard: forKeyboard)
-            store.log(.app, "result \(text.count) characters\(forKeyboard ? "" : ", kept in the app"): \(detail)")
+            lastResult = DictationResult(text: text, createdAt: Date(), isForKeyboard: false)
+            store.log(.app, "result \(text.count) characters, kept in the app: \(detail)")
         } catch {
             report(error.localizedDescription, detail: audio)
         }
@@ -349,68 +234,17 @@ final class DictationEngine: ObservableObject {
         return LanguageRules.codes(fromPreferredLanguages: Locale.preferredLanguages).union(store.spokenLanguages)
     }
 
-    /// Runs on the keyboard's signal and again every second, so a dropped signal only costs a second.
-    private func handleCommand() {
-        guard let command = store.command, command.id != acknowledgedCommandID else { return }
-        // Only a start can go stale: a recording must not begin long after the tap. A stop or cancel
-        // the user asked for is still what they want when the app gets to it late.
-        guard command.kind != .start || command.isFresh(now: Date()) else {
-            acknowledgedCommandID = command.id
-            store.log(.app, "command \(command.kind.rawValue) too old, ignored")
-            return
-        }
-        // With the session off the microphone cannot start from the background. Leaving the
-        // command unanswered makes the keyboard open the app, which is the only way to start.
-        guard state != .asleep else {
-            store.log(.app, "command \(command.kind.rawValue) while session off, left for the keyboard to open the app")
-            return
-        }
-        // A stop or cancel ends the recording it was sent for. One left over from an earlier dictation
-        // must not end a recording that began after it.
-        if command.kind != .start, state == .recording, let recordingBegan, command.issuedAt < recordingBegan {
-            acknowledgedCommandID = command.id
-            store.log(.app, "command \(command.kind.rawValue) is older than this recording, ignored")
-            return
-        }
-        acknowledgedCommandID = command.id
-        store.log(.app, "command \(command.kind.rawValue)")
-        switch command.kind {
-        case .start: startRecording(forKeyboard: true)
-        case .stop:
-            // A recording begun in Try it and ended from a keyboard is wanted where that keyboard is.
-            recordingIsForKeyboard = true
-            stopRecording()
-        case .cancel: cancelRecording()
-        }
-        publish()
-    }
-
-    private func keepHouse() {
-        // Read each time, so that a change of the setting counts for the session that is already on.
-        if state == .warm, let end = sessionEnd, Date() > end {
-            sleep(because: "not used for \(store.keepAlive.title)")
-        } else {
-            handleCommand()
-        }
-        // Also after a change of the setting, which moves the time the session ends.
-        syncLiveActivity()
-    }
-
-    /// iOS stops the engine when the audio route changes. Restart it on the same session.
+    /// iOS stops the engine when the audio route changes. Restart it for the recording under way.
     private func recoverFromRouteChange() {
-        guard state != .asleep else { return }
+        guard state == .recording else { return }
         do {
             try capture.restartEngine()
             store.log(.app, "audio route changed, engine restarted")
         } catch {
             store.log(.app, "audio route changed, restart failed: \(error.localizedDescription)")
-            errorMessage = "The microphone changed. Open BetterWisper to turn dictation back on."
-            sleep(because: "route change")
+            errorMessage = "The microphone changed. Try again."
+            cancelRecording(because: "route change")
         }
-    }
-
-    private func extendWarmTime() {
-        lastUse = Date()
     }
 
     private func fail(_ error: Error) {
@@ -420,28 +254,9 @@ final class DictationEngine: ObservableObject {
         publish()
     }
 
-    /// The Live Activity follows the session: on, when it ends, recording or not.
-    private func syncLiveActivity() {
-        liveActivity.sync(isOn: state != .asleep, endsAt: sessionEnd, isRecording: state == .recording)
-        if liveActivityIsShown != liveActivity.isShown { liveActivityIsShown = liveActivity.isShown }
-    }
-
+    /// Keeps the last dictation where the next launch finds it.
     private func publish() {
-        syncLiveActivity()
-        let phase: DictationPhase
-        switch state {
-        case .asleep, .warm: phase = .idle
-        case .recording: phase = .recording
-        case .transcribing: phase = .transcribing
-        }
-        store.status = DictationStatus(
-            phase: phase,
-            lastResult: lastResult,
-            errorMessage: errorMessage,
-            acknowledgedCommandID: acknowledgedCommandID,
-            modelIsLoading: isModelLoading ? true : nil
-        )
-        DarwinNotifier.post(SharedConfig.statusNotification)
+        store.status = DictationStatus(phase: .idle, lastResult: lastResult, errorMessage: nil, acknowledgedCommandID: nil, modelIsLoading: nil)
     }
 }
 

@@ -10,27 +10,12 @@ final class LabDictation: LocalDictation {
     /// One for the whole keyboard process. iOS makes a new keyboard view in the same process now and then, and
     /// a second recorder loaded the model a second time: 161 MB, and iOS ended the keyboard.
     static let shared = LabDictation(store: .appGroup)
-    private static var hasAsked = false
 
     let mic = WebMic()
     private let store: SharedStore
     private var mode = ""
     private var levels = AudioLevels()
     private var whisper: (variant: String, transcriber: Transcriber)?
-
-    /// A dictation that iOS ended the keyboard in the middle of (too much memory, most likely) would end it
-    /// again at every try. It turns the experiment off, and the app records as before.
-    static func endedBadly(in store: SharedStore) -> Bool {
-        // Asked once by each keyboard process: what is unfinished later is this process's own dictation.
-        guard !hasAsked else { return false }
-        hasAsked = true
-        guard let mode = store.labAttempt else { return false }
-        store.labAttempt = nil
-        store.labNote = "Turned off: iOS ended the keyboard during \(mode)."
-        store.labMode = ""
-        store.log(.keyboard, "lab: the keyboard was ended during \(mode); the experiment is off")
-        return true
-    }
 
     private init(store: SharedStore) {
         self.store = store
@@ -40,39 +25,50 @@ final class LabDictation: LocalDictation {
 
     /// Loads the model as soon as the keyboard shows, so that the first dictation does not wait for it.
     /// iOS ends a keyboard that has been out of sight for a while, and the next one loads again.
-    func warmUp(mode: String) {
-        guard mode.hasPrefix("whisper:"), whisper == nil, loading == nil else { return }
-        // Marked like a dictation: a model too large for a keyboard would otherwise end every keyboard that shows.
-        if store.labAttempt == nil { store.labAttempt = "loading \(mode)" }
-        Task {
-            _ = try? await self.loadedWhisper(String(mode.dropFirst(8)))
-            if self.store.labAttempt == "loading \(mode)" { self.store.labAttempt = nil }
-        }
+    func warmUp() {
+        guard whisper == nil, loading == nil, Transcriber.isDownloaded(in: store) else { return }
+        Task { _ = try? await self.loadedWhisper(Transcriber.modelName) }
     }
 
     func start(mode: String, onLevels: @escaping (AudioLevels) -> Void, failed: @escaping (String) -> Void) {
+        // One way only: the model the app put on the iPhone.
+        let mode = mode.isEmpty ? "whisper:\(Transcriber.modelName)" : mode
         self.mode = mode
         levels = AudioLevels()
+        let began = Date()
         mic.onLevel = { [weak self] rms in
             guard let self else { return }
+            var rms = rms
+            #if DEBUG
+            // In end-to-end tests the waveform shows the recording that stands in for the microphone.
+            if let heard = Self.testSamples(in: self.store) {
+                let at = Int(Date().timeIntervalSince(began) * 16_000)
+                let piece = at < heard.count ? heard[at..<min(at + 2048, heard.count)] : []
+                rms = piece.isEmpty ? 0 : (piece.reduce(Float(0)) { $0 + $1 * $1 } / Float(piece.count)).squareRoot()
+            }
+            #endif
             self.levels.append(rms: rms, now: Date())
             onLevels(self.levels)
         }
-        mic.onFailure = { [store] in store.labAttempt = nil; failed($0) }
-        store.labAttempt = mode
+        mic.onFailure = failed
         mic.start()
         // Loading takes longer than most people speak, so it starts with the recording.
         if mode.hasPrefix("whisper:") { Task { _ = try? await self.loadedWhisper(String(mode.dropFirst(8))) } }
     }
 
     func cancel() {
-        store.labAttempt = nil
         Task { _ = await mic.stop() }
     }
 
     func finish(_ done: @escaping (String?, String?) -> Void) {
         Task {
-            let samples = await mic.stop()
+            var samples = await mic.stop()
+            #if DEBUG
+            // End-to-end tests replace what the microphone heard with a recording, as long as the keyboard listened.
+            if let heard = Self.testSamples(in: store) {
+                samples = (0..<samples.count).map { $0 < heard.count ? heard[$0] : 0 }
+            }
+            #endif
             let seconds = Double(samples.count) / 16_000
             let peak = samples.reduce(Float(0)) { max($0, abs($1)) }
             let audio = String(format: "%.1f s of audio, peak level %.3f", seconds, peak)
@@ -80,7 +76,6 @@ final class LabDictation: LocalDictation {
             #if DEBUG
             try? samples.withUnsafeBufferPointer { Data(buffer: $0) }.write(to: store.labAudio, options: .atomic)
             #endif
-            defer { store.labAttempt = nil }
             guard samples.count > 4800, peak >= 0.01 else {
                 done(nil, samples.isEmpty ? "No audio reached the keyboard." : "The microphone delivered silence.")
                 return
@@ -96,10 +91,7 @@ final class LabDictation: LocalDictation {
                 done(FillerCleaner.clean(text), nil)
             } catch {
                 store.log(.keyboard, "lab: \(mode) failed after \(String(format: "%.1f", Date().timeIntervalSince(began))) s: \(error)")
-                // What failed once fails again: the next tap goes to the app, as before.
-                store.labNote = "Turned off: \(mode) failed (\(error.localizedDescription))."
-                store.labMode = ""
-                done(nil, "\(error.localizedDescription) The keyboard's own recording is off now; tap again to dictate with the app.")
+                done(nil, error.localizedDescription)
             }
         }
     }
@@ -126,13 +118,27 @@ final class LabDictation: LocalDictation {
 
     private var loading: Task<Transcriber, Error>?
 
+    #if DEBUG
+    private static var testAudio: (path: String, samples: [Float])?
+    private static func testSamples(in store: SharedStore) -> [Float]? {
+        guard let path = store.testAudioFile, !path.isEmpty else { return nil }
+        if let testAudio, testAudio.path == path { return testAudio.samples }
+        guard let file = try? AVAudioFile(forReading: URL(fileURLWithPath: path)), file.processingFormat.sampleRate == 16_000,
+              let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
+              (try? file.read(into: buffer)) != nil, let channel = buffer.floatChannelData?[0] else { return nil }
+        let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
+        testAudio = (path, samples)
+        return samples
+    }
+    #endif
+
     private func loadedWhisper(_ variant: String) async throws -> Transcriber {
         if let whisper, whisper.variant == variant { return whisper.transcriber }
         if let loading { return try await loading.value }
         let store = store
         let task = Task { () throws -> Transcriber in
             let folder = store.labModels.appendingPathComponent(variant, isDirectory: true)
-            guard FileManager.default.fileExists(atPath: folder.path) else { throw LabError("model \(variant) is not in the shared folder; prepare it in the app") }
+            guard FileManager.default.fileExists(atPath: folder.appendingPathComponent("AudioEncoder.mlmodelc").path) else { throw LabError("Open BetterWisper once, so that it can get the speech model.") }
             let began = Date()
             store.log(.keyboard, "lab: loading whisper \(variant); uses \(Memory.footprintMB) MB, may use \(Memory.availableMB) MB more")
             let transcriber = Transcriber()

@@ -25,7 +25,7 @@ final class DeviceE2ETests: E2ECase {
             let opened = startRecording(in: reminders)
             Thread.sleep(forTimeInterval: Self.listenSeconds)
             let peakWhileListening = waveform.stringValue
-            recordButton.tap()
+            tapRecord()
             let stateAfterStop = buttonState
             let stopped = Date()
             var text = ""
@@ -120,7 +120,7 @@ final class DeviceE2ETests: E2ECase {
 
     private func setUpIfNeeded() throws {
         app.launch()
-        if app.buttons["Turn on"].waitForExistence(timeout: 5) || app.buttons["Turn off"].exists {
+        if app.buttons["help-row"].firstMatch.waitForExistence(timeout: 5) {
             E2E.note("already set up, skipping onboarding")
             return
         }
@@ -148,7 +148,7 @@ final class DeviceE2ETests: E2ECase {
         app.activate()
         XCTAssertTrue(app.staticTexts["Speech model ready"].waitForExistence(timeout: 300), "After coming back from Settings the model step is not done")
         app.buttons["Start dictating"].firstMatch.scrollToAndTap(in: app)
-        XCTAssertTrue(app.buttons["Turn on"].waitForExistence(timeout: 5) || app.buttons["Turn off"].exists, "Home did not appear")
+        XCTAssertTrue(app.buttons["help-row"].firstMatch.waitForExistence(timeout: 5), "Home did not appear")
     }
 
     /// On a real iPhone "Open Settings" lands on BetterWisper's own page, which has a Keyboards row

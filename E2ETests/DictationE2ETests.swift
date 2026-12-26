@@ -17,7 +17,7 @@ final class DictationE2ETests: E2ECase {
 
         let first = dictate(in: reminders, field: field)
         assertIsTheSentence(first.text)
-        XCTAssertTrue(first.appOpened, "The very first dictation has to open BetterWisper to turn the microphone on")
+        XCTAssertFalse(first.appOpened, "The very first dictation brought BetterWisper to the front")
     }
 
     /// Once the session is on, dictation keeps working without the app ever coming to the front again.
@@ -52,8 +52,8 @@ final class DictationE2ETests: E2ECase {
         let before = fieldText(field)
 
         // Record then stop at once: nothing to transcribe, and the strip has to say so.
-        recordButton.tap()
-        recordButton.tap()
+        tapRecord()
+        tapRecord()
         waitForButtonState("idle", timeout: 20)
         let reason = statusText
         E2E.note("instant stop -> \"\(reason)\"")
@@ -63,7 +63,7 @@ final class DictationE2ETests: E2ECase {
         // Cancel throws the recording away.
         startRecording(in: reminders)
         speak()
-        cancelButton.tap()
+        tapCancel()
         waitForButtonState("idle", timeout: 6)
         Thread.sleep(forTimeInterval: 4)
         XCTAssertEqual(fieldText(field), before, "A cancelled recording inserted text")
@@ -72,8 +72,8 @@ final class DictationE2ETests: E2ECase {
         // Stop tapped twice quickly: one transcription, one insertion.
         startRecording(in: reminders)
         speak()
-        recordButton.tap()
-        recordButton.tap()
+        tapRecord()
+        tapRecord()
         waitForButtonState("idle", timeout: 60)
         Thread.sleep(forTimeInterval: 3)
         let added = String(fieldText(field).dropFirst(before.count))
@@ -82,52 +82,6 @@ final class DictationE2ETests: E2ECase {
 
         // And the keyboard still works.
         assertIsTheSentence(dictate(in: reminders, field: field).text)
-    }
-
-    /// What happened on the phone: the app stops answering, or is gone, while the keyboard is up.
-    func testKeyboardRecoversWhenAppIsFrozenOrKilled() {
-        let (reminders, field) = focusRemindersField()
-        showStrip(in: reminders)
-        ensureSessionIsOn(in: reminders)
-
-        // (a) The app is frozen for 3 s when record is tapped. It is slow, not dead: the user must stay where they are.
-        E2E.signalApp("STOP")
-        recordButton.tap()
-        Thread.sleep(forTimeInterval: 3)
-        E2E.signalApp("CONT")
-        waitForButtonState("recording", timeout: 10)
-        XCTAssertNotEqual(app.state, .runningForeground, "A 3 s stall made the keyboard throw the user out to BetterWisper")
-
-        // (b) A stop sent while the app is frozen is honored when it wakes.
-        let before = fieldText(field)
-        speak()
-        E2E.signalApp("STOP")
-        recordButton.tap()
-        Thread.sleep(forTimeInterval: 3)
-        E2E.signalApp("CONT")
-        let deadline = Date().addingTimeInterval(60)
-        while fieldText(field) == before, Date() < deadline { usleep(300_000) }
-        assertIsTheSentence(String(fieldText(field).dropFirst(before.count)))
-
-        // A 10 s freeze during a recording: afterwards the keyboard still gets the user to a result or a clear message.
-        startRecording(in: reminders)
-        speak()
-        E2E.signalApp("STOP")
-        recordButton.tap()
-        Thread.sleep(forTimeInterval: 10)
-        E2E.signalApp("CONT")
-        Thread.sleep(forTimeInterval: 3)
-        E2E.note("after 10 s freeze: button=\(buttonState) status=\"\(statusText)\"")
-        if buttonState == "recording" { recordButton.tap() }
-        waitForButtonState("idle", timeout: 60)
-
-        // (c) The app is killed. The next tap opens it and dictation works again.
-        E2E.signalApp("KILL")
-        Thread.sleep(forTimeInterval: 2)
-        let revived = dictate(in: reminders, field: field)
-        assertIsTheSentence(revived.text)
-        XCTAssertTrue(revived.appOpened, "With the app gone, record has to open it")
-        XCTAssertFalse(dictate(in: reminders, field: field).appOpened, "After recovery the next dictation opened the app again")
     }
 
     /// The user finishes the sentence, thinks for half a minute, then taps stop. Silence must not turn into words.
@@ -157,13 +111,13 @@ final class DictationE2ETests: E2ECase {
         XCTAssertEqual(buttonState, "idle")
         XCTAssertFalse(cancelButton.exists, "Cancel is showing while idle")
 
-        recordButton.tap()
+        tapRecord()
         waitForButtonState("recording", timeout: 5)
         XCTAssertTrue(waveform.exists, "No waveform while recording")
         XCTAssertTrue(cancelButton.exists, "No cancel button while recording")
         speak()
 
-        recordButton.tap()
+        tapRecord()
         let tapped = Date()
         let stateAfterStop = buttonState
         let readAfter = Date().timeIntervalSince(tapped)
@@ -183,8 +137,8 @@ final class DictationE2ETests: E2ECase {
 
         // Error path: record, stop at once. Back to idle with a visible reason and nothing inserted.
         let settled = fieldText(field)
-        recordButton.tap()
-        recordButton.tap()
+        tapRecord()
+        tapRecord()
         waitForButtonState("idle", timeout: 20)
         XCTAssertFalse(statusText.isEmpty || statusText == "Tap to dictate", "An empty recording gave no reason")
         XCTAssertEqual(fieldText(field), settled, "An empty recording inserted text")
@@ -287,38 +241,6 @@ final class DictationE2ETests: E2ECase {
         Thread.sleep(forTimeInterval: 3)
         reminders.activate()
         assertIsTheSentence(dictateBlind(in: reminders, field: remindersFieldAfterReturning()))
-    }
-
-    /// The keyboard's last stop belongs to the dictation it ended. It must not end a recording that is
-    /// started in the app later, after the app was closed and opened again.
-    func testRecordingInTheAppIsNotCutByAnOldStop() {
-        let (reminders, field) = focusRemindersField()
-        showStrip(in: reminders)
-        ensureSessionIsOn(in: reminders)
-        assertIsTheSentence(dictate(in: reminders, field: field).text)
-
-        app.terminate()
-        app.launch()
-        let record = app.buttons["Record"].firstMatch
-        // Record is greyed out until the speech model is loaded.
-        let ready = Date().addingTimeInterval(90)
-        while !(record.exists && record.isEnabled), Date() < ready {
-            if !record.exists { app.swipeUp(velocity: .slow) }
-            usleep(500_000)
-        }
-        record.scrollToAndTap(in: app, timeout: 15)
-        let stop = app.buttons["Stop"].firstMatch
-        XCTAssertTrue(stop.waitForExistence(timeout: 15), "Recording did not start")
-        Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
-        XCTAssertTrue(stop.exists, "The recording ended by itself before Stop was tapped")
-        stop.tap()
-        let result = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'meeting'")).firstMatch
-        var swipes = 0
-        while !result.waitForExistence(timeout: swipes == 0 ? 20 : 2), swipes < 6 {
-            app.swipeUp(velocity: .slow)
-            swipes += 1
-        }
-        XCTAssertTrue(result.exists, "The words recorded in the app did not come out")
     }
 
     /// While recording, the bar shows that it listens, not a guess at the words: the guesses were
@@ -529,33 +451,6 @@ final class DictationE2ETests: E2ECase {
         XCTAssertFalse(result.text.containsChinese, "English arrived as Chinese: \(result.text)")
     }
 
-    /// After an update the model takes a while to load. The user can dictate meanwhile: the strip says
-    /// that the model is loading, and the words arrive when it is ready.
-    func testModelStillLoadingDoesNotLoseADictation() {
-        app.terminate()
-        app.launchEnvironment["BW_TEST_MODEL_DELAY"] = "25"
-        app.launch()
-        addTeardownBlock { [app] in app.launchEnvironment["BW_TEST_MODEL_DELAY"] = nil }
-
-        let (reminders, field) = focusRemindersField()
-        showStrip(in: reminders)
-        let before = fieldText(field)
-        startRecording(in: reminders)
-        XCTAssertTrue(statusText.localizedCaseInsensitiveContains("model"), "While recording, the strip does not say the speech model is still loading: \(statusText)")
-        speak()
-        recordButton.tap()
-        Thread.sleep(forTimeInterval: 2)
-        let waiting = statusText + " " + transcribingIndicator.label
-        XCTAssertTrue(waiting.localizedCaseInsensitiveContains("loading"), "After stop, the strip does not say it is waiting for the speech model: \(waiting)")
-        XCTAssertEqual(fieldText(field), before, "Text arrived before the model could have been ready")
-
-        let deadline = Date().addingTimeInterval(60)
-        while fieldText(field) == before, Date() < deadline { usleep(300_000) }
-        assertIsTheSentence(String(fieldText(field).dropFirst(before.count)))
-        waitForButtonState("idle", timeout: 6)
-        XCTAssertFalse(statusText.localizedCaseInsensitiveContains("loading"), "The strip still talks about loading after the model is ready: \(statusText)")
-    }
-
     /// A wrong word can be fixed without leaving the dictation keyboard.
     func testKeyboardDeleteKeyRemovesCharacters() {
         let (reminders, field) = focusRemindersField()
@@ -627,11 +522,6 @@ final class DictationE2ETests: E2ECase {
         app.terminate()
         app.launchEnvironment["BW_TEST_QUIET_FIELD"] = "1"
         app.launch()
-        // The session is turned on here, so that no record tap has to relaunch the app without the field.
-        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
-        if !turnOff.waitForExistence(timeout: 5) { turnOn.tap() }
-        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
-
         // The fields are on the Help page.
         showHelp()
         let quiet = app.descendants(matching: .any).matching(identifier: "quiet-field").firstMatch
@@ -694,198 +584,8 @@ final class DictationE2ETests: E2ECase {
         // While recording, delete and return make room for cancel and the waveform.
         startRecording(in: app)
         XCTAssertFalse(key.exists, "The return key is still there while recording")
-        cancelButton.tap()
+        tapCancel()
         waitForButtonState("idle", timeout: 6)
-    }
-
-    /// The session stays on for as long as the user chose, counted from the last dictation,
-    /// and Home says when it will end. In this test a minute lasts two seconds.
-    func testSessionStaysOnForTheChosenTime() {
-        app.terminate()
-        app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = "2"
-        app.launch()
-        // A teardown block and not `defer`: a failed assertion ends the test without running `defer`.
-        addTeardownBlock { [self] in
-            // Later tests get real minutes and the setting a new user has.
-            app.terminate()
-            app.launchEnvironment["BW_TEST_MINUTE_SECONDS"] = nil
-            app.launch()
-            var isBack = false
-            for _ in 0..<3 where !isBack { isBack = chooseKeepAlive("1 hour") }
-            E2E.note("keep-alive back to 1 hour: \(isBack)")
-        }
-        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
-        let end = app.staticTexts["session-end"].firstMatch
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "Home did not show a session that is off")
-        XCTAssertEqual(keepAlivePicker.stringValue, "1 hour", "A new user's session does not stay on for 1 hour")
-
-        // 15 "minutes": on at first, off once they have passed.
-        // Said here, so that a session that later stays on is not blamed for a choice that was never made.
-        XCTAssertTrue(chooseKeepAlive("15 min"), "15 min was tapped and is not chosen")
-        turnOn.tap()
-        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
-        XCTAssertTrue(end.waitForExistence(timeout: 3), "Home does not say when the session ends")
-        XCTAssertTrue(end.label.localizedCaseInsensitiveContains("turns off at"), "Unexpected: \(end.label)")
-        Thread.sleep(forTimeInterval: 8)
-        XCTAssertTrue(turnOff.exists, "The session ended after 4 of its 15 minutes")
-
-        // A dictation starts the count again.
-        let record = app.buttons["Record"].firstMatch
-        record.scrollToAndTap(in: app)
-        let stop = app.buttons["Stop"].firstMatch
-        XCTAssertTrue(stop.waitForExistence(timeout: 5), "Recording did not start")
-        Thread.sleep(forTimeInterval: E2E.speechSeconds + 0.5)
-        stop.tap()
-        // The list stays where it is: Record is back under the finger, not scrolled away.
-        XCTAssertTrue(record.waitForExistence(timeout: 30), "The dictation did not finish, or the list jumped away from it")
-        XCTAssertTrue(record.isHittable, "The list jumped away from Try it when the dictation ended")
-        let dictated = Date()
-        app.swipeDown()
-        // By now more than 15 minutes have passed since the session was turned on, but not since the dictation.
-        Thread.sleep(forTimeInterval: 20)
-        XCTAssertTrue(turnOff.exists, "The session ended 10 minutes after a dictation although it is set to 15")
-        let deadline = dictated.addingTimeInterval(40)
-        while !turnOn.exists, Date() < deadline { usleep(300_000) }
-        XCTAssertTrue(turnOn.exists, "The session was still on 20 minutes after the last dictation")
-        XCTAssertFalse(end.exists, "Home still says when the session ends although it is off")
-
-        // Until turned off: still on long after 15 minutes would have ended it.
-        XCTAssertTrue(chooseKeepAlive("Always"), "Always was tapped and is not chosen")
-        turnOn.tap()
-        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
-        XCTAssertTrue(end.waitForExistence(timeout: 3) && end.label.localizedCaseInsensitiveContains("until you turn it off"), "Home does not say the session stays on")
-        Thread.sleep(forTimeInterval: 45)
-        XCTAssertTrue(turnOff.exists, "The session ended although it is set to stay on until turned off")
-        turnOff.tap()
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 5), "Turn off did not end the session")
-    }
-
-    /// One step turns the session on from outside the app: the shortcut for the Action Button,
-    /// Back Tap or Siri, and the link it shares with a Shortcuts "Open URL" action.
-    func testSessionTurnsOnFromAShortcut() {
-        app.terminate()
-        app.launch()
-        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
-        if turnOff.waitForExistence(timeout: 5) { turnOff.tap() }
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off to begin with")
-        XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 1)
-
-        XCUIDevice.shared.system.open(SessionLink.turnOn)
-        let open = E2E.springboard.buttons["Open"].firstMatch
-        if open.waitForExistence(timeout: 3) { open.tap() }
-        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10), "The link did not open BetterWisper")
-        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session is not on after the shortcut's link")
-
-        // With the session on, the keyboard records without opening the app.
-        let (reminders, field) = focusRemindersField()
-        showStrip(in: reminders)
-        let before = fieldText(field)
-        XCTAssertFalse(startRecording(in: reminders), "The record tap opened BetterWisper although the shortcut had turned the session on")
-        speak()
-        assertIsTheSentence(stopAndCollect(from: field, before: before).text)
-    }
-
-    /// On an iPhone the microphone can refuse a tap for a moment, while iOS is reconfiguring audio, and
-    /// says so with an exception. That took the app down. It must turn the session on a moment later
-    /// instead, and when the microphone stays unready, say so and stay up.
-    func testMicrophoneNotReadyDoesNotCrashTheApp() {
-        addTeardownBlock { [app] in
-            app.terminate()
-            app.launchEnvironment["BW_TEST_TAP_FAULTS"] = nil
-            app.launch()
-            _ = app.wait(for: .runningForeground, timeout: 10)
-        }
-        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
-
-        // Not ready once: the user notices nothing.
-        app.terminate()
-        app.launchEnvironment["BW_TEST_TAP_FAULTS"] = "1"
-        app.launch()
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off after a launch")
-        turnOn.tap()
-        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on after the microphone was not ready once")
-        XCTAssertEqual(app.state, .runningForeground, "BetterWisper is gone after the microphone was not ready once")
-
-        // Never ready: an error the user can read, and the app is still there.
-        app.terminate()
-        app.launchEnvironment["BW_TEST_TAP_FAULTS"] = "1000"
-        app.launch()
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off after a launch")
-        turnOn.tap()
-        let message = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'microphone was not ready'")).firstMatch
-        XCTAssertTrue(message.waitForExistence(timeout: 15), "No message says that the microphone was not ready")
-        XCTAssertEqual(app.state, .runningForeground, "BetterWisper is gone after the microphone stayed unready")
-        XCTAssertTrue(turnOn.exists, "The session shows as on although the microphone never started")
-    }
-
-    /// On an iPhone the microphone engine can refuse to start with a Core Audio error (-10868) while
-    /// another app is playing audio. The user saw that raw error and the session stayed off. A moment
-    /// later the engine usually starts, so the session must turn on by itself; when it never starts,
-    /// the message must be a sentence a person can act on, without error codes.
-    func testMicrophoneThatCannotStartIsRetriedAndExplained() {
-        addTeardownBlock { [app] in
-            app.terminate()
-            app.launchEnvironment["BW_TEST_START_FAULTS"] = nil
-            app.launch()
-            _ = app.wait(for: .runningForeground, timeout: 10)
-        }
-        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
-        let rawError = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'avfaudio' OR label CONTAINS '10868' OR label CONTAINS[c] 'operation couldn'")).firstMatch
-
-        // Refused once: the user notices nothing.
-        app.terminate()
-        app.launchEnvironment["BW_TEST_START_FAULTS"] = "1"
-        app.launch()
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off after a launch")
-        turnOn.tap()
-        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on after the engine refused to start once")
-        XCTAssertFalse(rawError.exists, "A raw error is shown: \(rawError.label)")
-
-        // Refused every time: a sentence that says what to do, and no error code.
-        app.terminate()
-        app.launchEnvironment["BW_TEST_START_FAULTS"] = "1000"
-        app.launch()
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off after a launch")
-        turnOn.tap()
-        let message = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'microphone could not start'")).firstMatch
-        XCTAssertTrue(message.waitForExistence(timeout: 15), "No message says that the microphone could not start")
-        XCTAssertTrue(message.label.localizedCaseInsensitiveContains("another app"), "The message does not say what to do: \(message.label)")
-        XCTAssertFalse(rawError.exists, "A raw error is shown: \(rawError.label)")
-        XCTAssertTrue(turnOn.exists, "The session shows as on although the microphone never started")
-        XCTAssertEqual(app.state, .runningForeground, "BetterWisper is gone after the microphone could not start")
-    }
-
-    /// While the session is on, iOS shows it as a Live Activity (Lock Screen, Dynamic Island), and
-    /// takes it away when the session is turned off.
-    func testSessionShowsAsALiveActivityWhileItIsOn() {
-        app.terminate()
-        app.launch()
-        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
-        let status = app.staticTexts["session-status"].firstMatch
-        if turnOff.waitForExistence(timeout: 5) { turnOff.tap() }
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off to begin with")
-        XCTAssertEqual(status.stringValue, "", "A Live Activity is shown although the session is off")
-
-        turnOn.tap()
-        XCTAssertTrue(turnOff.waitForExistence(timeout: 10), "The session did not turn on")
-        let shown = Date().addingTimeInterval(5)
-        while status.stringValue.isEmpty, Date() < shown { usleep(200_000) }
-        XCTAssertEqual(status.stringValue, "Shown on the Lock Screen", "No Live Activity for the session that is on")
-
-        // What iOS itself shows of it outside the app.
-        XCUIDevice.shared.press(.home)
-        Thread.sleep(forTimeInterval: 2)
-        let outside = E2E.springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'dictation session' OR label CONTAINS[c] 'BetterWisper' OR identifier CONTAINS[c] 'wisper'"))
-        E2E.note("live activity outside the app: \(outside.allElementsBoundByIndex.prefix(8).map { "\($0.elementType.rawValue):\($0.identifier):\($0.label)" })")
-
-        app.activate()
-        XCTAssertTrue(turnOff.waitForExistence(timeout: 10))
-        turnOff.tap()
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session did not turn off")
-        let gone = Date().addingTimeInterval(5)
-        while !status.stringValue.isEmpty, Date() < gone { usleep(200_000) }
-        XCTAssertEqual(status.stringValue, "", "The Live Activity stayed after the session was turned off")
     }
 
     /// The keys under the bar: an English keyboard for the words that are quicker typed than said.
@@ -1310,7 +1010,7 @@ final class DictationE2ETests: E2ECase {
             XCTAssertFalse(startRecording(in: reminders), "The session was on, yet the app opened")
             Thread.sleep(forTimeInterval: 2.5)
             XCTAssertGreaterThan(whiteShareOfRecordButton(), 0.03, "Recording \(round): no waveform bars are visible in the record button")
-            cancelButton.tap()
+            tapCancel()
             waitForButtonState("idle", timeout: 6)
         }
     }
@@ -1358,7 +1058,7 @@ final class DictationE2ETests: E2ECase {
         var quietAfter: [Double] = []
         func peak() -> Double { Double(waveform.stringValue) ?? -1 }
 
-        recordButton.tap()
+        tapRecord()
         waitForButtonState("recording", timeout: 5)
         let started = Date()
         if E2E.audioMode == "mic" {
@@ -1385,7 +1085,7 @@ final class DictationE2ETests: E2ECase {
         XCTAssertGreaterThan(loudest - floor, 0.2, "The waveform during sound (\(loudest)) is not clearly above silence (\(floor))")
         XCTAssertLessThan(quietAfter.max() ?? 1, loudest - 0.2, "The waveform did not fall back when the sound stopped")
 
-        recordButton.tap()
+        tapRecord()
         XCTAssertTrue(buttonState == "processing" || buttonState == "idle", "After stop the button is \(buttonState)")
         waitForButtonState("idle", timeout: 60)
     }
@@ -1401,14 +1101,6 @@ final class DictationE2ETests: E2ECase {
         }
         XCTAssertTrue(app.buttons["Record"].firstMatch.isHittable, "Home's record button is not on screen")
 
-        // What the Action Button row says.
-        app.buttons["action-button-row"].firstMatch.scrollToAndTap(in: app)
-        let explanation = app.staticTexts["action-button-text"].firstMatch
-        XCTAssertTrue(explanation.waitForExistence(timeout: 5), "The Action Button row explains nothing")
-        XCTAssertTrue(explanation.label.contains("Start dictation session"), "The shortcut is not named: \(explanation.label)")
-        app.buttons["action-button-done"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["help-row"].firstMatch.waitForExistence(timeout: 5), "Home did not come back after the explanation")
-
         showHelp()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "scratch-field").firstMatch.exists, "Help has no field to try the keyboard in")
         for identifier in ["share-diagnostics", "record-typing", "clear-typing"] {
@@ -1422,47 +1114,6 @@ final class DictationE2ETests: E2ECase {
 
         showHome()
         XCTAssertTrue(app.buttons["Record"].firstMatch.waitForExistence(timeout: 5), "Back on Home there is no record button")
-    }
-
-    /// How long the session stays on is chosen from the "Stay ready for" row, and the choice is kept
-    /// when the app is closed.
-    func testKeepAliveChoiceIsKept() {
-        addTeardownBlock { [self] in
-            app.terminate()
-            app.launch()
-            var isBack = false
-            for _ in 0..<3 where !isBack { isBack = chooseKeepAlive("1 hour") }
-            E2E.note("keep-alive back to 1 hour: \(isBack)")
-        }
-        showHome()
-        for title in ["15 min", "Always"] {
-            XCTAssertTrue(chooseKeepAlive(title), "\(title) was tapped and is not chosen")
-            app.terminate()
-            app.launch()
-            XCTAssertTrue(keepAlivePicker.waitForExistence(timeout: 10), "Home did not show")
-            XCTAssertEqual(keepAlivePicker.stringValue, title, "The choice was not kept when the app was closed")
-        }
-    }
-
-    /// The keyboard opens BetterWisper to start the microphone. Whatever page the app was left on, the user
-    /// then sees Home, which says that it is recording and to swipe back.
-    func testRecordingFromTheKeyboardShowsHomeNotHelp() {
-        app.terminate()
-        app.launch()
-        let turnOn = app.buttons["Turn on"].firstMatch, turnOff = app.buttons["Turn off"].firstMatch
-        if turnOff.waitForExistence(timeout: 5) { turnOff.tap() }
-        XCTAssertTrue(turnOn.waitForExistence(timeout: 10), "The session is not off to begin with")
-        showHelp()
-
-        let (reminders, _) = focusRemindersField()
-        showStrip(in: reminders)
-        // Fails by itself when the app opens and does not say "Recording".
-        XCTAssertTrue(startRecording(in: reminders), "The record tap did not open BetterWisper although the session was off")
-        XCTAssertTrue(cancelButton.waitForExistence(timeout: 3), "No cancel button while recording")
-        cancelButton.tap()
-        waitForButtonState("idle", timeout: 6)
-        app.activate()
-        XCTAssertTrue(app.buttons["help-row"].firstMatch.waitForExistence(timeout: 5), "BetterWisper was opened by the keyboard and is not on Home")
     }
 
     // MARK: - Setup
@@ -1496,7 +1147,7 @@ final class DictationE2ETests: E2ECase {
         XCTAssertFalse(app.buttons["Allow"].exists, "After coming back from Settings the microphone step is not done")
         let start = app.buttons["Start dictating"].firstMatch
         start.scrollToAndTap(in: app)
-        XCTAssertTrue(app.buttons["Turn on"].waitForExistence(timeout: 5) || app.buttons["Turn off"].exists, "Home did not appear")
+        XCTAssertTrue(app.buttons["help-row"].firstMatch.waitForExistence(timeout: 5), "Home did not appear")
         XCTAssertTrue(app.buttons["Record"].waitForExistence(timeout: 5))
     }
 

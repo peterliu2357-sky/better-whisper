@@ -36,7 +36,6 @@ final class ScreenshotE2ETests: E2ECase {
         Thread.sleep(forTimeInterval: 1)
         shoot("help")
         showHome()
-        app.buttons["Turn off"].firstMatch.tap()
     }
 
     /// Every screen the device has: on an iPhone Duo only one of them is lit, and which one depends on how it is held.

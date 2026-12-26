@@ -398,6 +398,20 @@ class E2ECase: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
     }
 
+    // MARK: Taps on the strip
+
+    /// Taps where the element is, as a finger does. While the keyboard itself records, a tap sent to one of its
+    /// buttons through the keyboard's process does not arrive on the iPhone Duo simulator.
+    func tapInPlace(_ element: XCUIElement) {
+        var frame = element.frame
+        // The simulator sometimes reports a keyboard's frames at a third of their size, near the top-left corner.
+        if frame.minY <= 200 { frame = CGRect(x: frame.minX * 3, y: frame.minY * 3, width: frame.width * 3, height: frame.height * 3) }
+        guard frame.minY > 200 else { element.tap(); return }
+        E2E.springboard.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+    }
+    func tapRecord() { tapInPlace(recordButton) }
+    func tapCancel() { tapInPlace(cancelButton) }
+
     // MARK: Without looking at the keyboard
 
     /// Where the record button is on screen. The strip sits in the same place in every app.
@@ -484,7 +498,7 @@ class E2ECase: XCTestCase {
     /// Taps record and waits until the strip is recording. Returns whether BetterWisper came to the front on the way.
     @discardableResult
     func startRecording(in host: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) -> Bool {
-        recordButton.tap()
+        tapRecord()
         var appOpened = false
         let deadline = Date().addingTimeInterval(8)
         while Date() < deadline {
@@ -523,7 +537,7 @@ class E2ECase: XCTestCase {
 
     /// Taps stop and waits for new text in the field. Returns what was added and how long it took.
     func stopAndCollect(from field: XCUIElement, before: String, timeout: TimeInterval = 60, file: StaticString = #filePath, line: UInt = #line) -> (text: String, seconds: TimeInterval) {
-        recordButton.tap()
+        tapRecord()
         let stopped = Date()
         let deadline = stopped.addingTimeInterval(timeout)
         while Date() < deadline {
@@ -554,17 +568,12 @@ class E2ECase: XCTestCase {
         XCTAssertTrue(text.containsChinese, "Inserted text has no Chinese: \(text)", file: file, line: line)
     }
 
-    /// Turns the dictation session on without leaving text behind: record, come back if the app opened, cancel.
+    /// There is no session to turn on. Only a recording that a failed test left running is ended.
     func ensureSessionIsOn(in host: XCUIApplication) {
-        // A test that failed halfway can leave a recording running.
         if buttonState == "recording", cancelButton.exists {
-            cancelButton.tap()
+            tapCancel()
             waitForButtonState("idle", timeout: 6)
         }
-        startRecording(in: host)
-        XCTAssertTrue(cancelButton.waitForExistence(timeout: 3), "No cancel button while recording")
-        cancelButton.tap()
-        waitForButtonState("idle", timeout: 6)
     }
 
     func waitForButtonState(_ state: String, timeout: TimeInterval, file: StaticString = #filePath, line: UInt = #line) {

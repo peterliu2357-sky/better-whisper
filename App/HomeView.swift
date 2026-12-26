@@ -5,12 +5,7 @@ import WisperCore
 struct HomeView: View {
     @EnvironmentObject private var engine: DictationEngine
     @EnvironmentObject private var router: HomeRouter
-    @State private var keepAlive = SharedStore.appGroup.keepAlive
     @State private var copiedText: String?
-    @State private var explainsActionButton = false
-    /// While the keyboard records and transcribes by itself, what is about the session is put away.
-    @State private var keyboardIsOnItsOwn = SharedStore.appGroup.keyboardTranscribesByItself
-    @Environment(\.scenePhase) private var scenePhase
     // Read so that the page is laid out again, with fonts of the new size, when the user changes the text size.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -52,10 +47,6 @@ struct HomeView: View {
                 case .help: HelpView()
                 }
             }
-            .sheet(isPresented: $explainsActionButton) { ActionButtonSheet() }
-            // Chosen on Help, or turned off by the keyboard while another app was in front.
-            .onAppear { keyboardIsOnItsOwn = SharedStore.appGroup.keyboardTranscribesByItself }
-            .onChange(of: scenePhase) { keyboardIsOnItsOwn = SharedStore.appGroup.keyboardTranscribesByItself }
         }
         .tint(Theme.text)
     }
@@ -126,7 +117,6 @@ struct HomeView: View {
                 // Said as a sentence; the short capitals are for the eye.
                 .accessibilityLabel(statusText)
                 .accessibilityIdentifier("session-status")
-                .accessibilityValue(engine.liveActivityIsShown ? "Shown on the Lock Screen" : "")
         }
     }
 
@@ -143,10 +133,9 @@ struct HomeView: View {
             switch engine.state {
             case .recording:
                 heading("Listening…").accessibilityIdentifier("try-it-text")
-                secondaryLine("Swipe back to the app you were typing in.")
             case .transcribing:
                 heading("Transcribing…").accessibilityIdentifier("try-it-text")
-            case .asleep, .warm:
+            case .idle:
                 if engine.lastText.isEmpty {
                     heading("Say it.\nIt's typed.").accessibilityIdentifier("try-it-text")
                     secondaryLine("Works in every app, from the keyboard. Nothing leaves this iPhone.")
@@ -214,74 +203,6 @@ struct HomeView: View {
 
     private var rows: some View {
         VStack(spacing: 0) {
-            ThemeRule()
-            if keyboardIsOnItsOwn {
-                Text("The keyboard records by itself. There is no session to turn on.")
-                    .font(Theme.font(14, relativeTo: .footnote))
-                    .foregroundStyle(Theme.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, 14)
-                    .accessibilityIdentifier("keyboard-on-its-own")
-                // A session from before the keyboard was on its own still holds the microphone.
-                if engine.state == .warm {
-                    HStack(spacing: 12) {
-                        Text("A session from before is still on.")
-                            .font(Theme.font(14, relativeTo: .footnote))
-                            .foregroundStyle(Theme.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        outlined("Turn off") { engine.sleep() }
-                    }
-                    .padding(.bottom, 14)
-                }
-            } else {
-                Menu {
-                    Picker("Stay ready for", selection: $keepAlive) {
-                        ForEach(KeepAlive.allCases, id: \.self) { Text($0.choiceTitle).tag($0) }
-                    }
-                } label: {
-                    ThemeRow(title: "Stay ready for", value: keepAlive.choiceTitle, symbol: "chevron.up.chevron.down")
-                }
-                .accessibilityLabel("Stay ready for")
-                .accessibilityValue(keepAlive.choiceTitle)
-                .accessibilityIdentifier("keep-alive-picker")
-                .onChange(of: keepAlive) { SharedStore.appGroup.keepAlive = keepAlive }
-
-                // Beside each other, or with very large text one under the other.
-                let line = dynamicTypeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-                line {
-                    if engine.state != .asleep {
-                        Text(sessionEndText)
-                            .font(Theme.font(14, relativeTo: .footnote))
-                            .foregroundStyle(Theme.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityIdentifier("session-end")
-                    } else {
-                        Text("The session is off.")
-                            .font(Theme.font(14, relativeTo: .footnote))
-                            .foregroundStyle(Theme.secondary)
-                    }
-                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                    if engine.state == .asleep {
-                        outlined("Turn on") { Task { await engine.wake() } }
-                    } else if engine.state == .warm {
-                        outlined("Turn off") { engine.sleep() }
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 14)
-
-                ThemeRule()
-                Button { explainsActionButton = true } label: {
-                    ThemeRow(title: "Action Button", value: "Shortcut", symbol: "chevron.right")
-                }
-                .buttonStyle(DimWhenPressed())
-                .accessibilityIdentifier("action-button-row")
-
-            }
-
             // History and Dictionary go here, each a row like its neighbours.
 
             ThemeRule()
@@ -333,22 +254,11 @@ struct HomeView: View {
         if engine.state == .recording {
             engine.stopRecording()
         } else {
-            Task {
-                await engine.wake()
-                engine.startRecording(forKeyboard: false)
-            }
+            Task { await engine.startRecording() }
         }
     }
 
     // MARK: What it says
-
-    private var sessionEndText: String {
-        // Depends on `keepAlive` and `engine.lastUse`, so it follows both.
-        guard let end = keepAlive.sessionEnd(after: engine.lastUse, minute: DictationEngine.minute) else {
-            return "Stays on until you turn it off."
-        }
-        return "Turns off at \(end.formatted(date: .omitted, time: .shortened)) unless you dictate before then."
-    }
 
     private var isLoadingModel: Bool {
         if case .downloading = engine.modelState, engine.state != .recording { return true }
@@ -358,9 +268,9 @@ struct HomeView: View {
     /// For VoiceOver, and for the tests.
     private var statusText: String {
         if isLoadingModel { return "Loading the speech model…" }
+        if case .failed = engine.modelState { return "The speech model could not be loaded" }
         switch engine.state {
-        case .asleep: return keyboardIsOnItsOwn ? "The keyboard records by itself" : "Off"
-        case .warm: return "On, ready for the keyboard"
+        case .idle: return engine.modelState == .ready ? "Ready. The keyboard records by itself" : "Not ready yet"
         case .recording: return "Recording"
         case .transcribing: return "Transcribing"
         }
@@ -369,11 +279,9 @@ struct HomeView: View {
     /// For the eye.
     private var statusLabel: String {
         if isLoadingModel { return "LOADING MODEL" }
+        if case .failed = engine.modelState { return "MODEL FAILED" }
         switch engine.state {
-        case .asleep: return keyboardIsOnItsOwn ? "KEYBOARD READY" : "OFF"
-        case .warm:
-            guard let end = keepAlive.sessionEnd(after: engine.lastUse, minute: DictationEngine.minute) else { return "READY" }
-            return "READY · UNTIL \(end.formatted(date: .omitted, time: .shortened))".uppercased()
+        case .idle: return engine.modelState == .ready ? "READY" : "NOT READY"
         case .recording: return "RECORDING"
         case .transcribing: return "TRANSCRIBING"
         }
@@ -382,8 +290,7 @@ struct HomeView: View {
     private var statusColor: Color {
         if isLoadingModel { return Theme.secondary }
         switch engine.state {
-        case .asleep: return Theme.secondary
-        case .warm: return Theme.ready
+        case .idle: return engine.modelState == .ready ? Theme.ready : Theme.secondary
         case .recording, .transcribing: return Theme.accent
         }
     }
@@ -391,8 +298,8 @@ struct HomeView: View {
     private var statusTextColor: Color {
         if isLoadingModel { return Theme.secondary }
         switch engine.state {
-        case .asleep, .transcribing: return Theme.secondary
-        case .warm: return Theme.ready
+        case .transcribing: return Theme.secondary
+        case .idle: return engine.modelState == .ready ? Theme.ready : Theme.secondary
         case .recording: return Theme.accentText
         }
     }
@@ -446,42 +353,5 @@ struct ThemeRow: View {
 struct DimWhenPressed: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.55 : 1)
-    }
-}
-
-/// What the "Start dictation session" shortcut is for, and where to put it.
-private struct ActionButtonSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    ThemeLabel("Action Button")
-                    Spacer()
-                    Button { dismiss() } label: { ThemeLabel("Done", color: Theme.text).frame(minWidth: 44, minHeight: 44, alignment: .trailing) }
-                        .accessibilityLabel("Done")
-                        .accessibilityIdentifier("action-button-done")
-                }
-                Text("Turn the session on without looking for the app.")
-                    .font(Theme.font(28, .semibold, relativeTo: .title1))
-                    .tracking(-0.6)
-                    .foregroundStyle(Theme.text)
-                    .fixedSize(horizontal: false, vertical: true)
-                Group {
-                    Text("Add the shortcut \"Start dictation session\" to the Action Button or Back Tap. While the session is on, the keyboard can record from any app.")
-                        .accessibilityIdentifier("action-button-text")
-                    Text("Action Button: Settings → Action Button → Shortcut, then choose BetterWisper.")
-                    Text("Back Tap: Settings → Accessibility → Touch → Back Tap, then choose the shortcut.")
-                }
-                .font(Theme.font(17))
-                .foregroundStyle(Theme.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(22)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .background(Theme.ground.ignoresSafeArea())
-        .presentationDetents([.medium, .large])
     }
 }

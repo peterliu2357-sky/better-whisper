@@ -147,16 +147,10 @@ extension SharedStore {
         nonmutating set { write(newValue, File.labNote) }
     }
 
-    /// Whether the keyboard, as it is set now, turns speech into text with nothing asked of the app.
-    /// Then nobody needs a session: the app has no reason to stay ready.
-    public var keyboardTranscribesByItself: Bool {
-        let parts = labMode.split(separator: ":", maxSplits: 1).map(String.init)
-        guard parts.count == 2 else { return false }
-        switch parts[0] {
-        case "sf", "analyzer": return true
-        case "whisper": return FileManager.default.fileExists(atPath: labModels.appendingPathComponent(parts[1]).appendingPathComponent("AudioEncoder.mlmodelc").path)
-        default: return false
-        }
+    /// A recording that stands in for the microphone in end-to-end tests, for the keyboard as for the app.
+    public var testAudioFile: String? {
+        get { read("test-audio.json") }
+        nonmutating set { write(newValue, "test-audio.json") }
     }
 
     /// Where the app puts the models the keyboard may load.

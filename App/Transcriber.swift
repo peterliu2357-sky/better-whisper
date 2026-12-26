@@ -7,7 +7,8 @@ actor Transcriber {
     #if targetEnvironment(simulator)
     static let modelName = "tiny"
     #else
-    static let modelName = "large-v3-v20240930_626MB"
+    // The largest that is known to fit in a keyboard, which iOS ends at about 176 MB: it took 91 MB on the iPhone Duo.
+    static let modelName = "small_216MB"
     #endif
 
     /// Whisper follows the style of its prompt: mixed script, Simplified characters, punctuation.
@@ -19,12 +20,28 @@ actor Transcriber {
 
     var isReady: Bool { kit != nil }
 
+    /// Where the model lies for the app and the keyboard alike.
+    static func folder(in store: SharedStore) -> URL { store.labModels.appendingPathComponent(modelName, isDirectory: true) }
+    static func isDownloaded(in store: SharedStore) -> Bool {
+        FileManager.default.fileExists(atPath: folder(in: store).appendingPathComponent("AudioEncoder.mlmodelc").path)
+    }
+
+    /// Downloads the model if it is not on the iPhone yet, puts it where the keyboard can load it too, and loads it.
     func prepare(onDownloadProgress: @escaping @Sendable (Double) -> Void) async throws {
         guard kit == nil else { return }
-        let folder = try await WhisperKit.download(variant: Self.modelName) { progress in
-            onDownloadProgress(progress.fractionCompleted)
+        let store = SharedStore.appGroup
+        let target = Self.folder(in: store)
+        if !Self.isDownloaded(in: store) {
+            let downloaded = try await WhisperKit.download(variant: Self.modelName) { progress in
+                onDownloadProgress(progress.fractionCompleted)
+            }
+            try FileManager.default.createDirectory(at: store.labModels, withIntermediateDirectories: true)
+            try? FileManager.default.removeItem(at: target)
+            try FileManager.default.copyItem(at: downloaded, to: target)
+            // The keyboard's copy is the one that is used.
+            try? FileManager.default.removeItem(at: downloaded)
         }
-        try await prepare(folder: folder)
+        try await prepare(folder: target)
     }
 
     /// Loads a model that is already on the iPhone.

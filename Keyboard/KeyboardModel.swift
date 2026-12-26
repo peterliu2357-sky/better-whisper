@@ -104,6 +104,7 @@ final class KeyboardModel: ObservableObject {
     var local: LocalDictation?
     /// A dictation the keyboard is recording or transcribing by itself.
     @Published private(set) var localIsBusy = false
+    var recordsByItself: Bool { local != nil }
 
     private let instanceID = UUID()
     private var deleteRepeat: Timer?
@@ -560,9 +561,9 @@ final class KeyboardModel: ObservableObject {
         claimTheScreen(on: store)
         let now = Date()
         notice = nil
-        let mode = store.labMode
-        if localIsBusy || (!mode.isEmpty && local != nil && store.status.phase == .idle) {
-            localTapped(mode: mode, on: store, now: now)
+        // The keyboard records and transcribes by itself. Nothing is asked of the app.
+        if local != nil {
+            localTapped(mode: "", on: store, now: now)
             return
         }
         let phase = store.status.phase
@@ -609,13 +610,12 @@ final class KeyboardModel: ObservableObject {
             store.log(.keyboard, "lab: tap record, mode \(mode)")
             local.start(mode: mode, onLevels: { [weak self] in self?.levels = $0 }) { [weak self] problem in
                 guard let self else { return }
-                // The web page could not have the microphone: the app can, as before.
-                store.log(.keyboard, "lab: recording failed (\(problem)), opening the app instead")
+                store.log(.keyboard, "lab: recording failed (\(problem))")
                 self.local?.cancel()
                 self.localIsBusy = false
                 self.status.phase = .idle
                 self.levels = AudioLevels()
-                self.send(.start, on: store, now: Date(), appWasListening: false)
+                self.notice = "The microphone could not start (\(problem)). Check that BetterWisper may use the microphone, then try again."
             }
         case .recording:
             store.log(.keyboard, "lab: tap stop")
@@ -644,13 +644,13 @@ final class KeyboardModel: ObservableObject {
 
     private func refresh() {
         guard let store else { return }
-        // A dictation the keyboard is making itself is not in what the app says.
-        guard !localIsBusy else { return }
+        if store.recordsKeyStrokes != (recorder != nil) { recorder = recorder == nil ? StrokeRecorder(store: store) : nil }
+        // A keyboard that records by itself has its own state. What the app says is about the app.
+        guard local == nil else { return }
         let now = Date()
         // Only what is different is announced: the bar draws itself again each time.
         let latest = store.status
         if status != latest { status = latest }
-        if store.recordsKeyStrokes != (recorder != nil) { recorder = recorder == nil ? StrokeRecorder(store: store) : nil }
         pollLevels(status.phase == .recording)
         if let since = presumedDeadSince, let heartbeat = store.heartbeat, heartbeat > since {
             // It was only stalled. What it says counts again.

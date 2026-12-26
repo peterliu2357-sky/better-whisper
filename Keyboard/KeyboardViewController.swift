@@ -274,15 +274,14 @@ final class KeyboardViewController: UIInputViewController {
         model.fieldChanged()
     }
 
-    /// The experiment's recorder is only made while the experiment is switched on in the app.
+    /// The keyboard records and transcribes by itself. Reaching the microphone needs Full Access.
     private func prepareLab() {
-        guard hasFullAccess, !SharedStore.appGroup.labMode.isEmpty else { return }
-        guard !LabDictation.endedBadly(in: .appGroup) else { return }
+        guard hasFullAccess else { return }
         let lab = LabDictation.shared
         // The page that records lives in the view that is on the screen.
         if lab.mic.view.superview !== view { view.addSubview(lab.mic.view) }
         if model.local == nil { model.local = lab }
-        lab.warmUp(mode: SharedStore.appGroup.labMode)
+        lab.warmUp()
     }
 
     /// A field can ask for a return key that is off while it is empty.

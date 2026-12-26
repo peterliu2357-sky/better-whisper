@@ -34,16 +34,17 @@ struct HelpView: View {
                     }
                 }
 
-                section("Dictation session") {
+                section("Dictation") {
                     if case .downloading = engine.modelState {
-                        note("The first load after installing or updating can take a couple of minutes; after that it takes seconds. You can switch to another app and dictate meanwhile: your words are inserted as soon as the model is ready.")
+                        note("Getting the speech model the first time takes a minute or two. Keep BetterWisper open until this page says it is ready; the keyboard can dictate from then on.")
                             .accessibilityIdentifier("model-loading-note")
                     }
-                    if SharedStore.appGroup.keyboardTranscribesByItself {
-                        note("The keyboard records by itself now, so there is no session to turn on. If that is turned off, here or by the keyboard after something went wrong, the session and its settings come back on the home page.")
-                            .accessibilityIdentifier("no-session-note")
-                    } else {
-                    note("To turn the session on without looking for the app, add the shortcut \"Start dictation session\" to the Action Button or Back Tap. While the session is on, the keyboard can record from any app. Choose how long it stays on after your last dictation. Staying on longer uses more battery, and iOS shows the microphone indicator the whole time.")
+                    note("The keyboard records and turns your speech into text by itself, in whatever app you are typing. BetterWisper does not have to be open. It needs Full Access for the keyboard, and the microphone allowed for BetterWisper.")
+                        .accessibilityIdentifier("how-it-works-note")
+                    if case .failed(let problem) = engine.modelState {
+                        note("The speech model could not be loaded: \(problem)")
+                        Button("Try again") { Task { await engine.loadModel() } }
+                            .accessibilityIdentifier("model-retry")
                     }
                 }
 
@@ -57,8 +58,6 @@ struct HelpView: View {
                     note("If dictation misbehaves, send this log. It lists what the app and the keyboard did, with no audio and no transcribed text. While typing is recorded (the switch below), it also has the keys you typed.")
                         .padding(.top, 10)
                 }
-
-                section("Experiment") { LabSection() }
 
                 section("Typing") {
                     Toggle(isOn: $recordsKeyStrokes) {
