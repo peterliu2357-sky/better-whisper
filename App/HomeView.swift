@@ -8,6 +8,7 @@ struct HomeView: View {
     @State private var copiedText: String?
     // Read so that the page is laid out again, with fonts of the new size, when the user changes the text size.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.scenePhase) private var scenePhase
 
     /// From this width on there are two columns: the unfolded iPhone Duo.
     private static let wideWidth: CGFloat = 600
@@ -22,6 +23,7 @@ struct HomeView: View {
                         Group {
                             if isWide { wide } else { narrow }
                         }
+                        .onChange(of: scenePhase) { if scenePhase == .active { engine.takeLastFromKeyboard() } }
                         .padding(.horizontal, 22)
                         .padding(.top, 14)
                         .padding(.bottom, isWide ? 18 : 8)

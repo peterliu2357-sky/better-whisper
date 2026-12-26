@@ -254,8 +254,16 @@ final class DictationEngine: ObservableObject {
         publish()
     }
 
+    /// The keyboard dictates by itself and leaves its last dictation in the shared store.
+    func takeLastFromKeyboard() {
+        guard let stored = store.status.lastResult, stored.createdAt > (lastResult?.createdAt ?? .distantPast) else { return }
+        lastResult = stored
+        lastText = stored.text
+    }
+
     /// Keeps the last dictation where the next launch finds it.
     private func publish() {
+        takeLastFromKeyboard()
         store.status = DictationStatus(phase: .idle, lastResult: lastResult, errorMessage: nil, acknowledgedCommandID: nil, modelIsLoading: nil)
     }
 }

@@ -14,6 +14,8 @@ final class WebMic: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
     private var pageIsLoaded = false
     private var startIsWanted = false
     private var askedAt = Date()
+    private let madeAt = Date()
+    private var patience: Task<Void, Never>?
 
     /// The loudness (RMS) of each piece of sound as it arrives.
     var onLevel: (Float) -> Void = { _ in }
@@ -44,7 +46,20 @@ final class WebMic: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
         samples.removeAll(keepingCapacity: true)
         askedAt = Date()
         startIsWanted = true
-        guard pageIsLoaded else { return }
+        // A page that never answers is not left to look like a recording.
+        patience?.cancel()
+        patience = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(6))
+            guard !Task.isCancelled, let self else { return }
+            self.log("web mic: no answer in 6 s, the page is loaded again")
+            self.startIsWanted = false
+            self.heartbeat?.invalidate()
+            self.heartbeat = nil
+            self.pageIsLoaded = false
+            self.view.loadHTMLString(Self.page, baseURL: URL(string: "https://betterwisper.invalid/"))
+            self.onFailure("the microphone did not answer")
+        }
+        guard pageIsLoaded else { log("web mic: start waits for the page"); return }
         begin()
     }
 
@@ -64,10 +79,11 @@ final class WebMic: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
     /// Lets go of the microphone and gives what was recorded, at 16 kHz.
     func stop() async -> [Float] {
         startIsWanted = false
+        patience?.cancel()
         heartbeat?.invalidate()
         heartbeat = nil
         // Waits for the page, so the last piece of sound it had is in.
-        _ = try? await view.evaluateJavaScript("stop('asked')")
+        if pageIsLoaded { _ = try? await view.evaluateJavaScript("stop('asked')") }
         let recorded = samples
         samples = []
         return rate == 16_000 ? recorded : Self.resample(recorded, from: rate)
@@ -83,6 +99,7 @@ final class WebMic: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
             let power = piece.reduce(Float(0)) { $0 + $1 * $1 }
             onLevel(piece.isEmpty ? 0 : (power / Float(piece.count)).squareRoot())
         case "started":
+            patience?.cancel()
             rate = body["rate"] as? Double ?? 16_000
             let took = Date().timeIntervalSince(askedAt)
             log("web mic started after \(String(format: "%.2f", took)) s, \(Int(rate)) Hz, \(body["info"] as? String ?? "")")
@@ -91,9 +108,12 @@ final class WebMic: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
             log("web mic stopped: \(body["why"] as? String ?? "")")
             if body["why"] as? String != "asked" { onFailure(body["why"] as? String ?? "stopped") }
         case "error":
+            patience?.cancel()
             heartbeat?.invalidate()
             heartbeat = nil
             onFailure(body["m"] as? String ?? "unknown")
+        case "note":
+            log("web mic page: \(body["m"] as? String ?? "")")
         default:
             break
         }
@@ -101,7 +121,16 @@ final class WebMic: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pageIsLoaded = true
+        log("web mic: page ready \(String(format: "%.1f", Date().timeIntervalSince(madeAt))) s after it was made")
         if startIsWanted { begin() }
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        log("web mic: page failed: \(error.localizedDescription)")
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        log("web mic: page failed to load: \(error.localizedDescription)")
     }
 
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor (WKPermissionDecision) -> Void) {
@@ -128,7 +157,7 @@ final class WebMic: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
 
     private static let page = """
     <!doctype html><html><body><script>
-    let ctx, stream, node, source, lastBeat = 0, watchdog;
+    let ctx, stream, node, source, lastBeat = 0, watchdog, turn = 0;
     const post = m => webkit.messageHandlers.mic.postMessage(m);
     function b64(f) {
       const u = new Uint8Array(f.buffer, f.byteOffset, f.byteLength); let s = '';
@@ -136,13 +165,19 @@ final class WebMic: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
       return btoa(s);
     }
     async function start() {
+      // A stop that comes while the microphone is still being opened ends this start: `turn` has moved on.
+      if (stream) stop('started again');
+      const mine = ++turn;
       try {
         if (!navigator.mediaDevices) throw new Error('no mediaDevices (not a secure page?)');
         // Says what the sound is for before asking, so iOS does not have to guess and switch twice.
         try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+        const got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+        if (mine !== turn) { got.getTracks().forEach(t => t.stop()); return; }
+        stream = got;
         try { ctx = new AudioContext({ sampleRate: 16000 }); } catch (e) { ctx = new AudioContext(); }
         await ctx.resume();
+        if (mine !== turn) { stop('overtaken'); return; }
         source = ctx.createMediaStreamSource(stream);
         node = ctx.createScriptProcessor(2048, 1, 1);
         node.onaudioprocess = e => post({ k: 'pcm', d: b64(new Float32Array(e.inputBuffer.getChannelData(0))) });
@@ -153,10 +188,11 @@ final class WebMic: NSObject, WKScriptMessageHandler, WKUIDelegate, WKNavigation
         const track = stream.getAudioTracks()[0];
         track.onended = () => stop('track ended');
         post({ k: 'started', rate: ctx.sampleRate, info: ctx.state + ' ' + JSON.stringify(track.getSettings()) });
-      } catch (e) { post({ k: 'error', m: String(e && e.name) + ': ' + String(e && e.message) }); }
+      } catch (e) { if (mine !== turn) return; post({ k: 'error', m: String(e && e.name) + ': ' + String(e && e.message) }); }
     }
     function stop(why) {
-      if (!stream) return 'idle';
+      turn++;
+      if (!stream) { try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {} return 'idle'; }
       clearInterval(watchdog);
       try { node.disconnect(); source.disconnect(); } catch (e) {}
       stream.getTracks().forEach(t => { t.onended = null; t.stop(); });

@@ -104,7 +104,10 @@ final class KeyboardModel: ObservableObject {
     var local: LocalDictation?
     /// A dictation the keyboard is recording or transcribing by itself.
     @Published private(set) var localIsBusy = false
-    var recordsByItself: Bool { local != nil }
+    var recordsByItself: Bool { local != nil || prepareLocal != nil }
+    /// Sets up `local`. The page that records costs a keyboard that has just come up a moment, so it is made
+    /// a little after the keys are there, or at the first tap on record if that comes sooner.
+    var prepareLocal: (() -> Void)?
 
     private let instanceID = UUID()
     private var deleteRepeat: Timer?
@@ -562,6 +565,7 @@ final class KeyboardModel: ObservableObject {
         let now = Date()
         notice = nil
         // The keyboard records and transcribes by itself. Nothing is asked of the app.
+        if local == nil { prepareLocal?() }
         if local != nil {
             localTapped(mode: "", on: store, now: now)
             return
@@ -629,6 +633,8 @@ final class KeyboardModel: ObservableObject {
                 self.stoppedAt = nil
                 if let text, !text.isEmpty {
                     self.insertText(text)
+                    // The app shows the last dictation, to be copied when it did not land where it was meant to.
+                    store.status = DictationStatus(phase: .idle, lastResult: DictationResult(text: text, createdAt: Date(), isForKeyboard: false))
                     self.corrected = nil
                     self.undoable = nil
                     self.typed = nil
@@ -646,7 +652,7 @@ final class KeyboardModel: ObservableObject {
         guard let store else { return }
         if store.recordsKeyStrokes != (recorder != nil) { recorder = recorder == nil ? StrokeRecorder(store: store) : nil }
         // A keyboard that records by itself has its own state. What the app says is about the app.
-        guard local == nil else { return }
+        guard !recordsByItself else { return }
         let now = Date()
         // Only what is different is announced: the bar draws itself again each time.
         let latest = store.status

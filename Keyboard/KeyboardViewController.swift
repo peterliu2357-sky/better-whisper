@@ -277,11 +277,16 @@ final class KeyboardViewController: UIInputViewController {
     /// The keyboard records and transcribes by itself. Reaching the microphone needs Full Access.
     private func prepareLab() {
         guard hasFullAccess else { return }
-        let lab = LabDictation.shared
-        // The page that records lives in the view that is on the screen.
-        if lab.mic.view.superview !== view { view.addSubview(lab.mic.view) }
-        if model.local == nil { model.local = lab }
-        lab.warmUp()
+        model.prepareLocal = { [weak self] in
+            guard let self else { return }
+            let lab = LabDictation.shared
+            // The page that records lives in the view that is on the screen.
+            if lab.mic.view.superview !== self.view { self.view.addSubview(lab.mic.view) }
+            if self.model.local == nil { self.model.local = lab }
+            lab.warmUp()
+        }
+        // The keys come first: a keyboard that has just come up types before it gets ready to listen.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.model.prepareLocal?() }
     }
 
     /// A field can ask for a return key that is off while it is empty.

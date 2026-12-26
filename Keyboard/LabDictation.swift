@@ -27,7 +27,12 @@ final class LabDictation: LocalDictation {
     /// iOS ends a keyboard that has been out of sight for a while, and the next one loads again.
     func warmUp() {
         guard whisper == nil, loading == nil, Transcriber.isDownloaded(in: store) else { return }
-        Task { _ = try? await self.loadedWhisper(Transcriber.modelName) }
+        // A moment later: the first keys of a keyboard that has just come up are not to wait behind the model.
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard self.whisper == nil, self.loading == nil else { return }
+            _ = try? await self.loadedWhisper(Transcriber.modelName)
+        }
     }
 
     func start(mode: String, onLevels: @escaping (AudioLevels) -> Void, failed: @escaping (String) -> Void) {
