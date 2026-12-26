@@ -76,4 +76,40 @@ final class InKeyboardE2ETests: E2ECase {
             }
         }
     }
+
+    /// While the keyboard turns speech into text by itself, nobody needs a session, and what is about the
+    /// session leaves the home page. It is back as soon as the keyboard is not on its own any more.
+    func testSessionControlsLeaveWhileTheKeyboardIsOnItsOwn() {
+        addTeardownBlock { [app] in
+            app.terminate()
+            app.launchEnvironment["BW_LAB_MODE"] = ""
+            app.launch()
+            app.launchEnvironment["BW_LAB_MODE"] = nil
+        }
+        let picker = app.descendants(matching: .any).matching(identifier: "keep-alive-picker").firstMatch
+        let shortcut = app.buttons["action-button-row"].firstMatch
+        let note = app.staticTexts["keyboard-on-its-own"].firstMatch
+
+        // Apple's recognizer needs no model of ours, so this way is ready as soon as it is chosen.
+        app.terminate()
+        app.launchEnvironment["BW_LAB_MODE"] = "sf:zh-CN"
+        app.launch()
+        showHome()
+        XCTAssertTrue(note.waitForExistence(timeout: 5), "Home does not say that the keyboard records by itself")
+        XCTAssertFalse(picker.exists, "\"Stay ready for\" is on Home while the keyboard is on its own")
+        XCTAssertFalse(shortcut.exists, "The Action Button row is on Home while the keyboard is on its own")
+        XCTAssertFalse(app.buttons["Turn on"].exists, "The session can be turned on while the keyboard is on its own")
+        XCTAssertTrue(app.buttons["help-row"].firstMatch.exists, "Help left Home with the session")
+
+        // Only recording is not dictation: the app still makes the text, and needs its session.
+        for mode in ["record", ""] {
+            app.terminate()
+            app.launchEnvironment["BW_LAB_MODE"] = mode
+            app.launch()
+            showHome()
+            XCTAssertTrue(picker.waitForExistence(timeout: 5), "\"Stay ready for\" did not come back with the experiment at \"\(mode)\"")
+            XCTAssertTrue(shortcut.exists, "The Action Button row did not come back with the experiment at \"\(mode)\"")
+            XCTAssertFalse(note.exists, "Home still says the keyboard records by itself with the experiment at \"\(mode)\"")
+        }
+    }
 }

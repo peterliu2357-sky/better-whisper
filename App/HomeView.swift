@@ -8,6 +8,9 @@ struct HomeView: View {
     @State private var keepAlive = SharedStore.appGroup.keepAlive
     @State private var copiedText: String?
     @State private var explainsActionButton = false
+    /// While the keyboard records and transcribes by itself, what is about the session is put away.
+    @State private var keyboardIsOnItsOwn = SharedStore.appGroup.keyboardTranscribesByItself
+    @Environment(\.scenePhase) private var scenePhase
     // Read so that the page is laid out again, with fonts of the new size, when the user changes the text size.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -50,6 +53,9 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $explainsActionButton) { ActionButtonSheet() }
+            // Chosen on Help, or turned off by the keyboard while another app was in front.
+            .onAppear { keyboardIsOnItsOwn = SharedStore.appGroup.keyboardTranscribesByItself }
+            .onChange(of: scenePhase) { keyboardIsOnItsOwn = SharedStore.appGroup.keyboardTranscribesByItself }
         }
         .tint(Theme.text)
     }
@@ -209,49 +215,72 @@ struct HomeView: View {
     private var rows: some View {
         VStack(spacing: 0) {
             ThemeRule()
-            Menu {
-                Picker("Stay ready for", selection: $keepAlive) {
-                    ForEach(KeepAlive.allCases, id: \.self) { Text($0.choiceTitle).tag($0) }
+            if keyboardIsOnItsOwn {
+                Text("The keyboard records by itself. There is no session to turn on.")
+                    .font(Theme.font(14, relativeTo: .footnote))
+                    .foregroundStyle(Theme.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 14)
+                    .accessibilityIdentifier("keyboard-on-its-own")
+                // A session from before the keyboard was on its own still holds the microphone.
+                if engine.state == .warm {
+                    HStack(spacing: 12) {
+                        Text("A session from before is still on.")
+                            .font(Theme.font(14, relativeTo: .footnote))
+                            .foregroundStyle(Theme.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        outlined("Turn off") { engine.sleep() }
+                    }
+                    .padding(.bottom, 14)
                 }
-            } label: {
-                ThemeRow(title: "Stay ready for", value: keepAlive.choiceTitle, symbol: "chevron.up.chevron.down")
-            }
-            .accessibilityLabel("Stay ready for")
-            .accessibilityValue(keepAlive.choiceTitle)
-            .accessibilityIdentifier("keep-alive-picker")
-            .onChange(of: keepAlive) { SharedStore.appGroup.keepAlive = keepAlive }
+            } else {
+                Menu {
+                    Picker("Stay ready for", selection: $keepAlive) {
+                        ForEach(KeepAlive.allCases, id: \.self) { Text($0.choiceTitle).tag($0) }
+                    }
+                } label: {
+                    ThemeRow(title: "Stay ready for", value: keepAlive.choiceTitle, symbol: "chevron.up.chevron.down")
+                }
+                .accessibilityLabel("Stay ready for")
+                .accessibilityValue(keepAlive.choiceTitle)
+                .accessibilityIdentifier("keep-alive-picker")
+                .onChange(of: keepAlive) { SharedStore.appGroup.keepAlive = keepAlive }
 
-            // Beside each other, or with very large text one under the other.
-            let line = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-            line {
-                if engine.state != .asleep {
-                    Text(sessionEndText)
-                        .font(Theme.font(14, relativeTo: .footnote))
-                        .foregroundStyle(Theme.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("session-end")
-                } else {
-                    Text("The session is off.")
-                        .font(Theme.font(14, relativeTo: .footnote))
-                        .foregroundStyle(Theme.secondary)
+                // Beside each other, or with very large text one under the other.
+                let line = dynamicTypeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+                line {
+                    if engine.state != .asleep {
+                        Text(sessionEndText)
+                            .font(Theme.font(14, relativeTo: .footnote))
+                            .foregroundStyle(Theme.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("session-end")
+                    } else {
+                        Text("The session is off.")
+                            .font(Theme.font(14, relativeTo: .footnote))
+                            .foregroundStyle(Theme.secondary)
+                    }
+                    if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                    if engine.state == .asleep {
+                        outlined("Turn on") { Task { await engine.wake() } }
+                    } else if engine.state == .warm {
+                        outlined("Turn off") { engine.sleep() }
+                    }
                 }
-                if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                if engine.state == .asleep {
-                    outlined("Turn on") { Task { await engine.wake() } }
-                } else if engine.state == .warm {
-                    outlined("Turn off") { engine.sleep() }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 14)
 
-            ThemeRule()
-            Button { explainsActionButton = true } label: {
-                ThemeRow(title: "Action Button", value: "Shortcut", symbol: "chevron.right")
+                ThemeRule()
+                Button { explainsActionButton = true } label: {
+                    ThemeRow(title: "Action Button", value: "Shortcut", symbol: "chevron.right")
+                }
+                .buttonStyle(DimWhenPressed())
+                .accessibilityIdentifier("action-button-row")
+
             }
-            .buttonStyle(DimWhenPressed())
-            .accessibilityIdentifier("action-button-row")
 
             // History and Dictionary go here, each a row like its neighbours.
 
@@ -330,7 +359,7 @@ struct HomeView: View {
     private var statusText: String {
         if isLoadingModel { return "Loading the speech model…" }
         switch engine.state {
-        case .asleep: return "Off"
+        case .asleep: return keyboardIsOnItsOwn ? "The keyboard records by itself" : "Off"
         case .warm: return "On, ready for the keyboard"
         case .recording: return "Recording"
         case .transcribing: return "Transcribing"
@@ -341,7 +370,7 @@ struct HomeView: View {
     private var statusLabel: String {
         if isLoadingModel { return "LOADING MODEL" }
         switch engine.state {
-        case .asleep: return "OFF"
+        case .asleep: return keyboardIsOnItsOwn ? "KEYBOARD READY" : "OFF"
         case .warm:
             guard let end = keepAlive.sessionEnd(after: engine.lastUse, minute: DictationEngine.minute) else { return "READY" }
             return "READY · UNTIL \(end.formatted(date: .omitted, time: .shortened))".uppercased()

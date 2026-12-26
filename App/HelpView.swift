@@ -39,7 +39,12 @@ struct HelpView: View {
                         note("The first load after installing or updating can take a couple of minutes; after that it takes seconds. You can switch to another app and dictate meanwhile: your words are inserted as soon as the model is ready.")
                             .accessibilityIdentifier("model-loading-note")
                     }
+                    if SharedStore.appGroup.keyboardTranscribesByItself {
+                        note("The keyboard records by itself now, so there is no session to turn on. If that is turned off, here or by the keyboard after something went wrong, the session and its settings come back on the home page.")
+                            .accessibilityIdentifier("no-session-note")
+                    } else {
                     note("To turn the session on without looking for the app, add the shortcut \"Start dictation session\" to the Action Button or Back Tap. While the session is on, the keyboard can record from any app. Choose how long it stays on after your last dictation. Staying on longer uses more battery, and iOS shows the microphone indicator the whole time.")
+                    }
                 }
 
                 section("Diagnostics") {

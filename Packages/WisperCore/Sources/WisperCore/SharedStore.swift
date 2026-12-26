@@ -147,6 +147,18 @@ extension SharedStore {
         nonmutating set { write(newValue, File.labNote) }
     }
 
+    /// Whether the keyboard, as it is set now, turns speech into text with nothing asked of the app.
+    /// Then nobody needs a session: the app has no reason to stay ready.
+    public var keyboardTranscribesByItself: Bool {
+        let parts = labMode.split(separator: ":", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else { return false }
+        switch parts[0] {
+        case "sf", "analyzer": return true
+        case "whisper": return FileManager.default.fileExists(atPath: labModels.appendingPathComponent(parts[1]).appendingPathComponent("AudioEncoder.mlmodelc").path)
+        default: return false
+        }
+    }
+
     /// Where the app puts the models the keyboard may load.
     public var labModels: URL { directory.appendingPathComponent("LabModels", isDirectory: true) }
 
